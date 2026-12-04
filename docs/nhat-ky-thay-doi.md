@@ -5,6 +5,68 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 05/12/2026: Chuẩn bị tài nguyên (thư viện, mô hình, dữ liệu)
+
+| | |
+|---|---|
+| Nhánh | `feat/VL01-tai-nguyen` (tách từ `fix/VL07-loi-engine-gd1`, vì cần tệp nhật ký này) |
+| Việc liên quan | VL01 (chọn mô hình), Q10, Q11 trong [ke-hoach-trien-khai.md](ke-hoach-trien-khai.md) |
+| Trạng thái | Đã đẩy lên nhánh, chưa mở PR. Thư mục tài nguyên chưa lên Drive (kết nối Google Drive chưa được cấp quyền) |
+
+### Đã thêm vào repo
+
+| File | Nội dung |
+|---|---|
+| `constraints.txt` | Phiên bản 30 thư viện đã cài thử cùng nhau, `pip check` sạch |
+| `scripts/tai_mo_hinh.py` | Tải 5 mô hình theo revision ghim, chỉ lấy tệp cần thiết, tính và đối chiếu SHA-256 |
+| `scripts/mo_hinh.sha256` | Mã băm chuẩn của 23 tệp mô hình |
+| `scripts/kiem_tra_mo_hinh.py` | Nạp từng mô hình ở chế độ không mạng, chạy một câu mẫu |
+| `docs/tai-nguyen.md` | Danh mục công cụ, thư viện, mô hình, dữ liệu kèm giấy phép và kết luận |
+
+### Phát hiện khi chuẩn bị
+
+**P1. GLiNER không chạy được khi mất mạng nếu chỉ có thư mục mô hình.**
+- *Hiện tượng:* `OSError: We couldn't connect to 'https://huggingface.co'` khi bật `HF_HUB_OFFLINE=1`.
+- *Nguyên nhân:* `gliner_multi-v2.1` không kèm tokenizer, mà đọc theo tên `microsoft/mdeberta-v3-base` trên Hugging Face. Thêm nữa, ở chế độ không mạng thư viện tra theo `refs/main`, tệp này không được tạo khi tải theo revision cụ thể.
+- *Cách xử lý:* script tải tokenizer và config của mdeberta (4 MB) vào `hf-cache/` theo định dạng cache, rồi tự ghi `refs/main`. Khi chạy, đặt `HF_HUB_CACHE=.../hf-cache` và `HF_HUB_OFFLINE=1`.
+
+**P2. Mô hình `AITeamUIT/gliner2-pii500k-final-model` không nạp được.**
+- *Hiện tượng:* `Unexpected key(s) in state_dict: "span_scorer.null_bias", "span_scorer.u_null"`.
+- *Nguyên nhân:* đã thử gliner2 2.0.0, 2.1.0, 2.2.0 trên PyPI và đọc mã nguồn nhánh `main` (commit `5be8052`): không bản nào có tùy chọn `null_score`. Mô hình được huấn luyện bằng một bản GLiNER2 tự sửa của tác giả.
+- *Đề xuất:* loại khỏi VL01, trừ khi xin được mã nguồn của tác giả.
+
+**P3. Script lỗi trên console Windows.**
+- *Hiện tượng:* `UnicodeEncodeError: 'charmap' codec` khi in tiếng Việt, vì console dùng bảng mã cp1258. Ngoài ra `SHA256SUMS.txt` bị ghi với ký tự xuống dòng CRLF, nên `sha256sum -c` không đọc được.
+- *Cách xử lý:* các script tự chuyển stdout sang UTF-8; tệp mã băm luôn ghi với `newline="\n"`.
+
+**P4. Kiểm chứng chéo mã tỉnh CCCD.** Mã 34 tỉnh mới trong danh mục hành chính 2025 (thêm số 0 phía trước) đều có trong danh sách 63 mã ở `validators.py`. Còn 29 mã cần đối chiếu Thông tư 07/2016/TT-BCA.
+
+### Kiểm chứng
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Cài toàn bộ thư viện vào môi trường ảo mới, `pip check` | Không có xung đột |
+| Đối chiếu từng dòng `constraints.txt` với `pip freeze` | Khớp. Lần đầu ghi sai phiên bản Presidio (2.2.360), đã sửa thành 2.2.366 |
+| `scripts/kiem_tra_mo_hinh.py`, không mạng | 3/4 mô hình chạy; gliner2 lỗi như P2 |
+| `sha256sum -c SHA256SUMS.txt` | 23/23 OK |
+
+Kết quả chạy thử trên một câu (chưa phải đánh giá):
+
+| Mô hình | Nạp | Suy luận | Nhận xét |
+|---|---|---|---|
+| gliner_multi-v2.1 | 6–14 s | 0,20–0,36 s | Đủ tổ chức, họ tên, mã dự án; địa chỉ tách 2 đoạn, sót "TP. Hồ Chí Minh" |
+| gliner_multi_pii-v1 | 5,6–5,9 s | 0,14–0,23 s | Điểm cao hơn nhưng bỏ sót toàn bộ địa chỉ |
+| ner-vietnamese-electra-base | 0,9–1,1 s | 0,06–0,08 s | Bắt đủ 3 phần địa chỉ; giấy phép chưa rõ |
+
+### Việc còn mở
+
+- [ ] Cấp quyền Google Drive cho Claude, hoặc tự tải thư mục `ViGuard-tai-nguyen/` lên Drive
+- [ ] Hỏi giấy phép của `NlpHUST/ner-vietnamese-electra-base` trước khi dùng
+- [ ] Chọn nguồn danh mục đơn vị hành chính cũ, trước 2025 (dvhcvn dùng GPL-3.0)
+- [ ] TV1 kiểm tra cảnh báo "incorrect regex pattern" của tokenizer mdeberta ở VL01
+
+---
+
 ## 05/12/2026: Sửa lỗi engine trước Giai đoạn 1 (nhóm A)
 
 | | |
