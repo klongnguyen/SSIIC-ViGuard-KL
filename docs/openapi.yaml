@@ -39,6 +39,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AnonymizeResponse" }
+        "422":
+          description: Thực thể không khớp văn bản đã chuẩn hóa NFC, hoặc hai thực thể chồng lấn
 
   /api/restore:
     post:
@@ -155,6 +157,11 @@ components:
     ScanResponse:
       type: object
       properties:
+        text:
+          type: string
+          description: |
+            Văn bản đã chuẩn hóa Unicode NFC. Giao diện phải tô sáng và gửi lại cho
+            /api/anonymize đúng chuỗi này, vì vị trí thực thể được tính trên nó.
         entities:
           type: array
           items: { $ref: "#/components/schemas/Entity" }

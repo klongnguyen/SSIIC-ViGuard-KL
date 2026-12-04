@@ -8,15 +8,28 @@ giúp loại bỏ các dãy số trùng định dạng nhưng không phải đ�
 from __future__ import annotations
 
 import re
+from datetime import date
 
 _DIGITS = re.compile(r"\D")
 
 # Trọng số chữ số kiểm tra của mã số thuế, đối chiếu với python-stdnum (stdnum.vn.mst)
 _MST_WEIGHTS = (31, 29, 23, 19, 17, 13, 7, 5, 3)
 
-# TODO(VL07): điền danh sách mã tỉnh hợp lệ (3 chữ số đầu của số CCCD)
-# theo văn bản quy định của Bộ Công an. Khi còn rỗng, chỉ kiểm tra độ dài.
-CCCD_PROVINCE_CODES: frozenset[str] = frozenset()
+# Mã nơi đăng ký khai sinh (3 chữ số đầu của số CCCD) của 63 tỉnh, thành phố
+# trước đợt sắp xếp năm 2025, theo Thông tư 07/2016/TT-BCA (sửa đổi bởi Thông tư 59/2021/TT-BCA).
+# Số CCCD đã cấp giữ nguyên mã cũ sau khi sáp nhập tỉnh, nên danh sách này vẫn dùng được.
+# TODO(VL07): đối chiếu lại với phụ lục của Thông tư trước khi chốt.
+CCCD_PROVINCE_CODES: frozenset[str] = frozenset(
+    "001 002 004 006 008 010 011 012 014 015 017 019 020 022 024 025 026 027 030 031 "
+    "033 034 035 036 037 038 040 042 044 045 046 048 049 051 052 054 056 058 060 062 "
+    "064 066 067 068 070 072 074 075 077 079 080 082 083 084 086 087 089 091 092 093 "
+    "094 095 096".split()
+)
+assert len(CCCD_PROVINCE_CODES) == 63
+
+# Chữ số thứ 4 mã hóa giới tính và thế kỷ sinh: 0, 1 là thế kỷ 20; 2, 3 là thế kỷ 21.
+# Các giá trị 4–9 ứng với thế kỷ 22 trở đi nên chưa thể xuất hiện trên giấy tờ thật.
+_CCCD_CENTURY_DIGITS = "0123"
 
 
 def only_digits(value: str) -> str:
@@ -52,13 +65,14 @@ def is_valid_luhn(value: str) -> bool:
 
 
 def is_valid_cccd(value: str) -> bool:
-    """Số CCCD 12 số; kiểm tra mã tỉnh khi đã có danh sách."""
+    """Số CCCD 12 số: mã tỉnh hợp lệ, chữ số giới tính/thế kỷ hợp lệ, năm sinh không ở tương lai."""
     digits = only_digits(value)
     if len(digits) != 12:
         return False
-    if CCCD_PROVINCE_CODES and digits[:3] not in CCCD_PROVINCE_CODES:
+    if digits[:3] not in CCCD_PROVINCE_CODES or digits[3] not in _CCCD_CENTURY_DIGITS:
         return False
-    return True
+    birth_year = (1900 if digits[3] in "01" else 2000) + int(digits[4:6])
+    return birth_year <= date.today().year
 
 
 _MOBILE_PREFIXES = ("03", "05", "07", "08", "09")

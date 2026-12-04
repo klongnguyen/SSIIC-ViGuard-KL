@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 from collections import defaultdict
 
+from .detect import normalize
 from .entities import AnonymizeResult, Entity, Mode, RestoreResult
 
 _REDACTED = "[DA_CHE]"
@@ -21,7 +22,13 @@ def _key(e: Entity) -> tuple[str, str]:
 
 
 def anonymize(text: str, entities: list[Entity], mode: Mode = Mode.REVERSIBLE) -> AnonymizeResult:
-    """Thay thực thể bằng mã giữ chỗ. Cùng một giá trị luôn nhận cùng một mã."""
+    """Thay thực thể bằng mã giữ chỗ. Cùng một giá trị luôn nhận cùng một mã.
+
+    text được chuẩn hóa NFC giống detect(), nên vị trí từ detect() luôn khớp.
+    Báo ValueError nếu một thực thể không khớp văn bản hoặc hai thực thể chồng lấn:
+    bỏ qua lặng lẽ sẽ để lọt một phần dữ liệu gốc ra ngoài.
+    """
+    text = normalize(text)
     codes: dict[tuple[str, str], str] = {}
     counters: dict[str, int] = defaultdict(int)
     mapping: dict[str, str] = {}
@@ -29,7 +36,9 @@ def anonymize(text: str, entities: list[Entity], mode: Mode = Mode.REVERSIBLE) -
     cursor = 0
     for e in sorted(entities, key=lambda x: x.start):
         if e.start < cursor:
-            continue  # bỏ qua thực thể chồng lấn chưa được giải quyết
+            raise ValueError(f"Thực thể chồng lấn tại vị trí {e.start}")
+        if e.end > len(text) or text[e.start:e.end] != normalize(e.text):
+            raise ValueError(f"Thực thể {e.type} tại {e.start}..{e.end} không khớp văn bản đã chuẩn hóa NFC")
         parts.append(text[cursor:e.start])
         if mode is Mode.REDACT:
             parts.append(_REDACTED)
