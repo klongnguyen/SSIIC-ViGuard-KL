@@ -1,0 +1,55 @@
+# ViGuard – Vietnamese Information Guard
+
+Cổng kiểm duyệt và ẩn danh dữ liệu nhạy cảm cho doanh nghiệp khi sử dụng công cụ AI.
+Đề tài DT-17, cuộc thi HUIT Smart Software and Information Systems Innovation Challenge 2026.
+
+ViGuard chạy hoàn toàn trong mạng nội bộ doanh nghiệp. Hệ thống phát hiện dữ liệu cá nhân (CCCD, số điện thoại, email, số tài khoản, họ tên, địa chỉ) và bí mật kinh doanh do doanh nghiệp tự định nghĩa trong văn bản và tệp Office, ẩn danh chúng trước khi gửi tới công cụ AI bên ngoài hoặc chia sẻ cho đối tác, rồi khôi phục nguyên văn khi nhận phản hồi.
+
+![Kiến trúc tổng thể](docs/architecture.png)
+
+## Cấu trúc repo
+
+| Thư mục | Module | Phụ trách | Nội dung |
+|---|---|---|---|
+| `engine/` | M1, M2, M3 | TV1 | Python package `viguard_engine`: nhận diện, ẩn danh, khôi phục, xử lý tệp Office |
+| `backend/` | M4, M5, M6 | TV2 | FastAPI: REST API, CSDL, chính sách, bảo mật, LLM Gateway |
+| `web/` | M7 | TV3 | Giao diện React: quét, chính sách, màn hình 3 cột, dashboard |
+| `extension/` | M8 | TV3 | Tiện ích Chrome (Manifest V3) |
+| `eval/` | M9 | TV1 | Bộ dữ liệu, script đo chỉ số, kết quả thực nghiệm |
+| `deploy/` | M10 | TV2 | Docker Compose, HTTPS nội bộ, LLM cục bộ dự phòng |
+| `docs/` | M0, M11 | Cả nhóm | Hợp đồng API (`openapi.yaml`), sơ đồ, tài liệu |
+
+## Hợp đồng giữa các module
+
+Các module giao tiếp qua hai giao diện đã thống nhất, để mỗi người làm song song mà không chờ nhau:
+
+- **Trong engine** (M1 → M2 → M3): `detect(text, policy) -> list[Entity]`, `anonymize(text, entities, mode) -> AnonymizeResult`, `restore(text, mapping) -> RestoreResult`. Định nghĩa ở `engine/viguard_engine/entities.py`.
+- **Giữa backend và giao diện** (M4 ↔ M7, M8): REST API mô tả trong [`docs/openapi.yaml`](docs/openapi.yaml). Backend bản khung đã chạy được với engine bản khung (nhận diện email, số điện thoại, mã số thuế, số thẻ bằng regex), nên giao diện tích hợp được ngay từ đầu.
+
+Mọi thay đổi hợp đồng phải được cả nhóm duyệt trong một Pull Request riêng.
+
+## Chạy thử
+
+```bash
+# Engine
+cd engine && pip install -e ".[dev]" && pytest
+
+# Backend
+cd backend && pip install -r requirements.txt && uvicorn app.main:app --reload
+# Mở http://localhost:8000/docs để xem Swagger
+```
+
+Hướng dẫn chạy toàn bộ hệ thống bằng Docker sẽ được bổ sung ở `deploy/` (việc VL18).
+
+## Mốc thời gian
+
+| Mốc | Ngày |
+|---|---|
+| Chốt mô hình, ERD và hợp đồng API | 06/12/2026 |
+| Hạn đăng ký dự thi | 08/12/2026 |
+| Vòng Loại | 12/12/2026 |
+| Bản Beta | 27/12/2026 |
+| Dừng thêm tính năng | 03/01/2027 |
+| Vòng Chung kết | 08/01/2027 |
+
+Quy ước nhánh, commit và quy trình làm việc: xem [`CONTRIBUTING.md`](CONTRIBUTING.md).

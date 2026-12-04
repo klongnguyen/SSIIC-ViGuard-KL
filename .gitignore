@@ -1,0 +1,47 @@
+# Bí mật: không bao giờ commit
+.env
+.env.*
+!.env.example
+secrets/
+*.key
+*.pem
+kek*
+
+# Mô hình AI tải về
+models/
+*.onnx
+*.bin
+*.safetensors
+.cache/
+
+# Dữ liệu: chỉ commit dữ liệu giả đã duyệt trong eval/data/
+eval/data/private/
+eval/results/raw/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+
+# Node
+node_modules/
+web/dist/
+extension/dist/
+.npm/
+
+# Hệ điều hành và IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Docker
+deploy/data/
