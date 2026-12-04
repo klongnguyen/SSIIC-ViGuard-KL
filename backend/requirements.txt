@@ -1,5 +1,10 @@
-fastapi>=0.110
+# Ghim phiên bản: fastapi 0.165 lỗi telemetry khi xử lý request (kiểm tra 05/12/2026)
+fastapi==0.115.14
 uvicorn[standard]>=0.29
 pydantic>=2.6
 # Engine cài từ thư mục cùng repo
 -e ../engine
+
+# Kiểm thử: pytest (chạy từ thư mục backend/)
+httpx
+pytest

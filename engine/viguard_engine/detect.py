@@ -28,6 +28,25 @@ _RULES: list[_Rule] = [
 ]
 
 
+# Khi hai thực thể regex trùng đúng một đoạn (ví dụ dãy 10 số vừa là số di động hợp lệ
+# vừa đúng chữ số kiểm tra của MST, khoảng 9% số di động rơi vào trường hợp này),
+# loại có từ khóa ngữ cảnh ngay phía trước thắng; nếu không có, xét theo thứ hạng bên dưới.
+# CCCD xếp trên SO_THE: thẻ thanh toán 12 số rất hiếm, và "thẻ căn cước" chứa cả hai từ khóa.
+_TYPE_RANK = {"EMAIL": 5, "CCCD": 4, "SO_THE": 3, "SDT": 2, "MST": 1}
+_CONTEXT_KEYWORDS = {
+    "MST": ("mst", "mã số thuế", "ma so thue", "mã số doanh nghiệp", "tax"),
+    "CCCD": ("cccd", "căn cước", "can cuoc", "cmnd", "định danh"),
+    "SDT": ("sđt", "sdt", "điện thoại", "dien thoai", "đt", "phone", "hotline", "zalo", "tel"),
+    "SO_THE": ("số thẻ", "so the", "thẻ", "card", "visa", "mastercard"),
+}
+_CONTEXT_WINDOW = 30  # số ký tự phía trước thực thể được xét
+
+
+def _has_context(text: str, e: Entity) -> bool:
+    before = text[max(0, e.start - _CONTEXT_WINDOW):e.start].casefold()
+    return any(k in before for k in _CONTEXT_KEYWORDS.get(e.type, ()))
+
+
 def normalize(text: str) -> str:
     """Đưa văn bản về Unicode dạng dựng sẵn (NFC) trước mọi bước nhận diện."""
     return unicodedata.normalize("NFC", text)
@@ -42,11 +61,18 @@ def _detect_regex(text: str) -> list[Entity]:
     return found
 
 
-def _resolve_overlaps(entities: list[Entity]) -> list[Entity]:
-    """Khi hai thực thể chồng lấn: ưu tiên regex, rồi đoạn dài hơn, rồi điểm cao hơn."""
+def _resolve_overlaps(text: str, entities: list[Entity]) -> list[Entity]:
+    """Khi hai thực thể chồng lấn: ưu tiên regex, rồi đoạn dài hơn, rồi loại có từ khóa
+    ngữ cảnh, rồi thứ hạng loại (_TYPE_RANK), cuối cùng là điểm cao hơn."""
 
-    def priority(e: Entity) -> tuple[int, int, float]:
-        return (1 if e.source == EntitySource.REGEX else 0, e.end - e.start, e.score)
+    def priority(e: Entity) -> tuple[int, int, int, int, float]:
+        return (
+            1 if e.source == EntitySource.REGEX else 0,
+            e.end - e.start,
+            1 if _has_context(text, e) else 0,
+            _TYPE_RANK.get(e.type, 0),
+            e.score,
+        )
 
     kept: list[Entity] = []
     for e in sorted(entities, key=priority, reverse=True):
@@ -58,10 +84,13 @@ def _resolve_overlaps(entities: list[Entity]) -> list[Entity]:
 def detect(text: str, policy: dict[str, Any] | None = None) -> list[Entity]:
     """Trả danh sách thực thể nhạy cảm trong văn bản, sắp theo vị trí.
 
+    Vị trí tính trên normalize(text), không phải trên text truyền vào. Mọi bước sau
+    (tô sáng, ẩn danh) phải dùng văn bản đã chuẩn hóa, nếu không sẽ lệch vị trí và lộ dữ liệu.
+
     policy: cấu hình chính sách của phòng ban (nhãn tùy biến, ngưỡng, danh sách loại trừ).
     Bản khung chưa dùng tới; định dạng sẽ chốt cùng backend ở VL13.
     """
     text = normalize(text)
     entities = _detect_regex(text)
     # TODO(VL09): thêm kết quả từ GLiNER cho họ tên, tổ chức, địa chỉ, nhãn tùy biến
-    return _resolve_overlaps(entities)
+    return _resolve_overlaps(text, entities)

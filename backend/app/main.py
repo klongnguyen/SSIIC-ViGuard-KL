@@ -20,7 +20,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from viguard_engine import Entity as EngineEntity
-from viguard_engine import EntitySource, Mode, anonymize, detect, restore
+from viguard_engine import EntitySource, Mode, anonymize, detect, normalize, restore
 
 app = FastAPI(title="ViGuard API", version="0.1.0")
 app.add_middleware(
@@ -50,6 +50,7 @@ class ScanRequest(BaseModel):
 
 
 class ScanResponse(BaseModel):
+    text: str = Field(description="Văn bản đã chuẩn hóa NFC; vị trí thực thể tính trên chuỗi này")
     entities: list[Entity]
 
 
@@ -94,18 +95,23 @@ def health() -> dict[str, str]:
 
 @app.post("/api/scan", response_model=ScanResponse)
 async def scan(req: ScanRequest) -> ScanResponse:
-    found = await run_in_threadpool(detect, req.text)
-    return ScanResponse(entities=[_to_api(e) for e in found])
+    text = normalize(req.text)
+    found = await run_in_threadpool(detect, text)
+    return ScanResponse(text=text, entities=[_to_api(e) for e in found])
 
 
 @app.post("/api/anonymize", response_model=AnonymizeResponse)
 async def anonymize_text(req: AnonymizeRequest) -> AnonymizeResponse:
-    entities = (
-        [_to_engine(e) for e in req.entities]
-        if req.entities is not None
-        else await run_in_threadpool(detect, req.text)
-    )
-    result = anonymize(req.text, entities, Mode(req.mode))
+    text = normalize(req.text)
+    try:
+        entities = (
+            [_to_engine(e) for e in req.entities]
+            if req.entities is not None
+            else await run_in_threadpool(detect, text)
+        )
+        result = anonymize(text, entities, Mode(req.mode))
+    except ValueError as exc:  # vị trí lệch hoặc chồng lấn: từ chối thay vì để lọt dữ liệu
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     session_id = expires_at = None
     if req.mode == "reversible":
         session_id = str(uuid.uuid4())
