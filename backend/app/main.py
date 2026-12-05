@@ -2,7 +2,7 @@
 
 Các endpoint bám theo docs/openapi.yaml để giao diện (M7) và tiện ích (M8)
 tích hợp được ngay. Bảng ánh xạ hiện lưu tạm trong bộ nhớ; các việc còn lại:
-  - VL05, VL10: PostgreSQL, chạy suy luận trong threadpool
+  - VL05: PostgreSQL (lược đồ và kết nối ở app/db.py, app/models.py; Vòng Loại vẫn giữ ánh xạ trong RAM, Q8)
   - VL13, CK13: chính sách theo phòng ban
   - VL15, CK01, CK05, CK09: đăng nhập, phân quyền, mã hóa phong bì, nhật ký chuỗi băm
   - CK11: LLM Gateway /v1/chat/completions
@@ -10,9 +10,13 @@ tích hợp được ngay. Bảng ánh xạ hiện lưu tạm trong bộ nhớ; 
 
 from __future__ import annotations
 
+import logging
+import os
 import uuid
+from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
-from typing import Literal
+from functools import partial
+from typing import Any, AsyncIterator, Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.concurrency import run_in_threadpool
@@ -22,7 +26,35 @@ from pydantic import BaseModel, Field
 from viguard_engine import Entity as EngineEntity
 from viguard_engine import EntitySource, Mode, anonymize, detect, normalize, restore
 
-app = FastAPI(title="ViGuard API", version="0.1.0")
+from . import db
+
+log = logging.getLogger("viguard")
+
+
+def _load_model() -> Any | None:
+    """Nạp mô hình NER một lần khi khởi động (VL10). Không đặt VIGUARD_GLINER_PATH thì chỉ chạy regex.
+
+    Chạy không mạng cần thêm HF_HUB_CACHE=<mo-hinh>/hf-cache và HF_HUB_OFFLINE=1 (docs/tai-nguyen.md).
+    Đã đặt đường dẫn mà nạp lỗi thì dừng khởi động luôn, để không lặng lẽ chạy thiếu mô hình.
+    """
+    path = os.environ.get("VIGUARD_GLINER_PATH")
+    if not path:
+        log.warning("Chưa đặt VIGUARD_GLINER_PATH: chỉ nhận diện bằng regex, chưa có họ tên/tổ chức/địa chỉ")
+        return None
+    from viguard_engine import GlinerModel
+
+    model = GlinerModel(path)
+    log.info("Đã nạp mô hình %s", model.name)
+    return model
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    app.state.model = await run_in_threadpool(_load_model)
+    yield
+
+
+app = FastAPI(title="ViGuard API", version="0.1.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],  # Vite dev server của web/
@@ -88,15 +120,25 @@ def _to_engine(e: Entity) -> EngineEntity:
     return EngineEntity(e.start, e.end, e.type, e.text, e.score, EntitySource(e.source))
 
 
+def _detect(text: str):
+    """Chạy trong threadpool: suy luận nặng CPU không được chặn vòng lặp sự kiện (VL10).
+
+    TODO(VL13): truyền chính sách lấy theo dept_id trong JWT; riêng PolicyAdmin được gửi policy_id
+    để quét thử (quyết định Q6 = c).
+    """
+    return run_in_threadpool(partial(detect, text, None, getattr(app.state, "model", None)))
+
+
 @app.get("/health")
 def health() -> dict[str, str]:
-    return {"status": "ok"}
+    model = getattr(app.state, "model", None)
+    return {"status": "ok", "model": model.name if model else "off", "db": db.status()}
 
 
 @app.post("/api/scan", response_model=ScanResponse)
 async def scan(req: ScanRequest) -> ScanResponse:
     text = normalize(req.text)
-    found = await run_in_threadpool(detect, text)
+    found = await _detect(text)
     return ScanResponse(text=text, entities=[_to_api(e) for e in found])
 
 
@@ -107,7 +149,7 @@ async def anonymize_text(req: AnonymizeRequest) -> AnonymizeResponse:
         entities = (
             [_to_engine(e) for e in req.entities]
             if req.entities is not None
-            else await run_in_threadpool(detect, text)
+            else await _detect(text)
         )
         result = anonymize(text, entities, Mode(req.mode))
     except ValueError as exc:  # vị trí lệch hoặc chồng lấn: từ chối thay vì để lọt dữ liệu
