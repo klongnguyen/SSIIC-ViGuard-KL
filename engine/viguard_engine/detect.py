@@ -1,10 +1,9 @@
 """Bộ phát hiện thực thể (module M1).
 
-Bản khung: hiện mới nhận diện email, số di động, mã số thuế và số thẻ
-bằng regex + kiểm tra hợp lệ, đủ để backend và giao diện tích hợp sớm.
-Các việc còn lại:
-  - VL07: hoàn thiện regex CCCD, STK (theo từ khóa ngữ cảnh)
-  - VL09: chuẩn hóa NFC, mở rộng viết tắt, GLiNER, cắt đoạn gối đầu, giải quyết xung đột
+Hai nguồn kết quả:
+  - Regex có kiểm tra hợp lệ (việc VL07): email, số di động, MST, CCCD, CMND, số thẻ, số tài khoản.
+  - Mô hình (việc VL09, ner.py): họ tên, tổ chức, địa chỉ, nhãn tùy biến. Chỉ chạy khi có truyền mô hình.
+Việc còn lại:
   - CK07: kết hợp mô hình NER tiếng Việt, từ điển, mẫu ngữ cảnh
 """
 
@@ -12,39 +11,128 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from dataclasses import dataclass
 from typing import Any, Callable
 
 from .entities import Entity, EntitySource
 from . import validators as v
 
-_Rule = tuple[str, re.Pattern[str], Callable[[str], bool] | None]
+# Không dính vào một dãy số dài hơn ở phía trước / phía sau (kể cả dãy viết cách bằng dấu cách, chấm, gạch)
+_NOT_AFTER_DIGITS = r"(?<!\d)(?<!\d[ .-])"
+_NOT_BEFORE_DIGITS = r"(?![ .-]?\d)"
+
+
+@dataclass(frozen=True)
+class _Rule:
+    type: str
+    pattern: re.Pattern[str]
+    check: Callable[[str], bool] | None = None
+    needs_context: bool = False  # chỉ nhận khi có từ khóa ngữ cảnh (dãy số không có quy tắc kiểm tra riêng)
+
 
 _RULES: list[_Rule] = [
-    ("EMAIL", re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), None),
-    ("SDT", re.compile(r"(?<!\d)(?:\+?84|0)(?:[\s.-]?\d){9}(?!\d)"), v.is_valid_mobile),
-    ("MST", re.compile(r"(?<!\d)\d{10}(?:-?\d{3})?(?!\d)"), v.is_valid_mst),
-    ("CCCD", re.compile(r"(?<!\d)\d{12}(?!\d)"), v.is_valid_cccd),
-    ("SO_THE", re.compile(r"(?<!\d)(?:\d[\s-]?){12,18}\d(?!\d)"), v.is_valid_luhn),
+    _Rule("EMAIL", re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")),
+    _Rule("SDT", re.compile(r"(?<!\d)(?:\+?84|0)(?:[\s.-]?\d){9}(?!\d)"), v.is_valid_mobile),
+    _Rule("MST", re.compile(r"(?<!\d)\d{10}(?:-?\d{3})?(?!\d)"), v.is_valid_mst),
+    # CCCD: viết liền, hoặc viết cách theo nhóm 3-3-3-3 / 4-4-4 với cùng một dấu ngăn cách
+    _Rule("CCCD", re.compile(
+        r"(?<!\d)\d{12}(?!\d)"
+        rf"|{_NOT_AFTER_DIGITS}\d{{3}}([ .-])\d{{3}}\1\d{{3}}\1\d{{3}}{_NOT_BEFORE_DIGITS}"
+        rf"|{_NOT_AFTER_DIGITS}\d{{4}}([ .-])\d{{4}}\2\d{{4}}{_NOT_BEFORE_DIGITS}"
+    ), v.is_valid_cccd),
+    # CMND cũ 9 số: dãy 9 số rất phổ biến (mã hàng, số tiền) nên bắt buộc có từ khóa
+    _Rule("CMND", re.compile(
+        r"(?<!\d)\d{9}(?!\d)"
+        rf"|{_NOT_AFTER_DIGITS}\d{{3}}([ .-])\d{{3}}\1\d{{3}}{_NOT_BEFORE_DIGITS}"
+    ), v.is_valid_cmnd, needs_context=True),
+    _Rule("SO_THE", re.compile(r"(?<!\d)(?:\d[\s-]?){12,18}\d(?!\d)"), v.is_valid_luhn),
+    # Số tài khoản: không có quy tắc kiểm tra chung, chỉ nhận khi có "STK" hoặc tên ngân hàng (Mục 3.4.1)
+    _Rule("STK", re.compile(rf"{_NOT_AFTER_DIGITS}\d(?:[ .-]?\d){{7,18}}{_NOT_BEFORE_DIGITS}"),
+          v.is_valid_bank_account, needs_context=True),
 ]
-
 
 # Khi hai thực thể regex trùng đúng một đoạn (ví dụ dãy 10 số vừa là số di động hợp lệ
 # vừa đúng chữ số kiểm tra của MST, khoảng 9% số di động rơi vào trường hợp này),
-# loại có từ khóa ngữ cảnh ngay phía trước thắng; nếu không có, xét theo thứ hạng bên dưới.
+# loại có từ khóa ngữ cảnh gần hơn thắng; nếu không có, xét theo thứ hạng bên dưới.
 # CCCD xếp trên SO_THE: thẻ thanh toán 12 số rất hiếm, và "thẻ căn cước" chứa cả hai từ khóa.
-_TYPE_RANK = {"EMAIL": 5, "CCCD": 4, "SO_THE": 3, "SDT": 2, "MST": 1}
-_CONTEXT_KEYWORDS = {
-    "MST": ("mst", "mã số thuế", "ma so thue", "mã số doanh nghiệp", "tax"),
-    "CCCD": ("cccd", "căn cước", "can cuoc", "cmnd", "định danh"),
-    "SDT": ("sđt", "sdt", "điện thoại", "dien thoai", "đt", "phone", "hotline", "zalo", "tel"),
-    "SO_THE": ("số thẻ", "so the", "thẻ", "card", "visa", "mastercard"),
+_TYPE_RANK = {"EMAIL": 7, "CCCD": 6, "CMND": 5, "STK": 4, "SO_THE": 3, "SDT": 2, "MST": 1}
+
+_BANKS = (
+    "ngân hàng", "ngan hang", "bank", "vietcombank", "vcb", "vietinbank", "bidv", "agribank",
+    "techcombank", "tcb", "mbbank", "mb bank", "vpbank", "acb", "sacombank", "tpbank", "shb", "hdbank",
+    "vib", "ocb", "msb", "seabank", "eximbank", "lpbank", "lienvietpostbank", "scb", "abbank",
+    "namabank", "nam á", "bac a bank", "bắc á", "pvcombank", "kienlongbank", "baovietbank",
+    "vietabank", "ncb", "đông á", "dongabank", "oceanbank", "gpbank", "cbbank", "shinhan",
+    "woori", "hsbc", "standard chartered", "uob", "vrb", "cake", "timo",
+)
+
+# Từ khóa đứng TRƯỚC thực thể (trong _CONTEXT_WINDOW ký tự)
+_CONTEXT_KEYWORDS: dict[str, tuple[str, ...]] = {
+    "MST": ("mst", "mã số thuế", "ma so thue", "mã số doanh nghiệp", "mã doanh nghiệp", "tax", "tax code"),
+    "CCCD": ("cccd", "căn cước", "can cuoc", "cmnd", "định danh", "dinh danh", "id"),
+    "CMND": ("cmnd", "cmtnd", "chứng minh", "chung minh", "chứng minh nhân dân", "cmt"),
+    "SDT": ("sđt", "sdt", "điện thoại", "dien thoai", "đt", "dt", "phone", "hotline", "zalo", "tel", "mobile", "di động"),
+    "SO_THE": ("số thẻ", "so the", "thẻ", "card", "visa", "mastercard", "jcb"),
+    "STK": ("stk", "số tài khoản", "so tai khoan", "tài khoản số", "tài khoản", "tk", "số tk", "account")
+    + _BANKS,
 }
-_CONTEXT_WINDOW = 30  # số ký tự phía trước thực thể được xét
+# Từ khóa đứng SAU thực thể: "0123456789 tại Vietcombank"
+_CONTEXT_KEYWORDS_AFTER: dict[str, tuple[str, ...]] = {"STK": _BANKS}
+# Từ khóa phủ định: dãy 12 số đứng sau "mã đơn hàng" là mã đơn, không phải CCCD,
+# trừ khi có từ khóa CCCD gần hơn
+_NEGATIVE_KEYWORDS: dict[str, tuple[str, ...]] = {
+    "CCCD": ("mã đơn", "đơn hàng", "hóa đơn", "hoá đơn", "mã hàng", "mã sản phẩm", "sku", "số hợp đồng",
+             "mã vận đơn", "vận đơn", "mã giao dịch", "mã gd", "order", "invoice", "serial", "số seri",
+             "mã hồ sơ", "mã tra cứu", "tracking"),
+}
+_CONTEXT_WINDOW = 40  # số ký tự trước/sau thực thể được xét
 
 
-def _has_context(text: str, e: Entity) -> bool:
-    before = text[max(0, e.start - _CONTEXT_WINDOW):e.start].casefold()
-    return any(k in before for k in _CONTEXT_KEYWORDS.get(e.type, ()))
+def _keyword_regex(words: tuple[str, ...]) -> re.Pattern[str]:
+    # Khớp nguyên từ: "tel" không khớp trong "hotel", "đt" không khớp trong "sđt"
+    alts = "|".join(re.escape(w) for w in sorted(set(words), key=len, reverse=True))
+    return re.compile(rf"(?<!\w)(?:{alts})(?!\w)")
+
+
+_CTX_BEFORE = {t: _keyword_regex(w) for t, w in _CONTEXT_KEYWORDS.items()}
+_CTX_AFTER = {t: _keyword_regex(w) for t, w in _CONTEXT_KEYWORDS_AFTER.items()}
+_CTX_NEGATIVE = {t: _keyword_regex(w) for t, w in _NEGATIVE_KEYWORDS.items()}
+
+
+def _distance_before(text: str, start: int, pattern: re.Pattern[str] | None) -> int | None:
+    """Khoảng cách từ từ khóa gần nhất phía trước tới thực thể, None nếu không có.
+
+    Bỏ qua từ khóa bị ngăn bởi một dãy số khác: trong "MST: 0101234567, SĐT: 0912345678",
+    từ khóa "MST" thuộc về số thứ nhất, không phải số thứ hai.
+    """
+    if pattern is None:
+        return None
+    window = text[max(0, start - _CONTEXT_WINDOW):start].casefold()
+    best = None
+    for m in pattern.finditer(window):
+        if not any(ch.isdigit() for ch in window[m.end():]):
+            best = len(window) - m.end()
+    return best
+
+
+def _distance_after(text: str, end: int, pattern: re.Pattern[str] | None) -> int | None:
+    if pattern is None:
+        return None
+    window = text[end:end + _CONTEXT_WINDOW].casefold()
+    m = pattern.search(window)
+    if m is None or any(ch.isdigit() for ch in window[:m.start()]):
+        return None
+    return m.start()
+
+
+def _context_distance(text: str, e: Entity) -> int | None:
+    found = [
+        d for d in (
+            _distance_before(text, e.start, _CTX_BEFORE.get(e.type)),
+            _distance_after(text, e.end, _CTX_AFTER.get(e.type)),
+        ) if d is not None
+    ]
+    return min(found) if found else None
 
 
 def normalize(text: str) -> str:
@@ -54,22 +142,32 @@ def normalize(text: str) -> str:
 
 def _detect_regex(text: str) -> list[Entity]:
     found: list[Entity] = []
-    for etype, pattern, check in _RULES:
-        for m in pattern.finditer(text):
-            if check is None or check(m.group()):
-                found.append(Entity(m.start(), m.end(), etype, m.group(), 1.0, EntitySource.REGEX))
+    for rule in _RULES:
+        for m in rule.pattern.finditer(text):
+            if rule.check is not None and not rule.check(m.group()):
+                continue
+            e = Entity(m.start(), m.end(), rule.type, m.group(), 1.0, EntitySource.REGEX)
+            positive = _context_distance(text, e)
+            if rule.needs_context and positive is None:
+                continue
+            negative = _distance_before(text, e.start, _CTX_NEGATIVE.get(rule.type))
+            if negative is not None and (positive is None or negative < positive):
+                continue
+            found.append(e)
     return found
 
 
 def _resolve_overlaps(text: str, entities: list[Entity]) -> list[Entity]:
-    """Khi hai thực thể chồng lấn: ưu tiên regex, rồi đoạn dài hơn, rồi loại có từ khóa
-    ngữ cảnh, rồi thứ hạng loại (_TYPE_RANK), cuối cùng là điểm cao hơn."""
+    """Khi hai thực thể chồng lấn (Mục 3.4.3): ưu tiên regex, rồi đoạn dài hơn, rồi loại có
+    từ khóa ngữ cảnh gần hơn, rồi thứ hạng loại (_TYPE_RANK), cuối cùng là điểm cao hơn."""
 
-    def priority(e: Entity) -> tuple[int, int, int, int, float]:
+    def priority(e: Entity) -> tuple[int, int, int, int, int, float]:
+        dist = _context_distance(text, e)
         return (
             1 if e.source == EntitySource.REGEX else 0,
             e.end - e.start,
-            1 if _has_context(text, e) else 0,
+            1 if dist is not None else 0,
+            -dist if dist is not None else 0,
             _TYPE_RANK.get(e.type, 0),
             e.score,
         )
@@ -81,16 +179,31 @@ def _resolve_overlaps(text: str, entities: list[Entity]) -> list[Entity]:
     return sorted(kept, key=lambda e: e.start)
 
 
-def detect(text: str, policy: dict[str, Any] | None = None) -> list[Entity]:
+def _drop_excluded(entities: list[Entity], exclude: list[str]) -> list[Entity]:
+    """Danh sách loại trừ của quản trị viên (tên chính công ty, sản phẩm công khai): không ẩn danh."""
+    if not exclude:
+        return entities
+    banned = {" ".join(normalize(w).split()).casefold() for w in exclude}
+    return [e for e in entities if " ".join(e.text.split()).casefold() not in banned]
+
+
+def detect(text: str, policy: dict[str, Any] | None = None, model: Any | None = None) -> list[Entity]:
     """Trả danh sách thực thể nhạy cảm trong văn bản, sắp theo vị trí.
 
     Vị trí tính trên normalize(text), không phải trên text truyền vào. Mọi bước sau
     (tô sáng, ẩn danh) phải dùng văn bản đã chuẩn hóa, nếu không sẽ lệch vị trí và lộ dữ liệu.
 
-    policy: cấu hình chính sách của phòng ban (nhãn tùy biến, ngưỡng, danh sách loại trừ).
-    Bản khung chưa dùng tới; định dạng sẽ chốt cùng backend ở VL13.
+    policy: cấu hình chính sách của phòng ban, hiện dùng hai khóa (định dạng chốt cùng backend ở VL13):
+        {"labels": [{"code": "MA_DU_AN", "prompt": "project code", "threshold": 0.5}],
+         "exclude": ["Tên công ty mình"]}
+    model: mô hình NER theo giao diện ner.NerModel (ví dụ ner.GlinerModel). None thì chỉ chạy regex.
     """
     text = normalize(text)
+    policy = policy or {}
     entities = _detect_regex(text)
-    # TODO(VL09): thêm kết quả từ GLiNER cho họ tên, tổ chức, địa chỉ, nhãn tùy biến
+    if model is not None:
+        from .ner import detect_with_model, labels_from_policy
+
+        entities += detect_with_model(text, model, labels_from_policy(policy))
+    entities = _drop_excluded(entities, policy.get("exclude") or [])
     return _resolve_overlaps(text, entities)

@@ -27,7 +27,7 @@ Mỗi tài liệu có một tệp `.labels.json` cùng tên, vị trí tính the
 }
 ```
 
-Mã loại dùng chung với engine: `HO_TEN`, `CCCD`, `SDT`, `EMAIL`, `MST`, `STK`, `SO_THE`, `DIA_CHI`, `TO_CHUC`, và mã của nhãn tùy biến.
+Mã loại dùng chung với engine: `HO_TEN`, `CCCD`, `CMND` (CMND cũ 9 số), `SDT`, `EMAIL`, `MST`, `STK`, `SO_THE`, `DIA_CHI`, `TO_CHUC`, và mã của nhãn tùy biến.
 
 ## Chỉ số
 
