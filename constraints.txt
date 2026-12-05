@@ -31,11 +31,12 @@ pymupdf==2.2
 python-stdnum==2.2
 faker==40.69.0
 
-# Bảo mật, CSDL (CK01, CK05, VL05; chờ chốt Q9)
+# Bảo mật, CSDL (CK01, CK05, VL05). Đã chốt 05/12: Q9 = SQLAlchemy + Alembic;
+# M4 = Argon2id qua argon2-cffi (bỏ passlib, bcrypt); M1/M2 = AES-256-GCM + AES Key Wrap qua cryptography
 cryptography==50.0.2
 pyjwt==2.15.1
-passlib==1.9.6
-bcrypt==5.1.0
+argon2-cffi==25.1.0
+argon2-cffi-bindings==26.2.0
 sqlalchemy==2.1.9
 alembic==1.20.1
 psycopg==3.3.9

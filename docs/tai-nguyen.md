@@ -35,7 +35,7 @@ Các thư viện chính:
 | Tệp Office | python-docx 1.2.0, openpyxl 3.1.5, pymupdf 2.2 | MIT, MIT, **AGPL-3.0** | VL14, CK02, CK06 |
 | Kiểm tra hợp lệ | python-stdnum 2.2 | LGPL | VL07 |
 | Dữ liệu giả | faker 40.69.0 | MIT | CK04, CK12 |
-| Bảo mật | cryptography 50.0.2, pyjwt 2.15.1, passlib 1.9.6 + bcrypt 5.1.0 | Apache/BSD, MIT, BSD | CK01, CK05, VL15 |
+| Bảo mật | cryptography 50.0.2 (AES-256-GCM, AES Key Wrap, HMAC), pyjwt 2.15.1 (HS256), argon2-cffi 25.1.0 (Argon2id); đã bỏ passlib, bcrypt theo quyết định M4 | Apache/BSD, MIT, MIT | CK01, CK05, CK09, VL15 |
 | CSDL | sqlalchemy 2.1.9, alembic 1.20.1, psycopg 3.3.9 | MIT, MIT, LGPL | VL05 (chờ chốt Q9) |
 | Đối chứng | presidio-analyzer 2.2.366, presidio-anonymizer 2.2.366, spacy 3.8.18 | MIT | CK16 |
 
