@@ -1,0 +1,274 @@
+"""Nhận diện thực thể phi cấu trúc bằng mô hình (việc VL09, Mục 3.4.2 và 3.8.3 của báo cáo).
+
+Luồng xử lý cho một văn bản đã chuẩn hóa NFC:
+  1. Mở rộng tạm viết tắt địa chỉ (P. -> Phường, TP. -> Thành phố, Cty -> Công ty), giữ bảng quy đổi vị trí.
+  2. Cắt thành các đoạn W từ, gối đầu O từ (công thức 3.4), chạy mô hình theo lô.
+  3. Quy đổi vị trí về văn bản gốc, gộp kết quả trùng ở vùng gối đầu, lọc theo ngưỡng riêng của từng nhãn.
+  4. Nối các mảnh địa chỉ bị mô hình cắt rời và mở rộng tới hết đơn vị hành chính phía sau.
+
+Mô hình được bọc sau giao diện NerModel để thay hoặc thêm mô hình khác (NlpHUST ở CK07) mà không sửa detect().
+Thư viện gliner chỉ được nạp khi tạo GlinerModel, nên engine vẫn chạy được (chỉ regex) khi chưa cài.
+"""
+
+from __future__ import annotations
+
+import re
+import threading
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Protocol
+
+from .entities import Entity, EntitySource
+
+# Độ dài đoạn và phần gối đầu, tính theo từ (âm tiết) tách bằng khoảng trắng.
+# Báo cáo nêu 350–400 từ; chọn thấp hơn vì bộ tách từ của GLiNER còn tách cả dấu câu và tiếng Việt
+# tốn nhiều token con. TV1 chỉnh lại theo số đo ở VL01/VL19.
+CHUNK_WORDS = 250
+OVERLAP_WORDS = 50
+
+
+@dataclass(frozen=True)
+class Label:
+    code: str          # mã loại trong hệ thống, ví dụ HO_TEN
+    prompt: str        # tên nhãn truyền cho mô hình, tiếng Anh nghĩa rõ (Mục 3.4.2)
+    threshold: float = 0.5
+
+
+# Ngưỡng ban đầu trong khoảng 0,40–0,55 của báo cáo, chưa đo; chỉnh theo VL01/VL19
+DEFAULT_LABELS: tuple[Label, ...] = (
+    Label("HO_TEN", "person name", 0.50),
+    Label("TO_CHUC", "organization", 0.50),
+    Label("DIA_CHI", "address", 0.45),
+)
+
+
+class NerModel(Protocol):
+    """Giao diện chung cho mọi mô hình nhận diện thực thể."""
+
+    name: str
+
+    def predict(self, texts: list[str], prompts: list[str], threshold: float) -> list[list[dict[str, Any]]]:
+        """Trả, cho từng đoạn văn bản, danh sách dict có start, end (vị trí ký tự trong đoạn), label, score."""
+        ...
+
+
+class GlinerModel:
+    """gliner_multi-v2.1 (quyết định Q10). Nạp một lần, dùng chung cho mọi yêu cầu.
+
+    Chạy không mạng cần đặt trước khi khởi động tiến trình:
+        HF_HUB_CACHE=<thư mục mo-hinh>/hf-cache   HF_HUB_OFFLINE=1
+    vì GLiNER đọc tokenizer theo tên "microsoft/mdeberta-v3-base" (xem docs/tai-nguyen.md).
+    """
+
+    def __init__(self, path: str | Path, batch_size: int = 4) -> None:
+        from gliner import GLiNER
+
+        self.name = Path(path).name
+        self.batch_size = batch_size
+        self._model = GLiNER.from_pretrained(str(path))
+        self._model.eval()
+        # Các luồng của threadpool dùng chung một mô hình: chạy lần lượt. Bản thân PyTorch đã dùng
+        # hết các nhân CPU cho một lần suy luận, nên chạy song song không nhanh hơn mà còn tốn RAM.
+        self._lock = threading.Lock()
+
+    def predict(self, texts: list[str], prompts: list[str], threshold: float) -> list[list[dict[str, Any]]]:
+        with self._lock:
+            return self._model.inference(texts, prompts, threshold=threshold, batch_size=self.batch_size)
+
+
+def labels_from_policy(policy: dict[str, Any]) -> list[Label]:
+    """Nhãn mặc định, cộng hoặc ghi đè bằng nhãn trong chính sách (theo mã loại)."""
+    labels = {lb.code: lb for lb in DEFAULT_LABELS}
+    for item in policy.get("labels") or []:
+        code = item["code"]
+        base = labels.get(code)
+        labels[code] = Label(
+            code=code,
+            prompt=item.get("prompt") or (base.prompt if base else code.lower().replace("_", " ")),
+            threshold=float(item.get("threshold", base.threshold if base else 0.5)),
+        )
+    return list(labels.values())
+
+
+# --- 1. Mở rộng viết tắt, giữ bảng quy đổi vị trí ---
+
+_ABBR = re.compile(r"(?<!\w)(TP|Tp|TX|P|Q)\.[ \t]?|(?<!\w)(?:Cty|cty|CTY)(?!\w)\.?")
+_EXPANSIONS = {"TP": "Thành phố", "Tp": "Thành phố", "TX": "Thị xã", "P": "Phường", "Q": "Quận"}
+
+
+def _should_expand(text: str, m: re.Match[str]) -> bool:
+    """Chỉ mở rộng khi chắc là địa chỉ: "P. Kế toán" là Phòng, "TP. Kinh doanh" là Trưởng phòng."""
+    if m.group(1) is None:  # Cty
+        return True
+    nxt = text[m.end():m.end() + 3]
+    if not nxt or not (nxt[0].isupper() or nxt[0].isdigit()):
+        return False
+    before = text[:m.start()].rstrip()
+    after_comma = before.endswith(",")
+    if m.group(1) in ("P", "Q"):
+        return after_comma or nxt[0].isdigit()
+    prev_word = before.rsplit(None, 1)[-1].casefold() if before else ""
+    return after_comma or nxt.startswith("HCM") or prev_word in ("tại", "ở", "về", "đến", "thuộc")
+
+
+def expand_abbreviations(text: str) -> tuple[str, list[int], list[int]]:
+    """Trả (văn bản đã mở rộng, start_map, end_map).
+
+    start_map[i]: vị trí trong văn bản gốc của một thực thể bắt đầu ở ký tự i của văn bản mở rộng.
+    end_map[j]:   vị trí trong văn bản gốc của một thực thể kết thúc ở j (không tính).
+    Thực thể bắt đầu hoặc kết thúc giữa một cụm đã mở rộng được kéo ra biên của cụm gốc.
+    """
+    out: list[str] = []
+    start_map: list[int] = []
+    end_map: list[int] = [0]
+    cursor = 0
+
+    def keep(a: int, b: int) -> None:
+        out.append(text[a:b])
+        for k in range(a, b):
+            start_map.append(k)
+            end_map.append(k + 1)
+
+    for m in _ABBR.finditer(text):
+        if not _should_expand(text, m):
+            continue
+        keep(cursor, m.start())
+        word = _EXPANSIONS[m.group(1)] if m.group(1) else "Công ty"
+        # Thêm khoảng trắng sau từ mở rộng nếu bản gốc có, hoặc nếu viết liền ("TP.HCM" -> "Thành phố HCM")
+        spaced = m.group()[-1].isspace() or not text[m.end():m.end() + 1].isspace()
+        repl = word + (" " if spaced else "")
+        out.append(repl)
+        start_map.extend([m.start()] * len(repl))
+        # Thực thể kết thúc giữa từ mở rộng thì lấy hết cụm gốc (không tính khoảng trắng cuối)
+        orig_end = m.start() + len(m.group().rstrip())
+        end_map.extend([orig_end] * len(word) + ([m.end()] if spaced else []))
+        cursor = m.end()
+    keep(cursor, len(text))
+    return "".join(out), start_map, end_map
+
+
+# --- 2. Cắt đoạn gối đầu ---
+
+def chunk_spans(text: str, words: int = CHUNK_WORDS, overlap: int = OVERLAP_WORDS) -> list[tuple[int, int]]:
+    """Cắt văn bản thành các đoạn `words` từ, gối đầu `overlap` từ. Trả (vị trí đầu, vị trí cuối) từng đoạn.
+
+    Văn bản N từ (N > words) cho ceil((N - overlap) / (words - overlap)) đoạn, công thức (3.4).
+    """
+    if not 0 <= overlap < words:
+        raise ValueError("Cần 0 <= overlap < words")
+    bounds = [(m.start(), m.end()) for m in re.finditer(r"\S+", text)]
+    if len(bounds) <= words:
+        return [(0, len(text))] if bounds else []
+    spans = []
+    step = words - overlap
+    for first in range(0, len(bounds), step):
+        last = min(first + words, len(bounds)) - 1
+        spans.append((bounds[first][0], bounds[last][1]))
+        if last == len(bounds) - 1:
+            break
+    return spans
+
+
+# --- 4. Nối và mở rộng địa chỉ ---
+
+_ADMIN_PREFIX = re.compile(
+    r"[ \t]*,[ \t]*(?:(?:Phường|Xã|Thị trấn|Quận|Huyện|Thị xã|Thành phố|Tỉnh)[ \t]+|(?:TP|TX|P|Q)\.[ \t]?)",
+    re.IGNORECASE,
+)
+_WORD = re.compile(r"\w+")
+
+
+def _admin_name_end(text: str, pos: int) -> int | None:
+    """Tên đơn vị hành chính: các từ viết hoa chữ đầu hoặc là số ("Hồ Chí Minh", "Bến Thành", "1")."""
+    end = None
+    while (m := _WORD.match(text, pos)) and (m.group()[0].isupper() or m.group()[0].isdigit()):
+        end = m.end()
+        if not text.startswith(" ", end):
+            break
+        pos = end + 1
+    return end
+
+
+def _extend_addresses(text: str, entities: list[Entity]) -> list[Entity]:
+    """Mô hình hay cắt địa chỉ dài thành nhiều mảnh hoặc bỏ sót phần cuối (chạy thử sót "TP. Hồ Chí Minh").
+
+    Nối các mảnh DIA_CHI chỉ cách nhau bởi dấu phẩy, khoảng trắng; rồi mở rộng sang các cụm
+    ", <Phường/Quận/TP.> <Tên viết hoa>" ngay phía sau. Không mở rộng tới dấu chấm câu như cách
+    đơn giản, vì dễ nuốt cả phần câu không phải địa chỉ.
+    """
+    addresses = sorted((e for e in entities if e.type == "DIA_CHI"), key=lambda e: e.start)
+    others = [e for e in entities if e.type != "DIA_CHI"]
+    merged: list[Entity] = []
+    for e in addresses:
+        if merged and re.fullmatch(r"[\s,]{0,3}", text[merged[-1].end:e.start]):
+            prev = merged.pop()
+            e = Entity(prev.start, max(prev.end, e.end), "DIA_CHI", "", min(prev.score, e.score), prev.source)
+        merged.append(e)
+    result = []
+    for e in merged:
+        end = e.end
+        while (m := _ADMIN_PREFIX.match(text, end)) and (name_end := _admin_name_end(text, m.end())):
+            end = name_end
+        result.append(Entity(e.start, end, e.type, text[e.start:end], e.score, e.source))
+    return others + result
+
+
+# --- Hậu xử lý ---
+
+# Cụm chung trong hợp đồng mà mô hình hay nhận nhầm là tổ chức/người (chạy thử: "Hai bên" bị bắt 80 lần
+# trong một hợp đồng dài). Không phải dữ liệu nhạy cảm nên bỏ qua.
+_GENERIC_TERMS = frozenset({
+    "hai bên", "các bên", "mỗi bên", "bên a", "bên b", "bên c", "bên mua", "bên bán", "bên thuê",
+    "bên cho thuê", "bên giao", "bên nhận", "công ty", "khách hàng", "người lao động",
+    "người sử dụng lao động", "ngân hàng", "đối tác", "nhà cung cấp",
+})
+# Danh xưng đứng trước họ tên: giữ lại ngoài mã để công cụ AI vẫn xưng hô đúng ("ông [HO_TEN_1]")
+_HONORIFIC = re.compile(r"(?:ông|bà|anh|chị|cô|chú|em|bác|Mr\.?|Mrs\.?|Ms\.?)\s+", re.IGNORECASE)
+
+
+def _clean(text: str, start: int, end: int, code: str) -> tuple[int, int] | None:
+    if code == "HO_TEN" and (m := _HONORIFIC.match(text, start)) and m.end() < end:
+        start = m.end()
+    if " ".join(text[start:end].split()).casefold() in _GENERIC_TERMS:
+        return None
+    return start, end
+
+
+# --- Ghép lại ---
+
+def detect_with_model(
+    text: str,
+    model: NerModel,
+    labels: list[Label],
+    words: int = CHUNK_WORDS,
+    overlap: int = OVERLAP_WORDS,
+) -> list[Entity]:
+    """Chạy mô hình trên văn bản đã chuẩn hóa NFC, trả thực thể với vị trí trên chính văn bản đó."""
+    if not labels or not text.strip():
+        return []
+    expanded, start_map, end_map = expand_abbreviations(text)
+    spans = chunk_spans(expanded, words, overlap)
+    by_prompt = {lb.prompt: lb for lb in labels}
+    min_threshold = min(lb.threshold for lb in labels)
+    predictions = model.predict([expanded[a:b] for a, b in spans], list(by_prompt), min_threshold)
+
+    best: dict[tuple[int, int, str], Entity] = {}
+    for (offset, _), preds in zip(spans, predictions):
+        for p in preds:
+            label = by_prompt.get(p["label"])
+            if label is None or p["score"] < label.threshold:
+                continue
+            start = start_map[offset + p["start"]]
+            end = end_map[offset + p["end"]]
+            # Bỏ khoảng trắng thừa ở hai đầu sau khi quy đổi
+            while start < end and text[start].isspace():
+                start += 1
+            while end > start and text[end - 1].isspace():
+                end -= 1
+            if start >= end or (span := _clean(text, start, end, label.code)) is None:
+                continue
+            start, end = span
+            key = (start, end, label.code)
+            if key not in best or p["score"] > best[key].score:  # trùng ở vùng gối đầu: giữ điểm cao hơn
+                best[key] = Entity(start, end, label.code, text[start:end], float(p["score"]), EntitySource.GLINER)
+    return _extend_addresses(text, list(best.values()))
