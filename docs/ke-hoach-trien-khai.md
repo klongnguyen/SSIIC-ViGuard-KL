@@ -40,31 +40,32 @@ Nguồn: Chương 4 (Bảng 4.1) và Chương 6 (Bảng 6.1, 6.2, 6.3) của bá
 
 | Mã | Việc | Phụ trách | Hạn | Tiêu chí xong | Trạng thái |
 |---|---|---|---|---|---|
-| VL05 | Lược đồ PostgreSQL theo ERD, migration, kết nối từ backend | TV2 | 08/12 | Bảng tạo được bằng một lệnh; backend đọc/ghi được | Chưa làm |
+| VL05 | Lược đồ PostgreSQL theo ERD, migration, kết nối từ backend | TV2 | 08/12 | Bảng tạo được bằng một lệnh; backend đọc/ghi được | Đang làm (Claude, chờ duyệt PR) |
 | VL06 | Khởi tạo `web/` (Vite + React + Tailwind), định tuyến, màn hình đăng nhập | TV3 | 08/12 | `npm run dev` chạy, gọi được `/api/auth/login` | Chưa làm |
-| VL07 | Regex CCCD (mã tỉnh, chữ số thứ 4), STK theo từ khóa ngữ cảnh | TV1 | 08/12 | Test cho trường hợp hợp lệ và dãy 12 số giả CCCD | Chưa làm |
+| VL07 | Regex CCCD (mã tỉnh, chữ số thứ 4), STK theo từ khóa ngữ cảnh | TV1 | 08/12 | Test cho trường hợp hợp lệ và dãy 12 số giả CCCD | Đang làm (Claude, chờ duyệt PR) |
 | VL08* | Nộp đơn đăng ký dự thi | Trưởng nhóm | **08/12, 23:59** | Có email/xác nhận của BTC | Chưa làm |
-| VL09 | Chuẩn hóa NFC, mở rộng viết tắt (P., Q., TP.), GLiNER, cắt đoạn gối đầu, giải quyết xung đột | TV1 | 10/12 | `detect()` trả họ tên, tổ chức, địa chỉ, nhãn tùy biến; có test | Chưa làm |
-| VL10 | Chạy suy luận trong threadpool, nạp mô hình một lần khi khởi động | TV2 | 08/12 | Hai yêu cầu đồng thời không chặn server | Chưa làm |
+| VL09 | Chuẩn hóa NFC, mở rộng viết tắt (P., Q., TP.), GLiNER, cắt đoạn gối đầu, giải quyết xung đột | TV1 | 10/12 | `detect()` trả họ tên, tổ chức, địa chỉ, nhãn tùy biến; có test | Đang làm (Claude, chờ duyệt PR) |
+| VL10 | Chạy suy luận trong threadpool, nạp mô hình một lần khi khởi động | TV2 | 08/12 | Hai yêu cầu đồng thời không chặn server | Đang làm (Claude, chờ duyệt PR) |
 
 **Điều kiện sang GĐ2:** `/api/scan`, `/api/anonymize`, `/api/restore` chạy với engine có regex đầy đủ; GLiNER đã tích hợp hoặc sắp xong.
 
 ### Quyết định cần chốt cho GĐ1 (hạn tối 06/12, cùng VL02)
 
 Điền kết quả vào cột **Quyết định**. Mục đã có code theo đề xuất thì ghi "Đã làm, cần xác nhận"; nếu nhóm chọn khác thì sửa lại code.
+Q4–Q10 và các thuật toán mã hóa M1–M7 được chốt ngày 05/12/2026 theo [phuong-an-quyet-dinh.md](phuong-an-quyet-dinh.md) (Phần D).
 
 | # | Vấn đề | Đề xuất | Việc liên quan | Quyết định |
 |---|---|---|---|---|
 | Q1 | Văn bản dấu tổ hợp (NFD) làm lệch vị trí, lộ một phần dữ liệu ra ngoài | Backend chuẩn hóa NFC ngay khi nhận; `/api/scan` trả thêm `text` đã chuẩn hóa để giao diện tô sáng đúng; `anonymize` từ chối thực thể lệch hoặc chồng lấn (HTTP 422) | VL02, VL06, VL11 | Đã làm, cần xác nhận |
 | Q2 | Mọi dãy 12 số đều bị nhận là CCCD | Kiểm tra mã tỉnh (63 mã), chữ số thế kỷ 0–3, năm sinh không ở tương lai. **Cần đối chiếu danh sách mã tỉnh với phụ lục Thông tư 07/2016/TT-BCA** | VL07 | Đã làm, cần xác nhận |
 | Q3 | Hai loại regex trùng một đoạn (9% số di động cũng đúng chữ số kiểm tra MST) | Loại có từ khóa ngữ cảnh trong 30 ký tự phía trước thắng; nếu không có thì EMAIL > CCCD > SO_THE > SDT > MST | VL07 | Đã làm, cần xác nhận |
-| Q4 | CCCD viết cách (`079 203 001 234`), CMND cũ 9 số, số điện thoại bàn (02x) có trong phạm vi không? | Nhận CCCD viết cách theo nhóm 3 số; CMND 9 số chỉ nhận khi có từ khóa "CMND"; số bàn để sau Vòng Loại | VL07 | |
-| Q5 | `/api/auth/login` chưa có đặc tả, VL06 cần ngay | Gửi JSON `{username, password}`, nhận `{access_token, expires_in, user: {id, username, role, dept_id}}`; web giữ token trong bộ nhớ; refresh token để sang CK01 | VL02, VL06, VL15 | |
-| Q6 | API dùng `policy_id` hay `dept_id`? | Giao diện không gửi; backend lấy chính sách đang bật theo `dept_id` trong JWT. Giữ `policy_id` tùy chọn cho quản trị viên quét thử | VL02, VL13 | |
-| Q7 | Mã loại của nhãn tùy biến: mã có chữ số (`[MA_DU_AN_2026_1]`) không được khôi phục và cũng không bị báo | Sinh mã từ `label_vi`: bỏ dấu, viết hoa, thay khoảng trắng bằng `_`, bỏ chữ số; hoặc sửa mẫu nhận diện mã ở `anonymize.py` cho phép chữ số | VL02, VL13 | |
-| Q8 | Vòng Loại lưu bảng ánh xạ ở đâu? | Giữ trong RAM như bản khung, uvicorn 1 worker; **không** ghi dạng rõ vào PostgreSQL. Bảng `Encrypted_Mappings` làm ở CK05 | VL05, VL10 | |
-| Q9 | Công cụ CSDL, kiểu ID, bảng phản hồi bắt dư/bỏ sót | SQLAlchemy + Alembic; UUID; thêm bảng phản hồi ở CK13 | VL05 | |
-| Q10 | Mô hình: chọn mô hình nào, để tệp ở đâu, chạy ngoại tuyến thế nào | Theo kết quả VL01; tệp ngoài repo, ghi SHA-256 trong cấu hình, bật `HF_HUB_OFFLINE=1`, nạp một lần khi khởi động. Tránh mô hình có giấy phép chưa rõ (NlpHUST) | VL01, VL09, VL10 | |
+| Q4 | CCCD viết cách (`079 203 001 234`), CMND cũ 9 số, số điện thoại bàn (02x) có trong phạm vi không? | Nhận CCCD viết cách theo nhóm 3 số; CMND 9 số chỉ nhận khi có từ khóa "CMND"; số bàn để sau Vòng Loại | VL07 | Chốt **b** (05/12): CCCD viết cách nhóm 3 hoặc 4 số; CMND 9 số chỉ khi có từ khóa; thêm thuật toán bổ sung. Số bàn để sau |
+| Q5 | `/api/auth/login` chưa có đặc tả, VL06 cần ngay | Gửi JSON `{username, password}`, nhận `{access_token, expires_in, user: {id, username, role, dept_id}}`; web giữ token trong bộ nhớ; refresh token để sang CK01 | VL02, VL06, VL15 | **Chờ**, cần giải thích thêm |
+| Q6 | API dùng `policy_id` hay `dept_id`? | Giao diện không gửi; backend lấy chính sách đang bật theo `dept_id` trong JWT. Giữ `policy_id` tùy chọn cho quản trị viên quét thử | VL02, VL13 | Chốt **c**: theo `dept_id` trong JWT; PolicyAdmin được gửi `policy_id` để quét thử |
+| Q7 | Mã loại của nhãn tùy biến: mã có chữ số (`[MA_DU_AN_2026_1]`) không được khôi phục và cũng không bị báo | Sinh mã từ `label_vi`: bỏ dấu, viết hoa, thay khoảng trắng bằng `_`, bỏ chữ số; hoặc sửa mẫu nhận diện mã ở `anonymize.py` cho phép chữ số | VL02, VL13 | Chốt **b**: cho phép chữ số, mẫu khôi phục `[A-Z][A-Z0-9_]*_\d+`; kiểm tra trùng mã khi tạo nhãn |
+| Q8 | Vòng Loại lưu bảng ánh xạ ở đâu? | Giữ trong RAM như bản khung, uvicorn 1 worker; **không** ghi dạng rõ vào PostgreSQL. Bảng `Encrypted_Mappings` làm ở CK05 | VL05, VL10 | Chốt **a**: RAM, 1 worker; chuyển sang PostgreSQL mã hóa ở CK05 |
+| Q9 | Công cụ CSDL, kiểu ID, bảng phản hồi bắt dư/bỏ sót | SQLAlchemy + Alembic; UUID; thêm bảng phản hồi ở CK13 | VL05 | Chốt **a**: SQLAlchemy 2 + Alembic, UUID v4 (`gen_random_uuid()`), bảng phản hồi ở CK13 |
+| Q10 | Mô hình: chọn mô hình nào, để tệp ở đâu, chạy ngoại tuyến thế nào | Theo kết quả VL01; tệp ngoài repo, ghi SHA-256 trong cấu hình, bật `HF_HUB_OFFLINE=1`, nạp một lần khi khởi động. Tránh mô hình có giấy phép chưa rõ (NlpHUST) | VL01, VL09, VL10 | Chốt **a**: `gliner_multi-v2.1` sau một giao diện chung; NlpHUST xét ở CK07 |
 | Q11 | Phiên bản thư viện không ghim: FastAPI 0.165 lỗi khi xử lý request, Docker build sẽ dính | Ghim `fastapi==0.115.14`; Dockerfile cài theo `requirements.txt` | VL10, VL18 | Đã làm, cần xác nhận |
 | Q12 | Thông tin đăng ký và công khai repo | Gom họ tên, MSSV, lớp, khoa, trường, email, SĐT của 3 người và thông tin GVHD trước 07/12. Hồ sơ cần liên kết mã nguồn; repo đang công khai, nhóm quyết định giữ hay chuyển riêng tư | VL08 | |
 
