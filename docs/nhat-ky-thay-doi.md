@@ -5,6 +5,109 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 05/12/2026: Chốt quyết định và làm GĐ1 (VL07, VL09, VL10, VL05)
+
+| | |
+|---|---|
+| Nhánh | `feat/VL07-VL09-gd1` (tách từ `feat/VL01-tai-nguyen`, nên cần gộp PR của VL01 trước) |
+| Quyết định | Theo [phuong-an-quyet-dinh.md](phuong-an-quyet-dinh.md) Phần D: A1 = b, A2 = a + b, Q4 = b + thuật toán bổ sung, Q6 = c, Q7 = b, Q8 = a, Q9 = a, Q10 = a, M1 = a, M2 = c, M3 = b, M4 = a, M5 = a, M6 = a. **Q5 chờ giải thích thêm, M7 để sau** |
+| Chưa làm, do chưa chốt hoặc không thuộc phần được giao | VL06 + đăng nhập (Q5), chính sách theo JWT (Q6 làm ở VL13), mã hóa bảng ánh xạ (CK05), nhật ký HMAC (CK09) |
+
+### VL07: regex có kiểm tra hợp lệ (`engine/viguard_engine/detect.py`, `validators.py`)
+
+| Thay đổi | Lý do |
+|---|---|
+| CCCD viết cách nhóm 3-3-3-3 hoặc 4-4-4, cùng một dấu ngăn cách (cách, chấm, gạch) | Q4 = b: hợp đồng hay viết `079 203 001 234` |
+| CMND cũ 9 số (loại mới `CMND`), **chỉ nhận khi có từ khóa** "CMND", "chứng minh" | Dãy 9 số rất phổ biến (mã hàng, số tiền) |
+| Số tài khoản `STK` 8–19 số, chỉ nhận khi có "STK", "số tài khoản" phía trước hoặc tên ngân hàng phía trước/sau | Mục 3.4.1 báo cáo: số tài khoản không có quy tắc kiểm tra chung |
+| Không bắt một phần của dãy số dài hơn: 3 nhóm đầu của số thẻ `4111 1111 1111 1111` không bị nhận là CCCD | Tránh cắt sai |
+
+**Thuật toán bổ sung cho Q4** (bạn cho phép kết hợp thêm):
+1. **Lọc dãy số "điền cho có"** (`is_dummy_number`): toàn một chữ số (`000000000`) hoặc tăng/giảm liên tiếp (`123456789`). Áp dụng cho phần sau mã tỉnh của CCCD, cho CMND và STK. Không áp dụng cho số điện thoại, vì số đẹp như `0999999999` là số thật.
+2. **Từ khóa phủ định cho CCCD:** dãy 12 số đứng sau "mã đơn hàng", "hóa đơn", "mã vận đơn", "order"... bị bỏ, trừ khi có từ khóa CCCD gần hơn. Ví dụ `001212345678` đúng mọi quy tắc CCCD nhưng là mã đơn.
+3. **Từ khóa phải gắn với chính dãy số đó:** bỏ qua từ khóa nếu giữa nó và dãy số có một dãy số khác. Trong "MST: 0101234567, SĐT: 0912345001", "MST" chỉ thuộc về số thứ nhất. Trước đây số thứ hai cũng được tính là có từ khóa MST.
+4. **Từ khóa gần nhất thắng** khi hai loại cùng có từ khóa, và **khớp nguyên từ**: "tel" không còn khớp trong "hotel", "đt" không khớp trong "sđt". Cửa sổ xét tăng từ 30 lên 40 ký tự.
+5. **Gộp biến thể số** (`anonymize.py`, theo Mục 3.4.4 báo cáo): `0912.345.678`, `0912345678` và `+84 912 345 678` nhận cùng một mã `[SDT_1]`. Hệ quả: khi khôi phục, mọi lần xuất hiện đều trả về cách viết của lần đầu tiên.
+
+**Q7:** mẫu khôi phục đổi thành `\[([A-Z][A-Z0-9_]*_\d+)\]`, nên mã `[MA_DU_AN_2026_1]` giờ được khôi phục hoặc được báo là chưa khôi phục.
+
+### VL09: tích hợp GLiNER (`engine/viguard_engine/ner.py`, mới)
+
+- **Giao diện chung `NerModel`**: chỉ cần hàm `predict(texts, prompts, threshold)`. `GlinerModel` bọc `gliner_multi-v2.1` (Q10 = a). Thêm NlpHUST ở CK07 chỉ cần viết thêm một lớp, không sửa `detect()`.
+- `detect(text, policy, model)`: không truyền `model` thì chạy như cũ (chỉ regex), nên test và các máy chưa có mô hình vẫn chạy được.
+- **Nhãn mặc định:** `HO_TEN` ("person name", ngưỡng 0,50), `TO_CHUC` ("organization", 0,50), `DIA_CHI` ("address", 0,45). Ngưỡng **chưa đo**, TV1 chỉnh ở VL19. Nhãn tùy biến và danh sách loại trừ truyền qua `policy = {"labels": [{"code", "prompt", "threshold"}], "exclude": [...]}`. Định dạng này chốt cùng backend ở VL13.
+- **Mở rộng viết tắt có quy đổi vị trí** (Mục 3.8.3): `P.` → Phường, `Q.` → Quận, `TP.` → Thành phố, `TX.` → Thị xã, `Cty` → Công ty. Chỉ mở rộng khi chắc là địa chỉ (sau dấu phẩy, trước chữ số, hoặc "tại TP.", "TP.HCM"), vì "P. Kế toán" là Phòng và "TP. Kinh doanh" là Trưởng phòng.
+- **Cắt đoạn gối đầu** W = 250 từ, O = 50 từ (công thức 3.4). Báo cáo ghi 350–400 từ, nhưng bộ tách từ của GLiNER tách cả dấu câu và giới hạn 384 từ, nên chọn thấp hơn cho an toàn. Thực thể trùng ở vùng gối đầu chỉ giữ một bản.
+- **Nối và mở rộng địa chỉ:** nối các mảnh địa chỉ chỉ cách nhau dấu phẩy, rồi mở rộng sang ", Phường/Quận/TP. + tên viết hoa" ngay phía sau. Không mở rộng tới dấu chấm câu, vì dễ nuốt cả phần câu không phải địa chỉ.
+- **Rút ra từ chạy thử mô hình thật:**
+  - Mô hình bắt "Hai bên" là tổ chức **80 lần** trong một hợp đồng dài. Đã thêm danh sách cụm chung của hợp đồng để bỏ qua ("Hai bên", "Bên A", "khách hàng"...).
+  - Họ tên bị nuốt cả danh xưng ("ông Nguyễn Văn An"). Đã tách danh xưng ra ngoài mã, nên công cụ AI nhận "ông [HO_TEN_1]" và vẫn xưng hô đúng.
+
+### VL10: backend nạp mô hình một lần (`backend/app/main.py`)
+
+- Nạp mô hình khi khởi động (`lifespan`), theo `VIGUARD_GLINER_PATH`. Không đặt biến này thì chạy chỉ regex và ghi cảnh báo. **Đặt mà nạp lỗi thì dừng khởi động**, để không lặng lẽ chạy thiếu mô hình.
+- Suy luận chạy trong threadpool. Mô hình có khóa để các yêu cầu chạy lần lượt, vì PyTorch đã dùng hết nhân CPU cho một lần suy luận.
+- `/health` trả thêm `model` (tên mô hình hoặc `off`) và `db` (`off`, `ok`, `error`).
+- `.env.example` thêm `VIGUARD_GLINER_PATH`, `HF_HUB_CACHE`, `HF_HUB_OFFLINE`.
+
+### VL05: lược đồ PostgreSQL (`backend/app/models.py`, `db.py`, `alembic/`, mới)
+
+- 7 bảng theo Bảng 3.3 của báo cáo, SQLAlchemy 2 + Alembic, UUID v4 qua `gen_random_uuid()` (Q9 = a). Migration `0001` sinh tự động trên PostgreSQL 16 thật.
+- Ràng buộc trong CSDL: vai trò chỉ gồm Staff/PolicyAdmin/SysAdmin; mỗi phòng ban chỉ một chính sách đang bật; mã nhãn đúng dạng `^[A-Z][A-Z0-9_]*$` và không trùng trong một chính sách (Q7); nonce đúng 12 byte; xóa phiên thì xóa luôn bảng ánh xạ của phiên.
+- **Khác Bảng 3.3, cần cả nhóm duyệt:**
+  - `policy_rules` thêm `code`, `is_enabled`.
+  - `anonymization_sessions` thêm `wrapped_dek`, `kek_id` (mã hóa phong bì M2) và `created_at`.
+  - `audit_logs` dùng khóa số tăng dần thay vì UUID, vì chuỗi HMAC (M3) cần thứ tự chặt chẽ.
+  - `users.dept_id` được để trống cho SysAdmin.
+- `DATABASE_URL` dạng `postgresql://` được tự đổi sang driver psycopg 3. Chưa đặt thì backend vẫn chạy; chức năng cần CSDL trả 503.
+- **Lỗi phát hiện khi chạy trên Windows:** Alembic đọc `alembic.ini` theo bảng mã của máy (cp1258), nên chú thích tiếng Việt có dấu gây `UnicodeDecodeError`. Tệp `alembic.ini` vì thế chỉ dùng chữ không dấu.
+
+### Trang mô phỏng (ngoài repo)
+
+Trang web xem trực quan và thao tác thử quét, ẩn danh, khôi phục, đăng riêng tư trên claude.ai (https://claude.ai/artifact/6tEbkv5BYnmspVsGRBD1hJ). Mã nguồn ở `../ViGuard-mo-phong/`.
+- **Văn bản mẫu:** dùng kết quả chạy thật của engine.
+- **Văn bản tự nhập:** chạy bản JavaScript của phần regex. Bản này cho kết quả giống hệt bản Python trên 25/25 câu thử (`kiem_tra.js`).
+
+### Thư viện (quyết định M4)
+
+`constraints.txt`: bỏ `passlib`, `bcrypt`; thêm `argon2-cffi==25.1.0`, `argon2-cffi-bindings==26.2.0`. `backend/requirements.txt` thêm `sqlalchemy`, `alembic`, `psycopg[binary]`.
+
+### Kiểm chứng
+
+| Kiểm tra | Kết quả |
+|---|---|
+| `cd engine && pytest` | 47 qua, 1 bỏ qua (test mô hình thật, cần `VIGUARD_GLINER_PATH`) |
+| Test mô hình thật, không mạng, gliner_multi-v2.1 | Qua |
+| `cd backend && pytest` | 9 qua; thêm 1 test PostgreSQL khi đặt `TEST_DATABASE_URL` |
+| Test PostgreSQL 16 (Docker): upgrade, ghi dữ liệu, thử 4 ràng buộc sai, xóa phiên, downgrade | Qua |
+| `alembic check` | Không lệch giữa `models.py` và migration |
+| Một yêu cầu quét mất 1 giây có làm `/health` phải chờ không | Không: `/health` trả về dưới 0,5 giây |
+
+Chạy thử mô hình thật (máy phát triển, CPU; chưa phải đánh giá):
+
+| Văn bản | Thời gian | Kết quả |
+|---|---|---|
+| Câu mẫu hợp đồng | 0,47 s (nạp mô hình 18–42 s) | Đủ tổ chức, họ tên, mã dự án; **địa chỉ đủ cả "TP. Hồ Chí Minh"** (trước đây bị sót); CCCD viết cách, STK |
+| Hợp đồng 1.533 từ (8 đoạn) | 7,5 s | Tìm được họ tên nằm giữa văn bản; không còn bắt nhầm "Hai bên" |
+
+Chạy lại:
+```bash
+cd engine && pytest
+cd backend && pytest
+# Test CSDL: chạy một PostgreSQL thử rồi
+TEST_DATABASE_URL=postgresql://viguard:<mật khẩu>@localhost:5432/<csdl thử> pytest
+```
+
+### Việc còn mở
+
+- Cả nhóm duyệt mã loại mới `CMND` (đã thêm vào `openapi.yaml`, `eval/README.md`) và các cột thêm so với Bảng 3.3.
+- Báo cáo (bản .docx) cần sửa theo quyết định: công thức (3.5) và Mục 5.4 (M3: HMAC); Mục 3.6 thêm ý "xóa khóa phiên khi hết hạn" (M2).
+- TV1 đo ngưỡng từng nhãn và độ dài đoạn W, O trên 10 tài liệu (VL19); thời gian 1 giây cho mỗi đoạn trên CPU là lý do làm CK15 (ONNX).
+- Docker image cho backend chưa có GLiNER và PyTorch bản CPU, chưa kèm mô hình (VL18).
+- Thông báo của backend in ra console Windows bị lỗi dấu (do bảng mã cp1258), không ảnh hưởng chức năng.
+
+---
+
 ## 05/12/2026: Chuẩn bị tài nguyên (thư viện, mô hình, dữ liệu)
 
 | | |
