@@ -14,10 +14,19 @@ from .detect import normalize
 from .entities import AnonymizeResult, Entity, Mode, RestoreResult
 
 _REDACTED = "[DA_CHE]"
-_PLACEHOLDER = re.compile(r"\[([A-Z_]+_\d+)\]")
+# Mã loại bắt đầu bằng chữ, cho phép chữ số (nhãn tùy biến "Mã dự án 2026" -> [MA_DU_AN_2026_1]), quyết định Q7
+_PLACEHOLDER = re.compile(r"\[([A-Z][A-Z0-9_]*_\d+)\]")
+
+# Loại chỉ gồm chữ số: "0912.345.678" và "0912345678" là cùng một số, nhận cùng một mã (Mục 3.4.4)
+_NUMERIC_TYPES = frozenset({"SDT", "CCCD", "CMND", "MST", "SO_THE", "STK"})
 
 
 def _key(e: Entity) -> tuple[str, str]:
+    if e.type in _NUMERIC_TYPES:
+        digits = re.sub(r"\D", "", e.text)
+        if e.type == "SDT" and digits.startswith("84") and len(digits) == 11:
+            digits = "0" + digits[2:]  # +84 912 345 678 và 0912 345 678 là cùng một số
+        return e.type, digits
     return e.type, " ".join(e.text.split()).casefold()
 
 

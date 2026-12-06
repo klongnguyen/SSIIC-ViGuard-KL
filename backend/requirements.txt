@@ -2,7 +2,17 @@
 fastapi==0.115.14
 uvicorn[standard]>=0.29
 pydantic>=2.6
-# Engine cài từ thư mục cùng repo
+# CSDL (VL05): cùng phiên bản với constraints.txt
+sqlalchemy==2.1.9
+alembic==1.20.1
+psycopg[binary]==3.3.9
+# Đăng nhập (VL15): Argon2id (M4), JWT HS256 (M5), biểu mẫu OAuth2 (Q5.3)
+argon2-cffi==25.1.0
+pyjwt==2.15.1
+python-multipart==0.0.34
+# Engine cài từ thư mục cùng repo. Muốn bật GLiNER (VL09) thì cài thêm:
+#   pip install -e "../engine[ner]" -c ../constraints.txt
+# rồi đặt VIGUARD_GLINER_PATH, HF_HUB_CACHE, HF_HUB_OFFLINE=1 (docs/tai-nguyen.md)
 -e ../engine
 
 # Kiểm thử: pytest (chạy từ thư mục backend/)

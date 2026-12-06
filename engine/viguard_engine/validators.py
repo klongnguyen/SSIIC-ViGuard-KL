@@ -64,15 +64,40 @@ def is_valid_luhn(value: str) -> bool:
     return total % 10 == 0
 
 
+def is_dummy_number(digits: str) -> bool:
+    """Dãy số "điền cho có": toàn một chữ số (000000000) hoặc tăng/giảm liên tiếp (123456789).
+
+    Hay gặp trong biểu mẫu và tài liệu hướng dẫn, không phải định danh của ai.
+    """
+    if len(set(digits)) == 1:
+        return True
+    steps = {(int(b) - int(a)) % 10 for a, b in zip(digits, digits[1:])}
+    return steps == {1} or steps == {9}
+
+
 def is_valid_cccd(value: str) -> bool:
     """Số CCCD 12 số: mã tỉnh hợp lệ, chữ số giới tính/thế kỷ hợp lệ, năm sinh không ở tương lai."""
     digits = only_digits(value)
-    if len(digits) != 12:
+    if len(digits) != 12 or is_dummy_number(digits[3:]):
         return False
     if digits[:3] not in CCCD_PROVINCE_CODES or digits[3] not in _CCCD_CENTURY_DIGITS:
         return False
     birth_year = (1900 if digits[3] in "01" else 2000) + int(digits[4:6])
     return birth_year <= date.today().year
+
+
+def is_valid_cmnd(value: str) -> bool:
+    """CMND cũ 9 số. Không có quy tắc kiểm tra chung nên chỉ loại dãy điền cho có;
+    bộ nhận diện còn bắt buộc có từ khóa "CMND"/"chứng minh" ngay trước."""
+    digits = only_digits(value)
+    return len(digits) == 9 and not is_dummy_number(digits)
+
+
+def is_valid_bank_account(value: str) -> bool:
+    """Số tài khoản ngân hàng 8–19 số. Không có quy tắc kiểm tra chung nên chỉ loại
+    dãy điền cho có; bộ nhận diện còn bắt buộc có từ khóa "STK" hoặc tên ngân hàng."""
+    digits = only_digits(value)
+    return 8 <= len(digits) <= 19 and not is_dummy_number(digits)
 
 
 _MOBILE_PREFIXES = ("03", "05", "07", "08", "09")

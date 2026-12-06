@@ -1,0 +1,359 @@
+# Nhật ký thay đổi
+
+Ghi lại các lần sửa lỗi và thay đổi quan trọng: lỗi gì, vì sao sai, sửa ở đâu, kiểm chứng bằng test nào.
+Mục mới nhất nằm trên cùng.
+
+---
+
+## 06/12/2026: Bỏ chuỗi bí mật viết cứng trong test và CI (GitGuardian báo 3 chỗ)
+
+| | |
+|---|---|
+| Nhánh | `feat/VL07-VL09-gd1` |
+| File | `.github/workflows/kiem-thu.yml`, `backend/tests/conftest.py`, `backend/tests/test_auth.py`, `deploy/docker-compose.yml`, `.env.example` |
+| Kiểm chứng | `sh scripts/kiem_thu.sh` qua; `git grep` không còn chuỗi bị báo |
+
+- **Lỗi:** GitGuardian báo 3 "generic secret" trên PR: mật khẩu CSDL tạm của CI (`kiem-thu.yml`), mật khẩu và khóa JWT dùng trong test (`test_auth.py`, `conftest.py`). Chúng chỉ là giá trị giả cho test, không mở được hệ thống thật nào, nhưng vẫn là chuỗi bí mật viết cứng, sai với nguyên tắc của dự án.
+- **Sửa:** test sinh mật khẩu và khóa JWT bằng `secrets` lúc chạy; CSDL tạm của CI chạy `POSTGRES_HOST_AUTH_METHOD: trust` (chỉ sống trong job), không cần mật khẩu.
+- **Sửa thêm cùng loại:** `docker-compose.yml` không còn mật khẩu CSDL mặc định `doi-mat-khau`, thiếu `POSTGRES_PASSWORD` thì từ chối chạy (giống biện pháp 9 của Q5: không có mật khẩu mặc định). `.env.example` chỉ còn chỗ trống dạng `<...>` kèm lệnh sinh giá trị.
+- **Lịch sử commit:** các chuỗi cũ vẫn nằm trong commit trước đó trên nhánh. Vì đều là giá trị giả của test, không cần đổi khóa thật; trên GitGuardian đánh dấu 3 sự cố là "Test credential" rồi chạy lại kiểm tra.
+
+---
+
+## 06/12/2026: VL15 đăng nhập JWT và nhật ký kiểm toán
+
+| | |
+|---|---|
+| Nhánh | `feat/VL07-VL09-gd1` |
+| File | `backend/app/auth.py`, `backend/app/audit.py`, `backend/app/cli.py` (mới); `backend/app/main.py`; `backend/tests/conftest.py`, `backend/tests/test_auth.py` (mới); `backend/requirements.txt`, `constraints.txt`; `docs/openapi.yaml`; `.env.example`; `deploy/docker-compose.yml` |
+| Kiểm chứng | `sh scripts/kiem_thu.sh`: engine 47 qua, backend 37 qua (2 bỏ qua vì cần PostgreSQL). Chạy thêm với PostgreSQL 16 trong Docker (`TEST_DATABASE_URL`): backend 39 qua |
+
+- **Đăng nhập** `POST /api/auth/login` theo đúng 9 biện pháp của Q5: Argon2id tham số OWASP (M4); tài khoản không tồn tại vẫn chạy Argon2 trên giá trị băm giả; một lỗi chung cho sai tên, sai mật khẩu, tài khoản bị khóa; sai 5 lần trong 15 phút theo tài khoản hoặc theo IP thì nhận 429, thời gian chờ 60 giây rồi gấp đôi, tối đa 15 phút; mật khẩu dài hơn 128 ký tự bị từ chối, không cắt ngắn; phản hồi có `Cache-Control: no-store`; JWT HS256 hạn 30 phút, chỉ chấp nhận HS256 (vé `alg: none` hay ký bằng khóa khác bị từ chối). Đăng nhập đúng chỉ xóa bộ đếm của tài khoản, không xóa bộ đếm của IP. Giá trị băm cũ yếu hơn được băm lại khi đăng nhập.
+- **Khóa yếu bị từ chối:** `JWT_SECRET` ngắn hơn 32 byte thì API trả 503 thay vì cấp vé. Giá trị mẫu trong `.env.example` cố tình quá ngắn để không ai lỡ chạy bằng khóa mẫu.
+- **Mọi API cần vé:** `/api/scan`, `/api/anonymize`, `/api/restore` trả 401 khi thiếu vé, vé sai chữ ký, sai nhà phát hành hay hết hạn. Phiên ẩn danh ghi chủ phiên; người khác gửi đúng `session_id` vẫn nhận lỗi 410 như phiên không tồn tại.
+- **Nhật ký kiểm toán:** mỗi lần đăng nhập (thành công, thất bại, bị chặn), quét, ẩn danh, khôi phục ghi một dòng vào `audit_logs`, chỉ chứa số lượng thực thể theo loại. Không ghi tên đăng nhập đã thử, mật khẩu hay giá trị gốc. Làm luôn chuỗi HMAC-SHA256 của M3 (sớm hơn CK09) vì cột `hash` đã bắt buộc trong lược đồ: khóa dẫn xuất từ KEK bằng HKDF, nên người sửa trực tiếp CSDL không tính lại được chuỗi. Test trên PostgreSQL thật xác nhận sửa một dòng thì `verify_db` báo đứt. Thiếu KEK thì API trả 503.
+- **Không có mật khẩu mặc định:** tạo tài khoản bằng `python -m app.cli tao-tai-khoan --ten ... --vai-tro ...`, nhập mật khẩu hai lần hoặc `--sinh-mat-khau` (24 ký tự ngẫu nhiên, in một lần).
+- **Hợp đồng API** (`docs/openapi.yaml`): đặc tả đầy đủ `/api/auth/login` (biểu mẫu OAuth2, 200/401/429), lược đồ bảo mật `bearerAuth` áp cho mọi endpoint, 401 cho scan, anonymize, restore. Refresh token và thu hồi vé để sang CK01.
+- **Ảnh hưởng tới người khác:** từ giờ backend cần `DATABASE_URL`, `VIGUARD_KEK_FILE` và `JWT_SECRET` mới chạy được scan, anonymize, restore. Web (VL06) gọi đăng nhập trước, giữ vé trong bộ nhớ, gửi `Authorization: Bearer <vé>`. Test dùng người dùng giả trong `tests/conftest.py`; test cần xác thực thật đánh dấu `@pytest.mark.real_auth`.
+- **Còn lại:** sau Caddy (CK17) phải bật `--proxy-headers` để đếm sai theo IP thật thay vì IP của Caddy; khóa tài khoản chỉ có hiệu lực khi vé cũ hết hạn (tối đa 30 phút) cho tới khi có thu hồi vé ở CK01.
+
+---
+
+## 06/12/2026: Tiến độ dự án và các điểm cần chốt đợt 2
+
+| | |
+|---|---|
+| Nhánh | `feat/VL07-VL09-gd1` (commit 00792d3) |
+| File | `docs/phuong-an-can-chot-dot-2.md` (mới), dẫn link từ `docs/phuong-an-quyet-dinh.md` |
+
+- **Đã chốt (06/12):** C9 = có, C4 = a, C8 = a; C6 trưởng nhóm tự làm. Ghi vào bảng "Đã chốt" của tài liệu và cột phụ trách VL13, VL15, VL18, cột quyết định Q1–Q3, Q11 trong `docs/ke-hoach-trien-khai.md`.
+- Thêm Phần 1 "Tiến độ theo pipeline" ở đầu tài liệu: tiến độ từng giai đoạn GĐ0–GĐ7, đường găng, trạng thái 21 việc tới Vòng Loại, việc làm ngoài kế hoạch.
+- 9 điểm C1–C9 xếp theo độ gấp: đăng ký dự thi (hạn 08/12), khai báo dùng AI, công khai repo, đồng bộ `dev`/`main`, Q13, xác nhận Q1–Q3 và Q11, ngày Beta, phân công 6 ngày tới Vòng Loại, commit phần đang chờ.
+- Đọc lại thể lệ và sửa hai chỗ đã nói sai trước đó: link mã nguồn nộp cùng hồ sơ trước mỗi vòng (Điều 5, khoản 3), không phải lúc đăng ký; thể lệ yêu cầu tuân thủ quy định dùng công cụ AI (Điều 2, khoản 4) và cho Ban Tổ chức quyền kiểm tra mã nguồn (Điều 6), nên thêm mục C2.
+- Kiểm tra trạng thái nhánh: `main` đi trước `dev` 4 commit (PR #2), `dev` không có gì mà `main` thiếu; repo hiện riêng tư; lịch sử commit không có tệp mô hình hay tệp `.env`.
+
+---
+
+## 06/12/2026: Phương án thay mô hình NlpHUST (Q13, chưa chốt)
+
+| | |
+|---|---|
+| Nhánh | `feat/VL07-VL09-gd1` (commit 00792d3) |
+| File | `docs/phuong-an-quyet-dinh.md` (thêm Q13 và dòng Q13 ở Phần D), `docs/tai-nguyen.md` (thêm mô hình underthesea, ghi chú NlpHUST) |
+| Ngoài repo | Tải `undertheseanlp/vietnamese-ner-v1.4.0a2` (revision `a51e05f`) vào `ViGuard-tai-nguyen/mo-hinh/vietnamese-ner-underthesea/`, thêm mã băm vào `SHA256SUMS.txt` |
+
+- Kiểm tra lại trên Hugging Face: `NlpHUST/ner-vietnamese-electra-base` **không ghi giấy phép**, nên dùng phải xin tác giả. `gliner_multi-v2.1` (mô hình của Vòng Loại) là Apache 2.0, không bị ảnh hưởng.
+- Tra giấy phép các phương án thay: underthesea (thư viện và mô hình NER đều Apache 2.0), `NlpHUST/electra-base-vn` bản chưa tinh chỉnh (Apache 2.0), `xlm-roberta-base` và `mdeberta-v3-base` (MIT), `phobert-base` (MIT) nhưng `phobert-base-v2` (AGPL-3.0), VnCoreNLP (không khai báo).
+- Chạy thử underthesea với NlpHUST trên 6 câu: chất lượng gần nhau; lỗi chính của underthesea là thực thể vỡ mảnh do tách từ con và yếu với văn bản không dấu. Chi tiết và đề xuất (a + b ở CK07) trong Q13.
+
+---
+
+## 06/12/2026: Chốt Q5 (đăng nhập), sửa L1 và L2, dựng vòng lặp kiểm thử và ghi nhật ký
+
+| | |
+|---|---|
+| Nhánh | `feat/VL07-VL09-gd1` (commit 00792d3) |
+| Quyết định | Q5 theo đề xuất: Q5.1 a (mật khẩu qua TLS + Argon2id, Passkey tùy chọn ở CK), Q5.2 a (chỉ nghe 127.0.0.1 tới khi có TLS, CK17), Q5.3 b (biểu mẫu OAuth2), Q5.4 a (token giữ trong bộ nhớ), cùng 9 biện pháp bắt buộc |
+| Kiểm chứng | `sh scripts/kiem_thu.sh`: engine 47 qua, 1 bỏ qua; backend 12 qua, 1 bỏ qua (test PostgreSQL cần `TEST_DATABASE_URL`) |
+
+- **Q5** viết lại trong `docs/phuong-an-quyet-dinh.md`: bảng mối đe dọa, 4 câu Q5.1–Q5.4, 9 biện pháp bắt buộc. Đã ghi vào Phần D và `docs/ke-hoach-trien-khai.md`.
+- **L1: lỗi 422 làm lộ dữ liệu đã gửi (đã sửa).** FastAPI 0.115 trả trường `input` chứa nguyên giá trị sai định dạng: với `/api/scan`, `/api/anonymize` đó là văn bản có dữ liệu cá nhân, với đăng nhập sau này là mật khẩu. Sửa: bộ xử lý `RequestValidationError` trong `backend/app/main.py` chỉ trả `type`, `loc`, `msg`. Test: `backend/tests/test_gd1.py::test_validation_errors_do_not_echo_input` (3 trường hợp: scan, anonymize, restore).
+- **L2: cổng API và CSDL mở ra mọi địa chỉ (đã sửa).** `deploy/docker-compose.yml` đổi thành `127.0.0.1:8000:8000` và `127.0.0.1:5432:5432` cho tới khi có TLS (Q5.2, CK17).
+- **Vòng lặp kiểm thử và ghi nhật ký** (chạy lặp lại tự động, không phải nhớ):
+
+| Tầng | File | Khi nào chạy | Chặn khi |
+|---|---|---|---|
+| Lệnh chung | `scripts/kiem_thu.sh` | Chạy tay, và được 2 tầng dưới gọi | |
+| Git | `.githooks/pre-commit` (bật: `git config core.hooksPath .githooks`) | Mỗi lần `git commit` | Code trong commit mà nhật ký không có trong commit; test lỗi |
+| GitHub Actions | `.github/workflows/kiem-thu.yml` | Push lên `main`/`dev` và mọi PR | Test lỗi (có PostgreSQL 16 thật); PR đổi code mà không đổi nhật ký |
+
+---
+
+## 05/12/2026: Chốt quyết định và làm GĐ1 (VL07, VL09, VL10, VL05)
+
+| | |
+|---|---|
+| Nhánh | `feat/VL07-VL09-gd1` (tách từ `feat/VL01-tai-nguyen`, nên cần gộp PR của VL01 trước) |
+| Quyết định | Theo [phuong-an-quyet-dinh.md](phuong-an-quyet-dinh.md) Phần D: A1 = b, A2 = a + b, Q4 = b + thuật toán bổ sung, Q6 = c, Q7 = b, Q8 = a, Q9 = a, Q10 = a, M1 = a, M2 = c, M3 = b, M4 = a, M5 = a, M6 = a. **Q5 chờ giải thích thêm, M7 để sau** |
+| Chưa làm, do chưa chốt hoặc không thuộc phần được giao | VL06 + đăng nhập (Q5), chính sách theo JWT (Q6 làm ở VL13), mã hóa bảng ánh xạ (CK05), nhật ký HMAC (CK09) |
+
+### VL07: regex có kiểm tra hợp lệ (`engine/viguard_engine/detect.py`, `validators.py`)
+
+| Thay đổi | Lý do |
+|---|---|
+| CCCD viết cách nhóm 3-3-3-3 hoặc 4-4-4, cùng một dấu ngăn cách (cách, chấm, gạch) | Q4 = b: hợp đồng hay viết `079 203 001 234` |
+| CMND cũ 9 số (loại mới `CMND`), **chỉ nhận khi có từ khóa** "CMND", "chứng minh" | Dãy 9 số rất phổ biến (mã hàng, số tiền) |
+| Số tài khoản `STK` 8–19 số, chỉ nhận khi có "STK", "số tài khoản" phía trước hoặc tên ngân hàng phía trước/sau | Mục 3.4.1 báo cáo: số tài khoản không có quy tắc kiểm tra chung |
+| Không bắt một phần của dãy số dài hơn: 3 nhóm đầu của số thẻ `4111 1111 1111 1111` không bị nhận là CCCD | Tránh cắt sai |
+
+**Thuật toán bổ sung cho Q4** (bạn cho phép kết hợp thêm):
+1. **Lọc dãy số "điền cho có"** (`is_dummy_number`): toàn một chữ số (`000000000`) hoặc tăng/giảm liên tiếp (`123456789`). Áp dụng cho phần sau mã tỉnh của CCCD, cho CMND và STK. Không áp dụng cho số điện thoại, vì số đẹp như `0999999999` là số thật.
+2. **Từ khóa phủ định cho CCCD:** dãy 12 số đứng sau "mã đơn hàng", "hóa đơn", "mã vận đơn", "order"... bị bỏ, trừ khi có từ khóa CCCD gần hơn. Ví dụ `001212345678` đúng mọi quy tắc CCCD nhưng là mã đơn.
+3. **Từ khóa phải gắn với chính dãy số đó:** bỏ qua từ khóa nếu giữa nó và dãy số có một dãy số khác. Trong "MST: 0101234567, SĐT: 0912345001", "MST" chỉ thuộc về số thứ nhất. Trước đây số thứ hai cũng được tính là có từ khóa MST.
+4. **Từ khóa gần nhất thắng** khi hai loại cùng có từ khóa, và **khớp nguyên từ**: "tel" không còn khớp trong "hotel", "đt" không khớp trong "sđt". Cửa sổ xét tăng từ 30 lên 40 ký tự.
+5. **Gộp biến thể số** (`anonymize.py`, theo Mục 3.4.4 báo cáo): `0912.345.678`, `0912345678` và `+84 912 345 678` nhận cùng một mã `[SDT_1]`. Hệ quả: khi khôi phục, mọi lần xuất hiện đều trả về cách viết của lần đầu tiên.
+
+**Q7:** mẫu khôi phục đổi thành `\[([A-Z][A-Z0-9_]*_\d+)\]`, nên mã `[MA_DU_AN_2026_1]` giờ được khôi phục hoặc được báo là chưa khôi phục.
+
+### VL09: tích hợp GLiNER (`engine/viguard_engine/ner.py`, mới)
+
+- **Giao diện chung `NerModel`**: chỉ cần hàm `predict(texts, prompts, threshold)`. `GlinerModel` bọc `gliner_multi-v2.1` (Q10 = a). Thêm NlpHUST ở CK07 chỉ cần viết thêm một lớp, không sửa `detect()`.
+- `detect(text, policy, model)`: không truyền `model` thì chạy như cũ (chỉ regex), nên test và các máy chưa có mô hình vẫn chạy được.
+- **Nhãn mặc định:** `HO_TEN` ("person name", ngưỡng 0,50), `TO_CHUC` ("organization", 0,50), `DIA_CHI` ("address", 0,45). Ngưỡng **chưa đo**, TV1 chỉnh ở VL19. Nhãn tùy biến và danh sách loại trừ truyền qua `policy = {"labels": [{"code", "prompt", "threshold"}], "exclude": [...]}`. Định dạng này chốt cùng backend ở VL13.
+- **Mở rộng viết tắt có quy đổi vị trí** (Mục 3.8.3): `P.` → Phường, `Q.` → Quận, `TP.` → Thành phố, `TX.` → Thị xã, `Cty` → Công ty. Chỉ mở rộng khi chắc là địa chỉ (sau dấu phẩy, trước chữ số, hoặc "tại TP.", "TP.HCM"), vì "P. Kế toán" là Phòng và "TP. Kinh doanh" là Trưởng phòng.
+- **Cắt đoạn gối đầu** W = 250 từ, O = 50 từ (công thức 3.4). Báo cáo ghi 350–400 từ, nhưng bộ tách từ của GLiNER tách cả dấu câu và giới hạn 384 từ, nên chọn thấp hơn cho an toàn. Thực thể trùng ở vùng gối đầu chỉ giữ một bản.
+- **Nối và mở rộng địa chỉ:** nối các mảnh địa chỉ chỉ cách nhau dấu phẩy, rồi mở rộng sang ", Phường/Quận/TP. + tên viết hoa" ngay phía sau. Không mở rộng tới dấu chấm câu, vì dễ nuốt cả phần câu không phải địa chỉ.
+- **Rút ra từ chạy thử mô hình thật:**
+  - Mô hình bắt "Hai bên" là tổ chức **80 lần** trong một hợp đồng dài. Đã thêm danh sách cụm chung của hợp đồng để bỏ qua ("Hai bên", "Bên A", "khách hàng"...).
+  - Họ tên bị nuốt cả danh xưng ("ông Nguyễn Văn An"). Đã tách danh xưng ra ngoài mã, nên công cụ AI nhận "ông [HO_TEN_1]" và vẫn xưng hô đúng.
+
+### VL10: backend nạp mô hình một lần (`backend/app/main.py`)
+
+- Nạp mô hình khi khởi động (`lifespan`), theo `VIGUARD_GLINER_PATH`. Không đặt biến này thì chạy chỉ regex và ghi cảnh báo. **Đặt mà nạp lỗi thì dừng khởi động**, để không lặng lẽ chạy thiếu mô hình.
+- Suy luận chạy trong threadpool. Mô hình có khóa để các yêu cầu chạy lần lượt, vì PyTorch đã dùng hết nhân CPU cho một lần suy luận.
+- `/health` trả thêm `model` (tên mô hình hoặc `off`) và `db` (`off`, `ok`, `error`).
+- `.env.example` thêm `VIGUARD_GLINER_PATH`, `HF_HUB_CACHE`, `HF_HUB_OFFLINE`.
+
+### VL05: lược đồ PostgreSQL (`backend/app/models.py`, `db.py`, `alembic/`, mới)
+
+- 7 bảng theo Bảng 3.3 của báo cáo, SQLAlchemy 2 + Alembic, UUID v4 qua `gen_random_uuid()` (Q9 = a). Migration `0001` sinh tự động trên PostgreSQL 16 thật.
+- Ràng buộc trong CSDL: vai trò chỉ gồm Staff/PolicyAdmin/SysAdmin; mỗi phòng ban chỉ một chính sách đang bật; mã nhãn đúng dạng `^[A-Z][A-Z0-9_]*$` và không trùng trong một chính sách (Q7); nonce đúng 12 byte; xóa phiên thì xóa luôn bảng ánh xạ của phiên.
+- **Khác Bảng 3.3, cần cả nhóm duyệt:**
+  - `policy_rules` thêm `code`, `is_enabled`.
+  - `anonymization_sessions` thêm `wrapped_dek`, `kek_id` (mã hóa phong bì M2) và `created_at`.
+  - `audit_logs` dùng khóa số tăng dần thay vì UUID, vì chuỗi HMAC (M3) cần thứ tự chặt chẽ.
+  - `users.dept_id` được để trống cho SysAdmin.
+- `DATABASE_URL` dạng `postgresql://` được tự đổi sang driver psycopg 3. Chưa đặt thì backend vẫn chạy; chức năng cần CSDL trả 503.
+- **Lỗi phát hiện khi chạy trên Windows:** Alembic đọc `alembic.ini` theo bảng mã của máy (cp1258), nên chú thích tiếng Việt có dấu gây `UnicodeDecodeError`. Tệp `alembic.ini` vì thế chỉ dùng chữ không dấu.
+
+### Trang mô phỏng (ngoài repo)
+
+Trang web xem trực quan và thao tác thử quét, ẩn danh, khôi phục, đăng riêng tư trên claude.ai (https://claude.ai/artifact/6tEbkv5BYnmspVsGRBD1hJ). Mã nguồn ở `../ViGuard-mo-phong/`.
+- **Văn bản mẫu:** dùng kết quả chạy thật của engine.
+- **Văn bản tự nhập:** chạy bản JavaScript của phần regex. Bản này cho kết quả giống hệt bản Python trên 25/25 câu thử (`kiem_tra.js`).
+
+### Thư viện (quyết định M4)
+
+`constraints.txt`: bỏ `passlib`, `bcrypt`; thêm `argon2-cffi==25.1.0`, `argon2-cffi-bindings==26.2.0`. `backend/requirements.txt` thêm `sqlalchemy`, `alembic`, `psycopg[binary]`.
+
+### Kiểm chứng
+
+| Kiểm tra | Kết quả |
+|---|---|
+| `cd engine && pytest` | 47 qua, 1 bỏ qua (test mô hình thật, cần `VIGUARD_GLINER_PATH`) |
+| Test mô hình thật, không mạng, gliner_multi-v2.1 | Qua |
+| `cd backend && pytest` | 9 qua; thêm 1 test PostgreSQL khi đặt `TEST_DATABASE_URL` |
+| Test PostgreSQL 16 (Docker): upgrade, ghi dữ liệu, thử 4 ràng buộc sai, xóa phiên, downgrade | Qua |
+| `alembic check` | Không lệch giữa `models.py` và migration |
+| Một yêu cầu quét mất 1 giây có làm `/health` phải chờ không | Không: `/health` trả về dưới 0,5 giây |
+
+Chạy thử mô hình thật (máy phát triển, CPU; chưa phải đánh giá):
+
+| Văn bản | Thời gian | Kết quả |
+|---|---|---|
+| Câu mẫu hợp đồng | 0,47 s (nạp mô hình 18–42 s) | Đủ tổ chức, họ tên, mã dự án; **địa chỉ đủ cả "TP. Hồ Chí Minh"** (trước đây bị sót); CCCD viết cách, STK |
+| Hợp đồng 1.533 từ (8 đoạn) | 7,5 s | Tìm được họ tên nằm giữa văn bản; không còn bắt nhầm "Hai bên" |
+
+Chạy lại:
+```bash
+cd engine && pytest
+cd backend && pytest
+# Test CSDL: chạy một PostgreSQL thử rồi
+TEST_DATABASE_URL=postgresql://viguard:<mật khẩu>@localhost:5432/<csdl thử> pytest
+```
+
+### Việc còn mở
+
+- Cả nhóm duyệt mã loại mới `CMND` (đã thêm vào `openapi.yaml`, `eval/README.md`) và các cột thêm so với Bảng 3.3.
+- Báo cáo (bản .docx) cần sửa theo quyết định: công thức (3.5) và Mục 5.4 (M3: HMAC); Mục 3.6 thêm ý "xóa khóa phiên khi hết hạn" (M2).
+- TV1 đo ngưỡng từng nhãn và độ dài đoạn W, O trên 10 tài liệu (VL19); thời gian 1 giây cho mỗi đoạn trên CPU là lý do làm CK15 (ONNX).
+- Docker image cho backend chưa có GLiNER và PyTorch bản CPU, chưa kèm mô hình (VL18).
+- Thông báo của backend in ra console Windows bị lỗi dấu (do bảng mã cp1258), không ảnh hưởng chức năng.
+
+---
+
+## 05/12/2026: Chuẩn bị tài nguyên (thư viện, mô hình, dữ liệu)
+
+| | |
+|---|---|
+| Nhánh | `feat/VL01-tai-nguyen` (tách từ `fix/VL07-loi-engine-gd1`, vì cần tệp nhật ký này) |
+| Việc liên quan | VL01 (chọn mô hình), Q10, Q11 trong [ke-hoach-trien-khai.md](ke-hoach-trien-khai.md) |
+| Trạng thái | Đã đẩy lên nhánh, chưa mở PR. Thư mục tài nguyên chưa lên Drive (kết nối Google Drive chưa được cấp quyền) |
+
+### Đã thêm vào repo
+
+| File | Nội dung |
+|---|---|
+| `constraints.txt` | Phiên bản 30 thư viện đã cài thử cùng nhau, `pip check` sạch |
+| `scripts/tai_mo_hinh.py` | Tải 5 mô hình theo revision ghim, chỉ lấy tệp cần thiết, tính và đối chiếu SHA-256 |
+| `scripts/mo_hinh.sha256` | Mã băm chuẩn của 23 tệp mô hình |
+| `scripts/kiem_tra_mo_hinh.py` | Nạp từng mô hình ở chế độ không mạng, chạy một câu mẫu |
+| `docs/tai-nguyen.md` | Danh mục công cụ, thư viện, mô hình, dữ liệu kèm giấy phép và kết luận |
+
+### Phát hiện khi chuẩn bị
+
+**P1. GLiNER không chạy được khi mất mạng nếu chỉ có thư mục mô hình.**
+- *Hiện tượng:* `OSError: We couldn't connect to 'https://huggingface.co'` khi bật `HF_HUB_OFFLINE=1`.
+- *Nguyên nhân:* `gliner_multi-v2.1` không kèm tokenizer, mà đọc theo tên `microsoft/mdeberta-v3-base` trên Hugging Face. Thêm nữa, ở chế độ không mạng thư viện tra theo `refs/main`, tệp này không được tạo khi tải theo revision cụ thể.
+- *Cách xử lý:* script tải tokenizer và config của mdeberta (4 MB) vào `hf-cache/` theo định dạng cache, rồi tự ghi `refs/main`. Khi chạy, đặt `HF_HUB_CACHE=.../hf-cache` và `HF_HUB_OFFLINE=1`.
+
+**P2. Mô hình `AITeamUIT/gliner2-pii500k-final-model` không nạp được.**
+- *Hiện tượng:* `Unexpected key(s) in state_dict: "span_scorer.null_bias", "span_scorer.u_null"`.
+- *Nguyên nhân:* đã thử gliner2 2.0.0, 2.1.0, 2.2.0 trên PyPI và đọc mã nguồn nhánh `main` (commit `5be8052`): không bản nào có tùy chọn `null_score`. Mô hình được huấn luyện bằng một bản GLiNER2 tự sửa của tác giả.
+- *Đề xuất:* loại khỏi VL01, trừ khi xin được mã nguồn của tác giả.
+
+**P3. Script lỗi trên console Windows.**
+- *Hiện tượng:* `UnicodeEncodeError: 'charmap' codec` khi in tiếng Việt, vì console dùng bảng mã cp1258. Ngoài ra `SHA256SUMS.txt` bị ghi với ký tự xuống dòng CRLF, nên `sha256sum -c` không đọc được.
+- *Cách xử lý:* các script tự chuyển stdout sang UTF-8; tệp mã băm luôn ghi với `newline="\n"`.
+
+**P4. Kiểm chứng chéo mã tỉnh CCCD.** Mã 34 tỉnh mới trong danh mục hành chính 2025 (thêm số 0 phía trước) đều có trong danh sách 63 mã ở `validators.py`. Còn 29 mã cần đối chiếu Thông tư 07/2016/TT-BCA.
+
+### Kiểm chứng
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Cài toàn bộ thư viện vào môi trường ảo mới, `pip check` | Không có xung đột |
+| Đối chiếu từng dòng `constraints.txt` với `pip freeze` | Khớp. Lần đầu ghi sai phiên bản Presidio (2.2.360), đã sửa thành 2.2.366 |
+| `scripts/kiem_tra_mo_hinh.py`, không mạng | 3/4 mô hình chạy; gliner2 lỗi như P2 |
+| `sha256sum -c SHA256SUMS.txt` | 23/23 OK |
+
+Kết quả chạy thử trên một câu (chưa phải đánh giá):
+
+| Mô hình | Nạp | Suy luận | Nhận xét |
+|---|---|---|---|
+| gliner_multi-v2.1 | 6–14 s | 0,20–0,36 s | Đủ tổ chức, họ tên, mã dự án; địa chỉ tách 2 đoạn, sót "TP. Hồ Chí Minh" |
+| gliner_multi_pii-v1 | 5,6–5,9 s | 0,14–0,23 s | Điểm cao hơn nhưng bỏ sót toàn bộ địa chỉ |
+| ner-vietnamese-electra-base | 0,9–1,1 s | 0,06–0,08 s | Bắt đủ 3 phần địa chỉ; giấy phép chưa rõ |
+
+### Việc còn mở
+
+- [ ] Cấp quyền Google Drive cho Claude, hoặc tự tải thư mục `ViGuard-tai-nguyen/` lên Drive
+- [ ] Hỏi giấy phép của `NlpHUST/ner-vietnamese-electra-base` trước khi dùng
+- [ ] Chọn nguồn danh mục đơn vị hành chính cũ, trước 2025 (dvhcvn dùng GPL-3.0)
+- [ ] TV1 kiểm tra cảnh báo "incorrect regex pattern" của tokenizer mdeberta ở VL01
+
+---
+
+## 05/12/2026: Sửa lỗi engine trước Giai đoạn 1 (nhóm A)
+
+| | |
+|---|---|
+| Nhánh | `fix/VL07-loi-engine-gd1` (tách từ `dev`) |
+| Commit | `5b53cc2` (VL07, sửa lỗi), `4af9c7d` (VL10, ghim thư viện), `0610bb4` (M11, kế hoạch) |
+| PR | `dev` ← `fix/VL07-loi-engine-gd1` |
+| Quyết định liên quan | Q1, Q2, Q3, Q11 trong [ke-hoach-trien-khai.md](ke-hoach-trien-khai.md) |
+| Trạng thái | Chờ cả nhóm duyệt (có đổi hợp đồng API) |
+
+### Lỗi A1. Văn bản dấu tổ hợp làm lệch vị trí, lộ dữ liệu (nghiêm trọng)
+
+**Hiện tượng.** Tiếng Việt chép từ Word/PDF hay ở dạng dấu tổ hợp (NFD: "Ô" = "O" + dấu mũ, 2 ký tự). Kết quả ẩn danh bị đặt sai chỗ và để lọt một phần email:
+
+```
+Vào:  Ông Nguyễn Văn Ánh, email an@congty.vn     (dạng NFD)
+Ra:   Ông Nguyễn Văn Ánh, e[EMAIL_1]ty.vn        ← "ty.vn" của email gốc bị gửi ra ngoài
+```
+
+**Nguyên nhân.** `detect()` chuẩn hóa văn bản về NFC (dạng dựng sẵn, ngắn hơn) rồi mới tính vị trí. Nhưng backend lại cắt văn bản **gốc chưa chuẩn hóa** theo các vị trí đó, nên mọi vị trí đều lệch. Ngoài ra `anonymize()` lặng lẽ bỏ qua thực thể chồng lấn, nên phần đuôi của thực thể bị bỏ qua vẫn còn nguyên trong văn bản gửi đi.
+
+**Cách sửa.**
+
+| File | Thay đổi |
+|---|---|
+| `engine/viguard_engine/anonymize.py` (dòng 24–41) | `anonymize()` chuẩn hóa NFC giống `detect()`. Báo `ValueError` nếu thực thể không khớp văn bản hoặc chồng lấn, **không** bỏ qua nữa |
+| `engine/viguard_engine/detect.py` (hàm `detect`) | Ghi rõ trong docstring: vị trí tính trên văn bản đã chuẩn hóa |
+| `engine/viguard_engine/__init__.py` | Xuất thêm hàm `normalize` cho backend dùng |
+| `backend/app/main.py` (dòng 53, 97–114) | Chuẩn hóa NFC ngay khi nhận request. `/api/scan` trả thêm trường `text`. `/api/anonymize` trả **HTTP 422** khi thực thể sai |
+| `docs/openapi.yaml` | Thêm `ScanResponse.text` và mã 422 cho `/api/anonymize` |
+
+**Ảnh hưởng tới người khác.**
+- **TV3 (web, tiện ích):** phải tô sáng và gửi lại cho `/api/anonymize` đúng chuỗi `text` mà `/api/scan` trả về, không dùng chuỗi người dùng dán vào.
+- Đây là thay đổi hợp đồng API, nên cần cả nhóm duyệt.
+
+### Lỗi A2. Mọi dãy 12 chữ số đều bị nhận là CCCD
+
+**Hiện tượng.** `Mã đơn hàng 202612050001` → bị nhận là `CCCD`.
+
+**Nguyên nhân.** Danh sách mã tỉnh `CCCD_PROVINCE_CODES` để trống, nên hàm kiểm tra chỉ còn xét độ dài 12 số.
+
+**Cách sửa.** Trong `engine/viguard_engine/validators.py`, hàm `is_valid_cccd` (dòng 67) giờ kiểm tra 3 điều kiện:
+1. 3 số đầu nằm trong danh sách 63 mã tỉnh (dòng 22). Số CCCD đã cấp giữ mã cũ sau đợt sáp nhập tỉnh 2025.
+2. Số thứ 4 (giới tính, thế kỷ) chỉ được là 0–3 (dòng 32). 0, 1 là thế kỷ 20; 2, 3 là thế kỷ 21.
+3. Năm sinh (số thứ 5–6) không được ở tương lai.
+
+**Còn tồn đọng.**
+- Danh sách mã tỉnh được viết theo trí nhớ, **cần đối chiếu với phụ lục Thông tư 07/2016/TT-BCA**.
+- CCCD viết cách (`079 203 001 234`) và CMND 9 số vẫn chưa được nhận diện, chờ chốt Q4.
+
+### Lỗi A3. Không có thứ tự ưu tiên giữa các loại regex
+
+**Hiện tượng.** Khoảng 9% số di động (ví dụ `0912345001`) cũng đúng chữ số kiểm tra của mã số thuế. Khi hai loại trùng đúng một đoạn, loại nào thắng chỉ phụ thuộc vào thứ tự viết trong danh sách quy tắc. Văn bản `Mã số thuế: 0912345001` vì thế bị gắn nhầm là `SDT`.
+
+**Cách sửa.** Trong `engine/viguard_engine/detect.py`, hàm `_resolve_overlaps` (dòng 64) xét theo thứ tự:
+1. Nguồn regex thắng mô hình (như cũ).
+2. Đoạn dài hơn thắng (như cũ).
+3. **Mới:** loại có từ khóa ngữ cảnh trong 30 ký tự phía trước thắng. Danh sách từ khóa ở `_CONTEXT_KEYWORDS` (dòng 36), ví dụ "mã số thuế", "cccd", "sđt", "số thẻ".
+4. **Mới:** thứ hạng loại `_TYPE_RANK` (dòng 35): EMAIL > CCCD > SO_THE > SDT > MST. CCCD đứng trên số thẻ vì thẻ thanh toán 12 số rất hiếm, và cụm "thẻ căn cước" chứa cả hai từ khóa.
+5. Điểm tin cậy cao hơn (như cũ).
+
+### Lỗi A4 (phát hiện thêm khi chạy test). Thư viện không ghim phiên bản
+
+**Hiện tượng.** Cài FastAPI bản mới nhất (0.165.1) thì mọi request đều lỗi `TypeError: get_logger()` trong `fastapi/telemetry`. Máy phát triển dùng lúc sửa có FastAPI 0.111 chạy chung Starlette 1.10, nên lỗi `Router.__init__`.
+
+**Nguyên nhân.** `requirements.txt` ghi `fastapi>=0.110`, còn `api.Dockerfile` cài `fastapi` không kèm phiên bản. Vì vậy image Docker build hôm nay sẽ hỏng.
+
+**Cách sửa.**
+- `backend/requirements.txt`: ghim `fastapi==0.115.14`, đi kèm Starlette 0.46.2. Thêm `httpx`, `pytest` để chạy test backend.
+- `deploy/api.Dockerfile`: cài theo `requirements.txt` thay vì liệt kê thư viện riêng.
+
+### Test đã thêm
+
+| Test | File | Kiểm tra điều gì |
+|---|---|---|
+| `test_nfd_input_does_not_leak` | `engine/tests/test_engine.py:49` | Văn bản NFD cho ra đúng `email [EMAIL_1]`, không lọt phần nào của email (A1) |
+| `test_anonymize_rejects_misaligned_or_overlapping_entities` | `engine/tests/test_engine.py:58` | Thực thể sai vị trí hoặc chồng lấn → `ValueError` (A1) |
+| `test_cccd_validation` | `engine/tests/test_engine.py:71` | Hợp lệ: `079203001234`, `001190012345`. Bị loại: mã tỉnh 202, số thế kỷ 5, năm sinh 2099 (A2) |
+| `test_order_id_is_not_cccd` | `engine/tests/test_engine.py:81` | Mã đơn hàng không bị nhận là CCCD; CCCD thật vẫn được nhận (A2) |
+| `test_phone_vs_tax_code_uses_context` | `engine/tests/test_engine.py:88` | `Gọi 0912345001` → SDT; `Mã số thuế: 0912345001` → MST (A3) |
+| `test_scan_returns_normalized_text_matching_offsets` | `backend/tests/test_api.py:11` | `/api/scan` trả văn bản NFC, mọi vị trí cắt ra đúng chữ của thực thể (A1) |
+| `test_anonymize_with_scanned_entities_then_restore` | `backend/tests/test_api.py:18` | Quét → ẩn danh → khôi phục qua API ra lại đúng văn bản (A1) |
+| `test_anonymize_rejects_misaligned_entities` | `backend/tests/test_api.py:26` | Gửi thực thể sai vị trí → HTTP 422 (A1) |
+
+**Kết quả:** engine 11/11 test qua (6 cũ + 5 mới); backend 3/3 qua (venv cài từ `requirements.txt`). Chưa build thử Docker.
+
+**Cách chạy lại:**
+
+```bash
+# Engine
+cd engine && pip install -e ".[dev]" && pytest
+
+# Backend: nên dùng venv riêng để đúng phiên bản đã ghim
+python -m venv .venv && .venv/Scripts/activate      # Linux/macOS: source .venv/bin/activate
+cd backend && pip install -r requirements.txt && pytest
+```
+
+### Việc còn mở sau lần sửa này
+
+- [ ] Đối chiếu 63 mã tỉnh với Thông tư 07/2016/TT-BCA (A2)
+- [ ] Cả nhóm duyệt thay đổi hợp đồng API (A1)
+- [ ] Chốt Q4 (CCCD viết cách, CMND 9 số) và Q7 (mã nhãn tùy biến có chữ số không được khôi phục)
+- [ ] Build thử `docker compose up` sau khi ghim phiên bản (A4)
