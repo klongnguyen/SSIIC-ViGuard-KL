@@ -1,0 +1,23 @@
+#!/usr/bin/env sh
+# Chạy toàn bộ kiểm thử của ViGuard bằng một lệnh. Dùng chung cho: chạy tay, git pre-commit,
+# Claude Code (gọi sau khi sửa code) và GitHub Actions, nên kết quả ở mọi nơi giống nhau.
+#
+#   sh scripts/kiem_thu.sh
+#   TEST_DATABASE_URL=postgresql://... sh scripts/kiem_thu.sh     # chạy thêm test PostgreSQL
+#   VIGUARD_GLINER_PATH=... sh scripts/kiem_thu.sh                 # chạy thêm test mô hình thật
+#
+# Python: biến VIGUARD_PYTHON, nếu không có thì .venv của repo, cuối cùng là python trong PATH.
+set -e
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+if [ -n "$VIGUARD_PYTHON" ]; then PY=$VIGUARD_PYTHON
+elif [ -x "$ROOT/.venv/Scripts/python.exe" ]; then PY="$ROOT/.venv/Scripts/python.exe"
+elif [ -x "$ROOT/.venv/bin/python" ]; then PY="$ROOT/.venv/bin/python"
+else PY=python
+fi
+export PYTHONIOENCODING=utf-8
+
+echo "== Engine"
+(cd "$ROOT/engine" && "$PY" -m pytest -q -p no:cacheprovider)
+echo "== Backend"
+(cd "$ROOT/backend" && "$PY" -m pytest -q -p no:cacheprovider -W ignore::DeprecationWarning)
+echo "== Tất cả kiểm thử đều qua"

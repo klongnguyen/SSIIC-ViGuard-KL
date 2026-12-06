@@ -5,6 +5,56 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 06/12/2026: Tiến độ dự án và các điểm cần chốt đợt 2
+
+| | |
+|---|---|
+| Nhánh | Chưa commit (trên `feat/VL07-VL09-gd1`) |
+| File | `docs/phuong-an-can-chot-dot-2.md` (mới), dẫn link từ `docs/phuong-an-quyet-dinh.md` |
+
+- **Đã chốt (06/12):** C9 = có, C4 = a, C8 = a; C6 trưởng nhóm tự làm. Ghi vào bảng "Đã chốt" của tài liệu và cột phụ trách VL13, VL15, VL18, cột quyết định Q1–Q3, Q11 trong `docs/ke-hoach-trien-khai.md`.
+- Thêm Phần 1 "Tiến độ theo pipeline" ở đầu tài liệu: tiến độ từng giai đoạn GĐ0–GĐ7, đường găng, trạng thái 21 việc tới Vòng Loại, việc làm ngoài kế hoạch.
+- 9 điểm C1–C9 xếp theo độ gấp: đăng ký dự thi (hạn 08/12), khai báo dùng AI, công khai repo, đồng bộ `dev`/`main`, Q13, xác nhận Q1–Q3 và Q11, ngày Beta, phân công 6 ngày tới Vòng Loại, commit phần đang chờ.
+- Đọc lại thể lệ và sửa hai chỗ đã nói sai trước đó: link mã nguồn nộp cùng hồ sơ trước mỗi vòng (Điều 5, khoản 3), không phải lúc đăng ký; thể lệ yêu cầu tuân thủ quy định dùng công cụ AI (Điều 2, khoản 4) và cho Ban Tổ chức quyền kiểm tra mã nguồn (Điều 6), nên thêm mục C2.
+- Kiểm tra trạng thái nhánh: `main` đi trước `dev` 4 commit (PR #2), `dev` không có gì mà `main` thiếu; repo hiện riêng tư; lịch sử commit không có tệp mô hình hay tệp `.env`.
+
+---
+
+## 06/12/2026: Phương án thay mô hình NlpHUST (Q13, chưa chốt)
+
+| | |
+|---|---|
+| Nhánh | Chưa commit (trên `feat/VL07-VL09-gd1`) |
+| File | `docs/phuong-an-quyet-dinh.md` (thêm Q13 và dòng Q13 ở Phần D), `docs/tai-nguyen.md` (thêm mô hình underthesea, ghi chú NlpHUST) |
+| Ngoài repo | Tải `undertheseanlp/vietnamese-ner-v1.4.0a2` (revision `a51e05f`) vào `ViGuard-tai-nguyen/mo-hinh/vietnamese-ner-underthesea/`, thêm mã băm vào `SHA256SUMS.txt` |
+
+- Kiểm tra lại trên Hugging Face: `NlpHUST/ner-vietnamese-electra-base` **không ghi giấy phép**, nên dùng phải xin tác giả. `gliner_multi-v2.1` (mô hình của Vòng Loại) là Apache 2.0, không bị ảnh hưởng.
+- Tra giấy phép các phương án thay: underthesea (thư viện và mô hình NER đều Apache 2.0), `NlpHUST/electra-base-vn` bản chưa tinh chỉnh (Apache 2.0), `xlm-roberta-base` và `mdeberta-v3-base` (MIT), `phobert-base` (MIT) nhưng `phobert-base-v2` (AGPL-3.0), VnCoreNLP (không khai báo).
+- Chạy thử underthesea với NlpHUST trên 6 câu: chất lượng gần nhau; lỗi chính của underthesea là thực thể vỡ mảnh do tách từ con và yếu với văn bản không dấu. Chi tiết và đề xuất (a + b ở CK07) trong Q13.
+
+---
+
+## 06/12/2026: Chốt Q5 (đăng nhập), sửa L1 và L2, dựng vòng lặp kiểm thử và ghi nhật ký
+
+| | |
+|---|---|
+| Nhánh | Chưa commit (trên `feat/VL07-VL09-gd1`) |
+| Quyết định | Q5 theo đề xuất: Q5.1 a (mật khẩu qua TLS + Argon2id, Passkey tùy chọn ở CK), Q5.2 a (chỉ nghe 127.0.0.1 tới khi có TLS, CK17), Q5.3 b (biểu mẫu OAuth2), Q5.4 a (token giữ trong bộ nhớ), cùng 9 biện pháp bắt buộc |
+| Kiểm chứng | `sh scripts/kiem_thu.sh`: engine 47 qua, 1 bỏ qua; backend 12 qua, 1 bỏ qua (test PostgreSQL cần `TEST_DATABASE_URL`) |
+
+- **Q5** viết lại trong `docs/phuong-an-quyet-dinh.md`: bảng mối đe dọa, 4 câu Q5.1–Q5.4, 9 biện pháp bắt buộc. Đã ghi vào Phần D và `docs/ke-hoach-trien-khai.md`.
+- **L1: lỗi 422 làm lộ dữ liệu đã gửi (đã sửa).** FastAPI 0.115 trả trường `input` chứa nguyên giá trị sai định dạng: với `/api/scan`, `/api/anonymize` đó là văn bản có dữ liệu cá nhân, với đăng nhập sau này là mật khẩu. Sửa: bộ xử lý `RequestValidationError` trong `backend/app/main.py` chỉ trả `type`, `loc`, `msg`. Test: `backend/tests/test_gd1.py::test_validation_errors_do_not_echo_input` (3 trường hợp: scan, anonymize, restore).
+- **L2: cổng API và CSDL mở ra mọi địa chỉ (đã sửa).** `deploy/docker-compose.yml` đổi thành `127.0.0.1:8000:8000` và `127.0.0.1:5432:5432` cho tới khi có TLS (Q5.2, CK17).
+- **Vòng lặp kiểm thử và ghi nhật ký** (chạy lặp lại tự động, không phải nhớ):
+
+| Tầng | File | Khi nào chạy | Chặn khi |
+|---|---|---|---|
+| Lệnh chung | `scripts/kiem_thu.sh` | Chạy tay, và được 2 tầng dưới gọi | |
+| Git | `.githooks/pre-commit` (bật: `git config core.hooksPath .githooks`) | Mỗi lần `git commit` | Code trong commit mà nhật ký không có trong commit; test lỗi |
+| GitHub Actions | `.github/workflows/kiem-thu.yml` | Push lên `main`/`dev` và mọi PR | Test lỗi (có PostgreSQL 16 thật); PR đổi code mà không đổi nhật ký |
+
+---
+
 ## 05/12/2026: Chốt quyết định và làm GĐ1 (VL07, VL09, VL10, VL05)
 
 | | |

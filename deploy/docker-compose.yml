@@ -10,8 +10,10 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-doi-mat-khau}
     volumes:
       - ./data/postgres:/var/lib/postgresql/data
+    # Chỉ mở cho chính máy này (quyết định Q5.2, lỗi L2): chưa có TLS thì không cho máy khác truy cập.
+    # Mở ra mạng LAN chỉ sau khi có Caddy TLS (CK17); CSDL không bao giờ cần mở ra ngoài.
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
 
   api:
     build:
@@ -25,7 +27,7 @@ services:
     depends_on:
       - db
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
 
   # TODO(VL18): service web (build từ web/)
   # TODO(CK17): service caddy (HTTPS nội bộ), service ollama (LLM cục bộ dự phòng)

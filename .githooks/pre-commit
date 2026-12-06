@@ -1,0 +1,24 @@
+#!/usr/bin/env sh
+# Kiểm tra trước mỗi lần commit (bật một lần cho mỗi máy: git config core.hooksPath .githooks).
+#  1. Có thay đổi code mà docs/nhat-ky-thay-doi.md không nằm trong commit: chặn.
+#  2. Có thay đổi code Python hoặc thư viện: chạy scripts/kiem_thu.sh, có test lỗi thì chặn.
+# Lưu ý: test chạy trên thư mục làm việc hiện tại, không riêng phần đã git add.
+staged=$(git diff --cached --name-only --diff-filter=ACMRD)
+[ -z "$staged" ] && exit 0
+
+code=$(printf '%s\n' "$staged" | grep -E '^(engine|backend|deploy|web|extension|eval|scripts)/|^constraints\.txt$|^\.env\.example$' || true)
+if [ -n "$code" ] && ! printf '%s\n' "$staged" | grep -qx 'docs/nhat-ky-thay-doi.md'; then
+  echo "Commit bị chặn: có thay đổi code nhưng chưa ghi docs/nhat-ky-thay-doi.md."
+  echo "Thêm một mục mới ở đầu nhật ký (lỗi gì, sửa ở đâu, kiểm chứng bằng test nào), git add rồi commit lại."
+  echo "File code trong commit:"; printf '  %s\n' $code
+  exit 1
+fi
+
+if printf '%s\n' "$staged" | grep -qE '\.py$|requirements.*\.txt$|^constraints\.txt$|^backend/alembic'; then
+  echo "Đang chạy kiểm thử trước khi commit..."
+  if ! sh scripts/kiem_thu.sh; then
+    echo "Commit bị chặn: có test không qua. Sửa lỗi rồi commit lại."
+    exit 1
+  fi
+fi
+exit 0

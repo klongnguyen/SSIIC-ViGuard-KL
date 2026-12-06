@@ -149,3 +149,17 @@ def test_migration_and_constraints_on_real_postgres(monkeypatch):
                 s.commit()
             s.rollback()
     command.downgrade(cfg, "base")
+
+
+# --- L1 (nhật ký 06/12): lỗi 422 không được trả lại dữ liệu người dùng gửi lên ---
+
+@pytest.mark.parametrize("path,body", [
+    ("/api/scan", {"text": ["Nguyễn Văn An, CCCD 079203001234"]}),  # sai kiểu: danh sách thay vì chuỗi
+    ("/api/anonymize", {"text": "x", "mode": "Nguyễn Văn An 079203001234"}),  # giá trị mode không hợp lệ
+    ("/api/restore", {"session_id": 1, "text": {"bi_mat": "079203001234"}}),
+])
+def test_validation_errors_do_not_echo_input(path, body):
+    r = TestClient(app).post(path, json=body)
+    assert r.status_code == 422
+    assert "079203001234" not in r.text and "Nguyễn" not in r.text
+    assert all(set(e) == {"type", "loc", "msg"} for e in r.json()["detail"])

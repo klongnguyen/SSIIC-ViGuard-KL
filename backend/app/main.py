@@ -18,9 +18,11 @@ from datetime import datetime, timedelta, timezone
 from functools import partial
 from typing import Any, AsyncIterator, Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from viguard_engine import Entity as EngineEntity
@@ -61,6 +63,15 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
+    """Lỗi 422 mặc định của FastAPI chép nguyên giá trị đã gửi vào trường `input`: với /api/scan đó là
+    văn bản chứa dữ liệu cá nhân, với đăng nhập là mật khẩu (lỗi L1, nhật ký 06/12/2026).
+    Chỉ trả vị trí và loại lỗi, không bao giờ trả lại dữ liệu người dùng gửi lên."""
+    detail = [{"type": e.get("type"), "loc": list(e.get("loc", ())), "msg": e.get("msg")} for e in exc.errors()]
+    return JSONResponse(status_code=422, content={"detail": detail})
 
 TTL = timedelta(hours=24)
 # TODO(CK05): thay bằng bảng Encrypted_Mappings, mã hóa AES-256-GCM theo khóa phiên
