@@ -64,7 +64,7 @@ Cách tính: việc xong tính 100%; việc đã viết code và test nhưng ch�
 | 1 | VL10 | Threadpool, nạp mô hình một lần | TV2 | 08/12 | **Chờ duyệt PR** |
 | 2 | VL11 | Màn hình quét | TV3 | 10/12 | Chưa làm |
 | 2 | VL12* | Tích hợp engine ↔ backend ↔ web | TV2 + TV1 | 10/12 | Chưa làm (backend ↔ engine đã chạy) |
-| 2 | VL13 | Chính sách: thêm nhãn bí mật | TV2 | 10/12 | Chưa làm (engine đã nhận chính sách) |
+| 2 | VL13 | Chính sách: thêm nhãn bí mật | TV2 | 10/12 | Phần lõi xong 06/12; 4 điểm D1–D4 cần chốt ở [`phuong-an-vl13.md`](phuong-an-vl13.md) |
 | 2 | VL14 | Xử lý .docx | TV1 | 10/12 | Chưa làm |
 | 2 | VL15 | Đăng nhập JWT, nhật ký cơ bản | TV2 | 10/12 | Xong 06/12, chờ TV2 duyệt (nhật ký `nhat-ky-thay-doi.md`) |
 | 2 | VL16 | Màn hình quản trị chính sách | TV3 | 10/12 | Chưa làm |

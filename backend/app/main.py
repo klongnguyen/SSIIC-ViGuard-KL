@@ -3,7 +3,7 @@
 Các endpoint bám theo docs/openapi.yaml để giao diện (M7) và tiện ích (M8)
 tích hợp được ngay. Bảng ánh xạ hiện lưu tạm trong bộ nhớ; các việc còn lại:
   - VL05: PostgreSQL (lược đồ và kết nối ở app/db.py, app/models.py; Vòng Loại vẫn giữ ánh xạ trong RAM, Q8)
-  - VL13, CK13: chính sách theo phòng ban
+  - VL13 (phần lõi đã làm, app/policy.py): chính sách theo phòng ban; CK13: phiên bản, bản nháp
   - VL15 (đã làm, app/auth.py, app/audit.py): đăng nhập JWT, mọi API cần vé, mỗi thao tác một dòng nhật ký
   - CK01, CK05, CK09: phân quyền đầy đủ và refresh token, mã hóa phong bì, giao diện kiểm tra chuỗi băm
   - CK11: LLM Gateway /v1/chat/completions
@@ -30,9 +30,10 @@ from pydantic import BaseModel, Field
 from viguard_engine import Entity as EngineEntity
 from viguard_engine import EntitySource, Mode, anonymize, detect, normalize, restore
 
-from . import auth, db
+from . import auth, db, policy
 from .audit import AuditSink, counts_by_type, get_audit_sink, new_record
 from .auth import CurrentUser, UserStore, current_user, get_user_store
+from .policy import PolicyStore, get_policy_store
 
 log = logging.getLogger("viguard")
 
@@ -97,6 +98,46 @@ class LoginResponse(BaseModel):
     user: LoginUser
 
 
+class RuleIn(BaseModel):
+    """Nhãn bí mật tùy biến. Lưu ý: mã nhãn nằm trong mã giữ chỗ gửi ra công cụ AI ([MA_DU_AN_1]),
+    nên đặt tên chung ("Mã dự án mật"), không đặt tên riêng của dự án."""
+
+    label_vi: str = Field(min_length=1, max_length=200, examples=["Mã dự án mật"])
+    label_en: str | None = Field(default=None, max_length=200, examples=["project code"])
+    code: str | None = Field(default=None, description="Bỏ trống để sinh từ label_vi (Q7)")
+    rule_type: Literal["model", "regex"] = "model"
+    regex_pattern: str | None = Field(default=None, max_length=500)
+    threshold: float | None = Field(default=None, gt=0, le=1)
+    examples: list[str] = Field(default_factory=list, max_length=50)
+    action_mode: Literal["reversible", "redact"] = "reversible"
+    is_enabled: bool = True
+
+
+class RuleUpdate(BaseModel):
+    """Mã nhãn không sửa được: phiên ẩn danh cũ đang dùng mã đó."""
+
+    label_vi: str | None = Field(default=None, min_length=1, max_length=200)
+    label_en: str | None = Field(default=None, max_length=200)
+    threshold: float | None = Field(default=None, gt=0, le=1)
+    examples: list[str] | None = Field(default=None, max_length=50)
+    action_mode: Literal["reversible", "redact"] | None = None
+    is_enabled: bool | None = None
+
+
+class RuleOut(BaseModel):
+    rule_id: uuid.UUID
+    policy_id: uuid.UUID
+    code: str
+    label_vi: str
+    label_en: str | None
+    rule_type: str
+    regex_pattern: str | None
+    threshold: float | None
+    examples: list[str]
+    action_mode: str
+    is_enabled: bool
+
+
 class Entity(BaseModel):
     start: int
     end: int
@@ -150,13 +191,15 @@ def _to_engine(e: Entity) -> EngineEntity:
     return EngineEntity(e.start, e.end, e.type, e.text, e.score, EntitySource(e.source))
 
 
-def _detect(text: str):
-    """Chạy trong threadpool: suy luận nặng CPU không được chặn vòng lặp sự kiện (VL10).
+def _detect(text: str, rules: list[policy.RuleRecord]):
+    """Chạy trong threadpool: suy luận nặng CPU không được chặn vòng lặp sự kiện (VL10)."""
+    return run_in_threadpool(partial(detect, text, policy.engine_policy(rules), getattr(app.state, "model", None)))
 
-    TODO(VL13): truyền chính sách lấy theo dept_id trong JWT; riêng PolicyAdmin được gửi policy_id
-    để quét thử (quyết định Q6 = c).
-    """
-    return run_in_threadpool(partial(detect, text, None, getattr(app.state, "model", None)))
+
+async def _rules(user: CurrentUser, policy_id: str | None, store: PolicyStore) -> tuple[list[policy.RuleRecord], str | None]:
+    """Chính sách áp dụng (Q6 = c) và giá trị cột decision của nhật ký ("thu_chinh_sach" khi quét thử)."""
+    rules, trial = await run_in_threadpool(policy.rules_for_scan, user, policy_id, store)
+    return rules, "thu_chinh_sach" if trial else None
 
 
 @app.get("/health")
@@ -213,24 +256,28 @@ def login(
 
 @app.post("/api/scan", response_model=ScanResponse)
 async def scan(
-    req: ScanRequest, user: CurrentUser = Depends(current_user), sink: AuditSink = Depends(get_audit_sink)
+    req: ScanRequest, user: CurrentUser = Depends(current_user), sink: AuditSink = Depends(get_audit_sink),
+    store: PolicyStore = Depends(get_policy_store),
 ) -> ScanResponse:
     text = normalize(req.text)
-    found = await _detect(text)
-    await run_in_threadpool(sink.write, new_record("scan", user.user_id, user.dept_id, counts_by_type(found)))
+    rules, decision = await _rules(user, req.policy_id, store)
+    found = await _detect(text, rules)
+    await run_in_threadpool(sink.write, new_record("scan", user.user_id, user.dept_id, counts_by_type(found), decision))
     return ScanResponse(text=text, entities=[_to_api(e) for e in found])
 
 
 @app.post("/api/anonymize", response_model=AnonymizeResponse)
 async def anonymize_text(
-    req: AnonymizeRequest, user: CurrentUser = Depends(current_user), sink: AuditSink = Depends(get_audit_sink)
+    req: AnonymizeRequest, user: CurrentUser = Depends(current_user), sink: AuditSink = Depends(get_audit_sink),
+    store: PolicyStore = Depends(get_policy_store),
 ) -> AnonymizeResponse:
     text = normalize(req.text)
+    rules = [] if req.entities is not None else (await _rules(user, req.policy_id, store))[0]
     try:
         entities = (
             [_to_engine(e) for e in req.entities]
             if req.entities is not None
-            else await _detect(text)
+            else await _detect(text, rules)
         )
         result = anonymize(text, entities, Mode(req.mode))
     except ValueError as exc:  # vị trí lệch hoặc chồng lấn: từ chối thay vì để lọt dữ liệu
@@ -260,3 +307,62 @@ def restore_text(
     result = restore(req.text, entry[0])
     sink.write(new_record("restore", user.user_id, user.dept_id, {"unresolved": len(result.unresolved)}))
     return RestoreResponse(text=result.text, unresolved=result.unresolved)
+
+
+# --- Chính sách (VL13) ---
+
+def _rule_out(r: policy.RuleRecord) -> RuleOut:
+    return RuleOut(**r.__dict__)
+
+
+def _not_yet_supported(rule_type: str | None, action_mode: str | None) -> None:
+    """Từ chối thay vì nhận rồi bỏ qua: chờ chốt D1, D4 ở docs/phuong-an-vl13.md."""
+    if rule_type == "regex":
+        raise HTTPException(status_code=422, detail="Nhãn dạng regex chưa được hỗ trợ (chờ chốt D1)")
+    if action_mode == "redact":
+        raise HTTPException(status_code=422, detail="Chế độ che xóa theo nhãn chưa được hỗ trợ (chờ chốt D4)")
+
+
+@app.get("/api/policies/{dept_id}/rules", response_model=list[RuleOut])
+def list_rules(
+    dept_id: uuid.UUID, user: CurrentUser = Depends(current_user), store: PolicyStore = Depends(get_policy_store)
+) -> list[RuleOut]:
+    policy.require_policy_admin(user, dept_id)
+    return [_rule_out(r) for r in store.active_rules(dept_id)]
+
+
+@app.post("/api/policies/{dept_id}/rules", response_model=RuleOut, status_code=201)
+def create_rule(
+    dept_id: uuid.UUID, req: RuleIn, user: CurrentUser = Depends(current_user),
+    store: PolicyStore = Depends(get_policy_store), sink: AuditSink = Depends(get_audit_sink),
+) -> RuleOut:
+    policy.require_policy_admin(user, dept_id)
+    _not_yet_supported(req.rule_type, req.action_mode)
+    try:
+        code = policy.check_code(req.code if req.code is not None else policy.make_code(req.label_vi))
+        rule = store.create_rule(dept_id, user.user_id, req.model_dump(exclude={"code"}) | {"code": code})
+    except policy.DuplicateCode:
+        raise HTTPException(status_code=409, detail="Phòng ban đã có nhãn cùng mã") from None
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from None
+    # Không ghi tên nhãn hay ví dụ vào nhật ký: có thể là bí mật của phòng
+    sink.write(new_record("policy_rule_create", user.user_id, user.dept_id, decision=str(rule.rule_id)))
+    return _rule_out(rule)
+
+
+@app.patch("/api/policies/{dept_id}/rules/{rule_id}", response_model=RuleOut)
+def update_rule(
+    dept_id: uuid.UUID, rule_id: uuid.UUID, req: RuleUpdate, user: CurrentUser = Depends(current_user),
+    store: PolicyStore = Depends(get_policy_store), sink: AuditSink = Depends(get_audit_sink),
+) -> RuleOut:
+    policy.require_policy_admin(user, dept_id)
+    changes = req.model_dump(exclude_unset=True)
+    _not_yet_supported(None, changes.get("action_mode"))
+    for k in ("label_vi", "examples", "is_enabled", "action_mode"):
+        if k in changes and changes[k] is None:
+            raise HTTPException(status_code=422, detail=f"Trường {k} không được để trống")
+    rule = store.update_rule(dept_id, rule_id, changes)
+    if rule is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy nhãn")
+    sink.write(new_record("policy_rule_update", user.user_id, user.dept_id, decision=str(rule.rule_id)))
+    return _rule_out(rule)
