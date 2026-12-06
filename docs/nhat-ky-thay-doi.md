@@ -5,6 +5,20 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 06/12/2026: Mở rộng phương án D1–D4 của VL13, thêm biểu mẫu chốt
+
+| | |
+|---|---|
+| Nhánh | `feat/VL13-chinh-sach` |
+| File | `docs/phuong-an-vl13.md` |
+| Ngoài repo | Trang biểu mẫu `ViGuard-bieu-mau/index.html`, đăng riêng tư tại https://claude.ai/artifact/LgKE76nV8qLWCHiik1gWKG |
+
+- Theo yêu cầu của trưởng nhóm, mỗi điểm có thêm phương án để lựa chọn đa dạng hơn (D1: 6, D2: 6, D3: 4, D4: 5), kèm ước lượng ngày công.
+- Đổi đề xuất D2 từ a sang **e** (từ khóa luôn bắt, kèm tự kiểm nhãn khi lưu). D1, D3, D4 giữ đề xuất a. Tổng công theo đề xuất khoảng 1,75 ngày.
+- Thêm ghi chú: nếu sửa chính sách tại chỗ (D3 = a) thì quét thử bằng `policy_id` chỉ quét được chính sách đang bật; quét thử thật cần bản nháp (D3 = c, đề xuất cho CK13).
+
+---
+
 ## 06/12/2026: VL13 phần lõi, chính sách theo phòng ban; phương án D1–D4
 
 | | |
