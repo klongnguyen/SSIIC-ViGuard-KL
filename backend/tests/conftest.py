@@ -7,6 +7,7 @@ Mặc định mỗi test chạy như đã đăng nhập (tài khoản Staff gi�
 
 from __future__ import annotations
 
+import secrets
 import uuid
 
 import pytest
@@ -16,7 +17,8 @@ from app.audit import AuditRecord, get_audit_sink
 from app.auth import CurrentUser, UserRecord, current_user, get_user_store
 from app.main import app
 
-TEST_SECRET = "khoa-thu-nghiem-" + "x" * 48  # 64 byte, chỉ dùng trong test
+# Sinh ngẫu nhiên mỗi lần chạy: repo không chứa chuỗi bí mật nào, kể cả của test
+TEST_SECRET = secrets.token_urlsafe(48)
 STAFF = CurrentUser(uuid.UUID(int=1), "nhanvien", "Staff", uuid.UUID(int=100))
 
 

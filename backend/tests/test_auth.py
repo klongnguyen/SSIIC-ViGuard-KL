@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import secrets
 import uuid
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
@@ -15,7 +16,7 @@ from app import audit, auth, cli, main
 from app.main import app
 from conftest import STAFF, TEST_SECRET
 
-PASSWORD = "mat-khau-du-dai-123"
+PASSWORD = secrets.token_urlsafe(18)  # 24 ký tự, sinh lúc chạy
 client = TestClient(app)
 
 
@@ -139,7 +140,7 @@ def _token(**over):
 @pytest.mark.parametrize("header", [
     None,
     "Bearer khong-phai-jwt",
-    "Bearer " + jwt.encode({"sub": "x", "iss": "viguard", "iat": 0, "exp": 9999999999}, "khoa-khac-" * 4, "HS256"),
+    "Bearer " + jwt.encode({"sub": "x", "iss": "viguard", "iat": 0, "exp": 9999999999}, secrets.token_urlsafe(48), "HS256"),
     "Bearer " + jwt.encode({"sub": "x", "iss": "viguard", "iat": 0, "exp": 9999999999}, None, "none"),
 ])
 def test_api_rejects_missing_or_forged_token(header):
@@ -159,7 +160,7 @@ def test_api_rejects_expired_token_and_wrong_issuer():
 @pytest.mark.real_auth
 def test_weak_or_missing_secret_refuses_to_issue_tokens(users, monkeypatch):
     users.add("an", PASSWORD)
-    monkeypatch.setenv("JWT_SECRET", "doi-thanh-chuoi-ngau-nhien-dai")  # khóa mẫu trong .env.example: 30 byte
+    monkeypatch.setenv("JWT_SECRET", secrets.token_hex(15))  # 30 byte, như khóa mẫu trong .env.example
     assert login("an", PASSWORD).status_code == 503
 
 

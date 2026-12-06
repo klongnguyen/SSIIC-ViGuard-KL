@@ -5,6 +5,21 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 06/12/2026: Bỏ chuỗi bí mật viết cứng trong test và CI (GitGuardian báo 3 chỗ)
+
+| | |
+|---|---|
+| Nhánh | `feat/VL07-VL09-gd1` |
+| File | `.github/workflows/kiem-thu.yml`, `backend/tests/conftest.py`, `backend/tests/test_auth.py`, `deploy/docker-compose.yml`, `.env.example` |
+| Kiểm chứng | `sh scripts/kiem_thu.sh` qua; `git grep` không còn chuỗi bị báo |
+
+- **Lỗi:** GitGuardian báo 3 "generic secret" trên PR: mật khẩu CSDL tạm của CI (`kiem-thu.yml`), mật khẩu và khóa JWT dùng trong test (`test_auth.py`, `conftest.py`). Chúng chỉ là giá trị giả cho test, không mở được hệ thống thật nào, nhưng vẫn là chuỗi bí mật viết cứng, sai với nguyên tắc của dự án.
+- **Sửa:** test sinh mật khẩu và khóa JWT bằng `secrets` lúc chạy; CSDL tạm của CI chạy `POSTGRES_HOST_AUTH_METHOD: trust` (chỉ sống trong job), không cần mật khẩu.
+- **Sửa thêm cùng loại:** `docker-compose.yml` không còn mật khẩu CSDL mặc định `doi-mat-khau`, thiếu `POSTGRES_PASSWORD` thì từ chối chạy (giống biện pháp 9 của Q5: không có mật khẩu mặc định). `.env.example` chỉ còn chỗ trống dạng `<...>` kèm lệnh sinh giá trị.
+- **Lịch sử commit:** các chuỗi cũ vẫn nằm trong commit trước đó trên nhánh. Vì đều là giá trị giả của test, không cần đổi khóa thật; trên GitGuardian đánh dấu 3 sự cố là "Test credential" rồi chạy lại kiểm tra.
+
+---
+
 ## 06/12/2026: VL15 đăng nhập JWT và nhật ký kiểm toán
 
 | | |

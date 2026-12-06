@@ -174,7 +174,7 @@ Liên quan: khi vấn đáp, giám khảo có thể hỏi bất kỳ phần code
 | c | Repo làm việc giữ riêng tư; trước mỗi vòng sao một bản công khai riêng để nộp | Kiểm soát được thứ đưa ra ngoài | Mất lịch sử commit; phải đồng bộ bằng tay mỗi vòng; dễ nộp nhầm bản cũ |
 
 Việc phải làm trước khi công khai (nếu chọn b hoặc c):
-- Quét toàn bộ lịch sử commit tìm khóa, mật khẩu, tệp `.env`, dữ liệu cá nhân thật. Hiện chỉ có mật khẩu giả `chi-dung-cho-ci` trong CI.
+- Quét toàn bộ lịch sử commit tìm khóa, mật khẩu, tệp `.env`, dữ liệu cá nhân thật. Commit cũ còn mật khẩu giả của CI và test (GitGuardian báo 06/12); từ commit sửa ngày 06/12 repo không còn chuỗi bí mật nào, test tự sinh khóa lúc chạy.
 - Kiểm tra lại: không có tệp mô hình trong repo (đã đúng: chỉ ghi tên và mã băm).
 - Thêm mục ghi nguồn và giấy phép của các mô hình và thư viện bên thứ ba (đã có sẵn trong `docs/tai-nguyen.md`).
 
