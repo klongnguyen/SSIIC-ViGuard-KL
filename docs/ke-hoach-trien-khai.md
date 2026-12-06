@@ -56,17 +56,17 @@ Q4–Q10 và các thuật toán mã hóa M1–M7 được chốt ngày 05/12/202
 
 | # | Vấn đề | Đề xuất | Việc liên quan | Quyết định |
 |---|---|---|---|---|
-| Q1 | Văn bản dấu tổ hợp (NFD) làm lệch vị trí, lộ một phần dữ liệu ra ngoài | Backend chuẩn hóa NFC ngay khi nhận; `/api/scan` trả thêm `text` đã chuẩn hóa để giao diện tô sáng đúng; `anonymize` từ chối thực thể lệch hoặc chồng lấn (HTTP 422) | VL02, VL06, VL11 | Đã làm, cần xác nhận |
-| Q2 | Mọi dãy 12 số đều bị nhận là CCCD | Kiểm tra mã tỉnh (63 mã), chữ số thế kỷ 0–3, năm sinh không ở tương lai. **Cần đối chiếu danh sách mã tỉnh với phụ lục Thông tư 07/2016/TT-BCA** | VL07 | Đã làm, cần xác nhận |
-| Q3 | Hai loại regex trùng một đoạn (9% số di động cũng đúng chữ số kiểm tra MST) | Loại có từ khóa ngữ cảnh trong 30 ký tự phía trước thắng; nếu không có thì EMAIL > CCCD > SO_THE > SDT > MST | VL07 | Đã làm, cần xác nhận |
+| Q1 | Văn bản dấu tổ hợp (NFD) làm lệch vị trí, lộ một phần dữ liệu ra ngoài | Backend chuẩn hóa NFC ngay khi nhận; `/api/scan` trả thêm `text` đã chuẩn hóa để giao diện tô sáng đúng; `anonymize` từ chối thực thể lệch hoặc chồng lấn (HTTP 422) | VL02, VL06, VL11 | Đã làm; trưởng nhóm tự xác nhận (C6, 06/12) |
+| Q2 | Mọi dãy 12 số đều bị nhận là CCCD | Kiểm tra mã tỉnh (63 mã), chữ số thế kỷ 0–3, năm sinh không ở tương lai. **Cần đối chiếu danh sách mã tỉnh với phụ lục Thông tư 07/2016/TT-BCA** | VL07 | Đã làm; trưởng nhóm tự xác nhận (C6, 06/12) |
+| Q3 | Hai loại regex trùng một đoạn (9% số di động cũng đúng chữ số kiểm tra MST) | Loại có từ khóa ngữ cảnh trong 30 ký tự phía trước thắng; nếu không có thì EMAIL > CCCD > SO_THE > SDT > MST | VL07 | Đã làm; trưởng nhóm tự xác nhận (C6, 06/12) |
 | Q4 | CCCD viết cách (`079 203 001 234`), CMND cũ 9 số, số điện thoại bàn (02x) có trong phạm vi không? | Nhận CCCD viết cách theo nhóm 3 số; CMND 9 số chỉ nhận khi có từ khóa "CMND"; số bàn để sau Vòng Loại | VL07 | Chốt **b** (05/12): CCCD viết cách nhóm 3 hoặc 4 số; CMND 9 số chỉ khi có từ khóa; thêm thuật toán bổ sung. Số bàn để sau |
-| Q5 | `/api/auth/login` chưa có đặc tả, VL06 cần ngay | Gửi JSON `{username, password}`, nhận `{access_token, expires_in, user: {id, username, role, dept_id}}`; web giữ token trong bộ nhớ; refresh token để sang CK01 | VL02, VL06, VL15 | **Chờ**, cần giải thích thêm |
+| Q5 | `/api/auth/login` chưa có đặc tả, VL06 cần ngay | Gửi JSON `{username, password}`, nhận `{access_token, expires_in, user: {id, username, role, dept_id}}`; web giữ token trong bộ nhớ; refresh token để sang CK01 | VL02, VL06, VL15 | Chốt 06/12 theo đề xuất: mật khẩu qua TLS + Argon2id (Passkey tùy chọn ở CK); chỉ nghe 127.0.0.1 tới khi có TLS (CK17); biểu mẫu OAuth2; token giữ trong bộ nhớ; 9 biện pháp bắt buộc ở mục Q5 của phuong-an-quyet-dinh.md |
 | Q6 | API dùng `policy_id` hay `dept_id`? | Giao diện không gửi; backend lấy chính sách đang bật theo `dept_id` trong JWT. Giữ `policy_id` tùy chọn cho quản trị viên quét thử | VL02, VL13 | Chốt **c**: theo `dept_id` trong JWT; PolicyAdmin được gửi `policy_id` để quét thử |
 | Q7 | Mã loại của nhãn tùy biến: mã có chữ số (`[MA_DU_AN_2026_1]`) không được khôi phục và cũng không bị báo | Sinh mã từ `label_vi`: bỏ dấu, viết hoa, thay khoảng trắng bằng `_`, bỏ chữ số; hoặc sửa mẫu nhận diện mã ở `anonymize.py` cho phép chữ số | VL02, VL13 | Chốt **b**: cho phép chữ số, mẫu khôi phục `[A-Z][A-Z0-9_]*_\d+`; kiểm tra trùng mã khi tạo nhãn |
 | Q8 | Vòng Loại lưu bảng ánh xạ ở đâu? | Giữ trong RAM như bản khung, uvicorn 1 worker; **không** ghi dạng rõ vào PostgreSQL. Bảng `Encrypted_Mappings` làm ở CK05 | VL05, VL10 | Chốt **a**: RAM, 1 worker; chuyển sang PostgreSQL mã hóa ở CK05 |
 | Q9 | Công cụ CSDL, kiểu ID, bảng phản hồi bắt dư/bỏ sót | SQLAlchemy + Alembic; UUID; thêm bảng phản hồi ở CK13 | VL05 | Chốt **a**: SQLAlchemy 2 + Alembic, UUID v4 (`gen_random_uuid()`), bảng phản hồi ở CK13 |
 | Q10 | Mô hình: chọn mô hình nào, để tệp ở đâu, chạy ngoại tuyến thế nào | Theo kết quả VL01; tệp ngoài repo, ghi SHA-256 trong cấu hình, bật `HF_HUB_OFFLINE=1`, nạp một lần khi khởi động. Tránh mô hình có giấy phép chưa rõ (NlpHUST) | VL01, VL09, VL10 | Chốt **a**: `gliner_multi-v2.1` sau một giao diện chung; NlpHUST xét ở CK07 |
-| Q11 | Phiên bản thư viện không ghim: FastAPI 0.165 lỗi khi xử lý request, Docker build sẽ dính | Ghim `fastapi==0.115.14`; Dockerfile cài theo `requirements.txt` | VL10, VL18 | Đã làm, cần xác nhận |
+| Q11 | Phiên bản thư viện không ghim: FastAPI 0.165 lỗi khi xử lý request, Docker build sẽ dính | Ghim `fastapi==0.115.14`; Dockerfile cài theo `requirements.txt` | VL10, VL18 | Đã làm; trưởng nhóm tự xác nhận (C6, 06/12) |
 | Q12 | Thông tin đăng ký và công khai repo | Gom họ tên, MSSV, lớp, khoa, trường, email, SĐT của 3 người và thông tin GVHD trước 07/12. Hồ sơ cần liên kết mã nguồn; repo đang công khai, nhóm quyết định giữ hay chuyển riêng tư | VL08 | |
 
 ## GĐ2. MVP (09/12 – 10/12)
@@ -75,12 +75,12 @@ Q4–Q10 và các thuật toán mã hóa M1–M7 được chốt ngày 05/12/202
 |---|---|---|---|---|---|
 | VL11 | Màn hình quét: dán văn bản/tải .docx, tô sáng theo loại, bỏ chọn thực thể bắt dư | TV3 | 10/12 | Ảnh chụp màn hình với tài liệu mẫu | Chưa làm |
 | VL12* | Tích hợp đầu cuối engine ↔ backend ↔ web: quét → ẩn danh → khôi phục | TV2 + TV1 | 10/12 | Chạy hết luồng trên 3 tài liệu mẫu, không lỗi | Chưa làm |
-| VL13 | Chính sách: thêm/sửa nhãn bí mật, quét lại áp dụng ngay | TV2 | 10/12 | Thêm nhãn "Mã dự án mật" rồi quét lại thì nhãn mới được bắt | Chưa làm |
+| VL13 | Chính sách: thêm/sửa nhãn bí mật, quét lại áp dụng ngay | TV2 (Claude làm, TV2 duyệt; C8 = a) | 10/12 | Thêm nhãn "Mã dự án mật" rồi quét lại thì nhãn mới được bắt | Chưa làm |
 | VL14 | Xử lý .docx: đoạn văn, bảng, đầu/chân trang, gộp run bị tách | TV1 | 10/12 | Tệp xuất ra giữ bố cục; thực thể vắt qua nhiều run vẫn được thay | Chưa làm |
-| VL15 | Đăng nhập JWT, nhật ký thao tác cơ bản | TV2 | 10/12 | Không có token thì bị từ chối; mỗi lần quét ghi một dòng nhật ký | Chưa làm |
+| VL15 | Đăng nhập JWT, nhật ký thao tác cơ bản | TV2 (Claude làm, TV2 duyệt; C8 = a) | 10/12 | Không có token thì bị từ chối; mỗi lần quét ghi một dòng nhật ký | Chưa làm |
 | VL16 | Màn hình quản trị chính sách: thêm, sửa, bật/tắt nhãn | TV3 | 10/12 | Ảnh chụp màn hình | Chưa làm |
 | VL17 | Màn hình 3 cột bản đơn giản: gốc, gói tin gửi đi, kết quả khôi phục | TV3 | 10/12 | Ảnh chụp màn hình với một hợp đồng mẫu | Chưa làm |
-| VL18 | Docker Compose đủ db + api + web, chạy ngoại tuyến, mô hình nằm sẵn trong image | TV2 | 10/12 | Tắt Wi-Fi, `docker compose up` trên máy demo vẫn chạy hết luồng | Chưa làm |
+| VL18 | Docker Compose đủ db + api + web, chạy ngoại tuyến, mô hình nằm sẵn trong image | TV2 (Claude làm, TV2 duyệt; C8 = a) | 10/12 | Tắt Wi-Fi, `docker compose up` trên máy demo vẫn chạy hết luồng | Chưa làm |
 
 **Điều kiện sang GĐ3:** MVP chạy ngoại tuyến trên máy demo. Nếu trễ, cắt theo Bảng 6.3: chỉ giữ văn bản + .docx, bỏ mã hóa và phân quyền đầy đủ.
 

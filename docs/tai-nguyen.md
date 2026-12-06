@@ -64,7 +64,8 @@ python scripts/kiem_tra_mo_hinh.py --models ../ViGuard-tai-nguyen/mo-hinh   # ch
 | `urchade/gliner_multi-v2.1` | `443d26d` | 1,1 GB (safetensors) | Apache 2.0 | Nạp 6–14 s, suy luận 0,30 s; bắt đủ tổ chức, họ tên, mã dự án; địa chỉ bị tách 2 đoạn và sót "TP. Hồ Chí Minh" | Ứng viên chính |
 | `urchade/gliner_multi_pii-v1` | `1fcf13e` | 1,1 GB (**chỉ có .bin**) | Apache 2.0 | Nạp 5,9 s, suy luận 0,23 s; điểm cao hơn nhưng **bỏ sót toàn bộ địa chỉ** | Cân nhắc. Tệp .bin được GLiNER nạp với `weights_only=True` nên không chạy mã pickle |
 | `AITeamUIT/gliner2-pii500k-final-model` | `e152259` | 1,2 GB | Apache 2.0 | **Không nạp được** | **Loại**, trừ khi xin được mã nguồn của tác giả (xem dưới) |
-| `NlpHUST/ner-vietnamese-electra-base` | `0292941` | 0,5 GB (safetensors) | **Chưa nêu rõ** | Nạp 1,1 s, suy luận 0,08 s; bắt đủ cả 3 phần địa chỉ, điểm 1,00 | Tốt nhất cho người/địa điểm/tổ chức, nhưng phải hỏi rõ giấy phép |
+| `NlpHUST/ner-vietnamese-electra-base` | `0292941` | 0,5 GB (safetensors) | **Chưa nêu rõ** | Nạp 1,1 s, suy luận 0,08 s; bắt đủ cả 3 phần địa chỉ, điểm 1,00 | Tốt nhất cho người/địa điểm/tổ chức, nhưng **không ghi giấy phép** (kiểm tra lại 06/12): muốn dùng phải xin tác giả. Phương án thay ở Q13 |
+| `undertheseanlp/vietnamese-ner-v1.4.0a2` (thêm 06/12) | `a51e05f` | 0,46 GB (**chỉ có .bin**) | Apache 2.0 (cả thư viện underthesea) | Nạp 0,3 s, suy luận 0,06 s trên 6 câu; gần bằng NlpHUST nhưng thực thể bị vỡ mảnh do tách từ con, yếu với văn bản không dấu | Ứng viên thay NlpHUST ở CK07 (Q13). Tệp .bin được transformers 5 nạp với `weights_only=True` |
 | `microsoft/mdeberta-v3-base` | `a048466` | 4 MB (chỉ tokenizer, config) | MIT | | Bắt buộc phải có để GLiNER chạy không mạng |
 
 Kết quả trên chỉ là chạy thử trên **một câu**, chưa phải đánh giá. Việc chọn mô hình vẫn làm ở VL01 trên 10 tài liệu mẫu.
