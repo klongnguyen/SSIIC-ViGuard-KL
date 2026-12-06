@@ -5,6 +5,38 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 06/12/2026: Mở rộng phương án D1–D4 của VL13, thêm biểu mẫu chốt
+
+| | |
+|---|---|
+| Nhánh | `feat/VL13-chinh-sach` |
+| File | `docs/phuong-an-vl13.md` |
+| Ngoài repo | Trang biểu mẫu `ViGuard-bieu-mau/index.html`, đăng riêng tư tại https://claude.ai/artifact/LgKE76nV8qLWCHiik1gWKG |
+
+- Theo yêu cầu của trưởng nhóm, mỗi điểm có thêm phương án để lựa chọn đa dạng hơn (D1: 6, D2: 6, D3: 4, D4: 5), kèm ước lượng ngày công.
+- Đổi đề xuất D2 từ a sang **e** (từ khóa luôn bắt, kèm tự kiểm nhãn khi lưu). D1, D3, D4 giữ đề xuất a. Tổng công theo đề xuất khoảng 1,75 ngày.
+- Thêm ghi chú: nếu sửa chính sách tại chỗ (D3 = a) thì quét thử bằng `policy_id` chỉ quét được chính sách đang bật; quét thử thật cần bản nháp (D3 = c, đề xuất cho CK13).
+
+---
+
+## 06/12/2026: VL13 phần lõi, chính sách theo phòng ban; phương án D1–D4
+
+| | |
+|---|---|
+| Nhánh | `feat/VL13-chinh-sach` (tách từ `dev` sau khi đồng bộ `dev` với `main`) |
+| File | `backend/app/policy.py` (mới), `backend/app/main.py`, `backend/tests/conftest.py`, `backend/tests/test_policy.py` (mới), `docs/openapi.yaml`, `docs/phuong-an-vl13.md` (mới), `docs/ke-hoach-trien-khai.md`, `docs/phuong-an-can-chot-dot-2.md` |
+| Kiểm chứng | `sh scripts/kiem_thu.sh`: backend 53 qua (3 bỏ qua vì cần PostgreSQL); với PostgreSQL 16 trong Docker: backend 56 qua |
+
+- **Đồng bộ nhánh:** PR #3 được merge thẳng vào `main`; `dev` đã được fast-forward theo `main` (không mất commit nào), rồi mới tách nhánh VL13.
+- **Chính sách khi quét (Q6 = c):** backend lấy chính sách đang bật theo `dept_id` trong vé, đọc từ CSDL mỗi lần quét nên sửa nhãn xong là áp dụng ngay. PolicyAdmin được gửi `policy_id` để quét thử, chỉ với chính sách phòng mình; nhân viên gửi `policy_id`, hay PolicyAdmin gửi chính sách phòng khác, đều nhận cùng lỗi 403 (không lộ chính sách có tồn tại). Lần quét thử ghi `decision = thu_chinh_sach` trong nhật ký.
+- **API nhãn:** `GET`, `POST /api/policies/{dept_id}/rules`, `PATCH /api/policies/{dept_id}/rules/{rule_id}`, chỉ PolicyAdmin của đúng phòng ban. Mã nhãn sinh từ tên tiếng Việt, giữ chữ số (Q7 = b); trùng mã trả 409; không cho trùng loại có sẵn (`HO_TEN`, `CCCD`...) để không làm yếu nhận diện mặc định; tối đa 50 nhãn mỗi phòng. Mã nhãn không sửa được vì phiên ẩn danh cũ đang dùng. Nhật ký chỉ ghi `rule_id`, không ghi tên nhãn hay ví dụ (có thể là bí mật của phòng).
+- **Tiêu chí nghiệm thu** kiểm bằng test với mô hình giả: thêm nhãn "Mã dự án mật" rồi quét lại thì `PRJ-ALPHA-26` bị bắt, ẩn danh thành `[MA_DU_AN_MAT_1]` và khôi phục đúng. Nhãn loại mô hình chỉ có tác dụng khi backend chạy với GLiNER.
+- **Từ chối thay vì bỏ qua:** nhãn dạng regex và chế độ che xóa theo nhãn trả 422 cho tới khi chốt D1, D4. Nhận rồi lặng lẽ bỏ qua sẽ làm quản trị viên tưởng đã được bảo vệ.
+- **Cần chốt:** `docs/phuong-an-vl13.md`: D1 chạy regex bằng gì (chống ReDoS), D2 dùng trường ví dụ làm gì, D3 sửa tại chỗ hay tạo phiên bản, D4 che xóa theo nhãn làm ngay hay để sau.
+- **Lưu ý đã ghi vào hợp đồng API:** mã nhãn nằm trong mã giữ chỗ gửi ra công cụ AI, nên đặt tên chung ("Mã dự án mật"), không đặt tên riêng của dự án.
+
+---
+
 ## 06/12/2026: Bỏ chuỗi bí mật viết cứng trong test và CI (GitGuardian báo 3 chỗ)
 
 | | |

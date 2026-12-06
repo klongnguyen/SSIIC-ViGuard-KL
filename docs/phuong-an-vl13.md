@@ -1,0 +1,93 @@
+# Phương án cần chốt cho VL13: chính sách theo phòng ban (06/12/2026)
+
+VL13: quản trị viên thêm hoặc sửa nhãn bí mật của phòng ban, nhân viên quét lại thì nhãn mới được áp dụng ngay.
+Tiêu chí nghiệm thu: thêm nhãn "Mã dự án mật" rồi quét lại thì nhãn mới được bắt.
+
+Hạn VL13: 10/12. Chốt 4 điểm dưới đây trước **08/12** để kịp làm và test.
+
+**Biểu mẫu chọn phương án:** https://claude.ai/artifact/LgKE76nV8qLWCHiik1gWKG (trang riêng tư của trưởng nhóm; chọn xong bấm sao chép câu trả lời).
+Số ngày công là ước lượng của Claude cho backend và test, chưa tính giao diện.
+
+## Đã làm, không phụ thuộc các điểm dưới (theo Q6, Q7 đã chốt)
+
+- Khi quét, backend tự lấy chính sách đang bật theo `dept_id` trong vé đăng nhập; nhân viên không chọn được chính sách khác (Q6).
+- PolicyAdmin được gửi `policy_id` để quét thử, nhưng chỉ chính sách của phòng mình (Q6 = c).
+- API xem, thêm, sửa nhãn: chỉ PolicyAdmin của đúng phòng ban đó. Mỗi lần thêm hoặc sửa ghi một dòng nhật ký kiểm toán.
+- Mã nhãn sinh từ tên tiếng Việt, giữ chữ số ("Mã dự án 2026" → `MA_DU_AN_2026`); trùng mã thì từ chối (Q7 = b). Không cho đặt trùng mã loại có sẵn (`HO_TEN`, `CCCD`...), để quản trị viên không vô tình làm yếu nhận diện mặc định.
+- Nhãn loại "mô hình" chuyển cho GLiNER bằng tên tiếng Anh nếu có, không thì tên tiếng Việt.
+
+Tới khi chốt, API **từ chối** những gì chưa làm (nhãn loại regex, chế độ che xóa theo nhãn) thay vì nhận rồi lặng lẽ bỏ qua: quản trị viên tưởng đã bật che xóa mà hệ thống không làm là lỗ hổng.
+
+## Tóm tắt
+
+| Điểm | Câu hỏi | Đề xuất | Công đề xuất |
+|---|---|---|---|
+| D1 | Chạy regex do quản trị viên nhập bằng gì? | **a**: thư viện RE2 | 0,5 ngày |
+| D2 | Trường "ví dụ" của nhãn dùng để làm gì? | **e**: từ khóa luôn bắt, kèm tự kiểm nhãn khi lưu | 0,75 ngày |
+| D3 | Sửa tại chỗ hay có phiên bản? | **a**: sửa tại chỗ, ghi nhật ký; phiên bản để CK13 | 0 (đã làm) |
+| D4 | Nhãn "che xóa" xử lý thế nào? | **a**: che từng thực thể | 0,5 ngày |
+
+Tổng theo đề xuất khoảng 1,75 ngày, còn thời gian cho VL18 trước hạn 10/12.
+
+---
+
+## D1. Chạy regex do quản trị viên nhập bằng gì
+
+Regex của quản trị viên chạy trên **mọi văn bản của cả phòng**. Thư viện `re` của Python dò ngược: một mẫu như `(a+)+$` có thể chạy hàng phút, treo cả backend (ReDoS). Một lần gõ nhầm hay một tài khoản quản trị bị chiếm là đủ.
+
+| | Phương án | Ưu điểm | Nhược điểm | Công |
+|---|---|---|---|---|
+| **a** | Thư viện `google-re2` (BSD-3): thời gian chạy luôn tuyến tính | Không thể bị treo; có bản dựng sẵn cho Windows và Linux | Thêm thư viện; không có lookaround, tham chiếu ngược (báo lỗi khi lưu) | 0,5 |
+| b | Thư viện `regex` (Apache-2.0) có giới hạn thời gian | Đủ cú pháp | Hết giờ phải chọn chặn yêu cầu hay để lọt; vẫn tốn CPU tới khi hết giờ | 0,5 |
+| c | `re` chuẩn trong tiến trình con, quá giờ thì kết thúc | Đủ cú pháp, ngắt chắc chắn | Tốn thời gian khởi tạo mỗi lần quét; khó ổn định trên Windows | 1 |
+| d | Mẫu dựng sẵn thay regex tự do ("tiền tố + số chữ số"), hệ thống tự dựng biểu thức | Người không biết regex vẫn dùng được; không thể tạo mẫu nguy hiểm | Chỉ bao các dạng có sẵn; cần thêm màn hình | 1 |
+| e | Kết hợp a và d | Dễ dùng và linh hoạt, đều chạy trên RE2 | Nhiều việc nhất | 1,5 |
+| f | Không có regex ở Vòng Loại | Không rủi ro, không tốn công | Mất tính năng đã hứa trong đề xuất | 0 |
+
+**Đề xuất: a.** Kèm giới hạn: mẫu tối đa 500 ký tự, mỗi phòng tối đa 50 nhãn, biên dịch thử ngay khi lưu. Mẫu dựng sẵn (d) có thể thêm ở Chung kết.
+
+## D2. Trường "ví dụ" (`examples`) của nhãn dùng để làm gì
+
+Nhãn loại mô hình phụ thuộc GLiNER: có thể bỏ sót, và khi chạy không có mô hình thì không bắt được gì. Các ví dụ thường chính là bí mật của phòng.
+
+| | Phương án | Ưu điểm | Nhược điểm | Công |
+|---|---|---|---|---|
+| a | Từ khóa bắt chính xác (không phân biệt hoa thường, sau chuẩn hóa NFC), nguồn `dictionary` | Chắc chắn bắt tên, mã đã biết; demo không phụ thuộc mô hình | Không bắt cách viết khác | 0,5 |
+| b | Từ khóa bắt cả biến thể (bỏ dấu, khoảng trắng, gạch nối) | Bắt được cách viết khác | Dễ bắt nhầm từ thường; khó giải thích khi sai | 1 |
+| c | Chỉ để hiển thị | Đơn giản | Không tăng khả năng bắt | 0 |
+| d | Tự kiểm nhãn khi lưu: quét thử ví dụ, cảnh báo nếu nhãn không bắt được | Biết ngay nhãn có hoạt động | Tự nó không bắt thêm gì | 0,5 |
+| **e** | Kết hợp a và d | Chắc chắn bắt và biết ngay nhãn có chạy | Chỉ PolicyAdmin của phòng được xem ví dụ | 0,75 |
+| f | Như e, thêm mã hóa danh sách ví dụ bằng KEK trước khi lưu | Người đọc trộm CSDL không thấy danh sách bí mật; đúng tinh thần CK05 | Giải mã mỗi lần quét; thêm việc | 1,25 |
+
+**Đề xuất: e.** Mã hóa ví dụ (f) hợp lý nếu muốn bảo vệ cả trước người quản trị CSDL; có thể làm cùng CK05.
+
+## D3. Sửa chính sách: sửa tại chỗ hay có phiên bản
+
+Lược đồ đã có `version` và `is_active`. Lưu ý: nếu sửa tại chỗ, "quét thử bằng `policy_id`" của Q6 chỉ quét được chính sách đang bật, tức chưa thật sự là quét thử.
+
+| | Phương án | Ưu điểm | Nhược điểm | Công |
+|---|---|---|---|---|
+| **a** | Sửa tại chỗ, ghi nhật ký (ai, lúc nào, nhãn nào); phiên bản để CK13 | Đã làm xong; đủ tiêu chí "quét lại áp dụng ngay" | Không xem lại bản cũ; quét thử chưa có ý nghĩa thật | 0 |
+| b | Mỗi lần sửa tạo phiên bản mới, sao chép toàn bộ nhãn | Truy vết đầy đủ, quay lại được | Giao diện phức tạp hơn | 1 |
+| c | Bản nháp rồi áp dụng: sửa trên nháp, quét thử bằng `policy_id`, bấm "Áp dụng" thì nháp thành bản đang bật | Đúng tinh thần Q6 = c; demo thuyết phục | Thêm API và màn hình | 1,5 |
+| d | Sửa tại chỗ, thêm bảng lịch sử thay đổi (chỉ trường không bí mật) | Xem được ai đổi gì | Cần migration; vẫn không có quét thử thật | 0,5 |
+
+**Đề xuất: a** cho Vòng Loại; bản nháp (c) cho CK13.
+
+## D4. Nhãn đặt chế độ "che xóa" (`action_mode = redact`)
+
+Mỗi nhãn có chế độ hai chiều hoặc che xóa. Engine hiện chỉ có một chế độ cho cả văn bản, nên API đang từ chối nhãn che xóa.
+
+| | Phương án | Ưu điểm | Nhược điểm | Công |
+|---|---|---|---|---|
+| **a** | Che từng thực thể: thuộc nhãn che xóa thì luôn thành `[DA_CHE]`, không vào bảng ánh xạ; phần còn lại vẫn khôi phục được | Kiểm soát chính xác loại dữ liệu không bao giờ được khôi phục | Sửa engine, thêm test | 0,5 |
+| b | Có một thực thể thuộc nhãn che xóa thì che xóa cả văn bản | Đơn giản, chắc chắn an toàn | Mất khả năng khôi phục cả văn bản vì một chi tiết | 0,25 |
+| c | Thêm chế độ "chặn": văn bản chứa nhãn này không được gửi đi | Mạnh nhất cho tài liệu tối mật | Sửa lược đồ; phiền nếu bắt nhầm | 0,5 |
+| d | Ba mức: hai chiều, che xóa, chặn (a và c) | Đủ dải bảo vệ, demo thuyết phục | Nhiều việc nhất | 1 |
+| e | Để CK13, API tiếp tục từ chối | Không tốn công | Thiếu nút điều khiển bảo mật khi demo | 0 |
+
+**Đề xuất: a.**
+
+---
+
+**Cách trả lời:** dùng biểu mẫu ở đầu tài liệu, hoặc ghi "D1 a, D2 e, D3 a, D4 a" (hoặc phương án khác).

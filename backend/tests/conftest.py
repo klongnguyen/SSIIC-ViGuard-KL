@@ -16,6 +16,7 @@ from app import auth
 from app.audit import AuditRecord, get_audit_sink
 from app.auth import CurrentUser, UserRecord, current_user, get_user_store
 from app.main import app
+from app.policy import DuplicateCode, RuleRecord, get_policy_store
 
 # Sinh ngẫu nhiên mỗi lần chạy: repo không chứa chuỗi bí mật nào, kể cả của test
 TEST_SECRET = secrets.token_urlsafe(48)
@@ -42,6 +43,43 @@ class MemoryUsers:
                 self.users[name] = UserRecord(u.user_id, u.username, password_hash, u.role, u.dept_id, u.is_active)
 
 
+class MemoryPolicies:
+    """Mỗi phòng ban một chính sách đang bật, tạo khi thêm nhãn đầu tiên."""
+
+    def __init__(self) -> None:
+        self.policies: dict[uuid.UUID, uuid.UUID] = {}  # policy_id -> dept_id
+        self.rules: dict[uuid.UUID, RuleRecord] = {}
+
+    def _pid(self, dept_id: uuid.UUID) -> uuid.UUID | None:
+        return next((p for p, d in self.policies.items() if d == dept_id), None)
+
+    def active_rules(self, dept_id):
+        pid = self._pid(dept_id)
+        return self.policy_rules(pid) if pid else []
+
+    def policy_dept(self, policy_id):
+        return self.policies.get(policy_id)
+
+    def policy_rules(self, policy_id):
+        return sorted((r for r in self.rules.values() if r.policy_id == policy_id), key=lambda r: r.code)
+
+    def create_rule(self, dept_id, created_by, data):
+        pid = self._pid(dept_id) or uuid.uuid4()
+        self.policies[pid] = dept_id
+        if any(r.code == data["code"] for r in self.policy_rules(pid)):
+            raise DuplicateCode(data["code"])
+        r = RuleRecord(uuid.uuid4(), pid, **data)
+        self.rules[r.rule_id] = r
+        return r
+
+    def update_rule(self, dept_id, rule_id, changes):
+        r = self.rules.get(rule_id)
+        if r is None or r.policy_id != self._pid(dept_id):
+            return None
+        self.rules[rule_id] = r = RuleRecord(**(r.__dict__ | changes))
+        return r
+
+
 class MemoryAudit:
     def __init__(self) -> None:
         self.records: list[AuditRecord] = []
@@ -60,16 +98,22 @@ def users() -> MemoryUsers:
 
 
 @pytest.fixture
+def policies() -> MemoryPolicies:
+    return MemoryPolicies()
+
+
+@pytest.fixture
 def audit_log() -> MemoryAudit:
     return MemoryAudit()
 
 
 @pytest.fixture(autouse=True)
-def _test_env(request, monkeypatch, users, audit_log):
+def _test_env(request, monkeypatch, users, policies, audit_log):
     monkeypatch.setenv("JWT_SECRET", TEST_SECRET)
     monkeypatch.delenv("JWT_ACCESS_MINUTES", raising=False)
     app.dependency_overrides[get_user_store] = lambda: users
     app.dependency_overrides[get_audit_sink] = lambda: audit_log
+    app.dependency_overrides[get_policy_store] = lambda: policies
     if request.node.get_closest_marker("real_auth") is None:
         app.dependency_overrides[current_user] = lambda: STAFF
     auth.limiter.reset()
