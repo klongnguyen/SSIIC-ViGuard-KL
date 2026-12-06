@@ -5,11 +5,30 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 06/12/2026: VL15 đăng nhập JWT và nhật ký kiểm toán
+
+| | |
+|---|---|
+| Nhánh | `feat/VL07-VL09-gd1` |
+| File | `backend/app/auth.py`, `backend/app/audit.py`, `backend/app/cli.py` (mới); `backend/app/main.py`; `backend/tests/conftest.py`, `backend/tests/test_auth.py` (mới); `backend/requirements.txt`, `constraints.txt`; `docs/openapi.yaml`; `.env.example`; `deploy/docker-compose.yml` |
+| Kiểm chứng | `sh scripts/kiem_thu.sh`: engine 47 qua, backend 37 qua (2 bỏ qua vì cần PostgreSQL). Chạy thêm với PostgreSQL 16 trong Docker (`TEST_DATABASE_URL`): backend 39 qua |
+
+- **Đăng nhập** `POST /api/auth/login` theo đúng 9 biện pháp của Q5: Argon2id tham số OWASP (M4); tài khoản không tồn tại vẫn chạy Argon2 trên giá trị băm giả; một lỗi chung cho sai tên, sai mật khẩu, tài khoản bị khóa; sai 5 lần trong 15 phút theo tài khoản hoặc theo IP thì nhận 429, thời gian chờ 60 giây rồi gấp đôi, tối đa 15 phút; mật khẩu dài hơn 128 ký tự bị từ chối, không cắt ngắn; phản hồi có `Cache-Control: no-store`; JWT HS256 hạn 30 phút, chỉ chấp nhận HS256 (vé `alg: none` hay ký bằng khóa khác bị từ chối). Đăng nhập đúng chỉ xóa bộ đếm của tài khoản, không xóa bộ đếm của IP. Giá trị băm cũ yếu hơn được băm lại khi đăng nhập.
+- **Khóa yếu bị từ chối:** `JWT_SECRET` ngắn hơn 32 byte thì API trả 503 thay vì cấp vé. Giá trị mẫu trong `.env.example` cố tình quá ngắn để không ai lỡ chạy bằng khóa mẫu.
+- **Mọi API cần vé:** `/api/scan`, `/api/anonymize`, `/api/restore` trả 401 khi thiếu vé, vé sai chữ ký, sai nhà phát hành hay hết hạn. Phiên ẩn danh ghi chủ phiên; người khác gửi đúng `session_id` vẫn nhận lỗi 410 như phiên không tồn tại.
+- **Nhật ký kiểm toán:** mỗi lần đăng nhập (thành công, thất bại, bị chặn), quét, ẩn danh, khôi phục ghi một dòng vào `audit_logs`, chỉ chứa số lượng thực thể theo loại. Không ghi tên đăng nhập đã thử, mật khẩu hay giá trị gốc. Làm luôn chuỗi HMAC-SHA256 của M3 (sớm hơn CK09) vì cột `hash` đã bắt buộc trong lược đồ: khóa dẫn xuất từ KEK bằng HKDF, nên người sửa trực tiếp CSDL không tính lại được chuỗi. Test trên PostgreSQL thật xác nhận sửa một dòng thì `verify_db` báo đứt. Thiếu KEK thì API trả 503.
+- **Không có mật khẩu mặc định:** tạo tài khoản bằng `python -m app.cli tao-tai-khoan --ten ... --vai-tro ...`, nhập mật khẩu hai lần hoặc `--sinh-mat-khau` (24 ký tự ngẫu nhiên, in một lần).
+- **Hợp đồng API** (`docs/openapi.yaml`): đặc tả đầy đủ `/api/auth/login` (biểu mẫu OAuth2, 200/401/429), lược đồ bảo mật `bearerAuth` áp cho mọi endpoint, 401 cho scan, anonymize, restore. Refresh token và thu hồi vé để sang CK01.
+- **Ảnh hưởng tới người khác:** từ giờ backend cần `DATABASE_URL`, `VIGUARD_KEK_FILE` và `JWT_SECRET` mới chạy được scan, anonymize, restore. Web (VL06) gọi đăng nhập trước, giữ vé trong bộ nhớ, gửi `Authorization: Bearer <vé>`. Test dùng người dùng giả trong `tests/conftest.py`; test cần xác thực thật đánh dấu `@pytest.mark.real_auth`.
+- **Còn lại:** sau Caddy (CK17) phải bật `--proxy-headers` để đếm sai theo IP thật thay vì IP của Caddy; khóa tài khoản chỉ có hiệu lực khi vé cũ hết hạn (tối đa 30 phút) cho tới khi có thu hồi vé ở CK01.
+
+---
+
 ## 06/12/2026: Tiến độ dự án và các điểm cần chốt đợt 2
 
 | | |
 |---|---|
-| Nhánh | Chưa commit (trên `feat/VL07-VL09-gd1`) |
+| Nhánh | `feat/VL07-VL09-gd1` (commit 00792d3) |
 | File | `docs/phuong-an-can-chot-dot-2.md` (mới), dẫn link từ `docs/phuong-an-quyet-dinh.md` |
 
 - **Đã chốt (06/12):** C9 = có, C4 = a, C8 = a; C6 trưởng nhóm tự làm. Ghi vào bảng "Đã chốt" của tài liệu và cột phụ trách VL13, VL15, VL18, cột quyết định Q1–Q3, Q11 trong `docs/ke-hoach-trien-khai.md`.
@@ -24,7 +43,7 @@ Mục mới nhất nằm trên cùng.
 
 | | |
 |---|---|
-| Nhánh | Chưa commit (trên `feat/VL07-VL09-gd1`) |
+| Nhánh | `feat/VL07-VL09-gd1` (commit 00792d3) |
 | File | `docs/phuong-an-quyet-dinh.md` (thêm Q13 và dòng Q13 ở Phần D), `docs/tai-nguyen.md` (thêm mô hình underthesea, ghi chú NlpHUST) |
 | Ngoài repo | Tải `undertheseanlp/vietnamese-ner-v1.4.0a2` (revision `a51e05f`) vào `ViGuard-tai-nguyen/mo-hinh/vietnamese-ner-underthesea/`, thêm mã băm vào `SHA256SUMS.txt` |
 
@@ -38,7 +57,7 @@ Mục mới nhất nằm trên cùng.
 
 | | |
 |---|---|
-| Nhánh | Chưa commit (trên `feat/VL07-VL09-gd1`) |
+| Nhánh | `feat/VL07-VL09-gd1` (commit 00792d3) |
 | Quyết định | Q5 theo đề xuất: Q5.1 a (mật khẩu qua TLS + Argon2id, Passkey tùy chọn ở CK), Q5.2 a (chỉ nghe 127.0.0.1 tới khi có TLS, CK17), Q5.3 b (biểu mẫu OAuth2), Q5.4 a (token giữ trong bộ nhớ), cùng 9 biện pháp bắt buộc |
 | Kiểm chứng | `sh scripts/kiem_thu.sh`: engine 47 qua, 1 bỏ qua; backend 12 qua, 1 bỏ qua (test PostgreSQL cần `TEST_DATABASE_URL`) |
 

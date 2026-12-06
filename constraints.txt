@@ -37,6 +37,8 @@ cryptography==50.0.2
 pyjwt==2.15.1
 argon2-cffi==25.1.0
 argon2-cffi-bindings==26.2.0
+# Biểu mẫu đăng nhập OAuth2 (Q5.3 = b) cần python-multipart (Apache-2.0); bản 0.0.34 phát hành 16/11/2026
+python-multipart==0.0.34
 sqlalchemy==2.1.9
 alembic==1.20.1
 psycopg==3.3.9

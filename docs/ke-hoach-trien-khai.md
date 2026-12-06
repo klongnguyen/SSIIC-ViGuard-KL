@@ -77,7 +77,7 @@ Q4–Q10 và các thuật toán mã hóa M1–M7 được chốt ngày 05/12/202
 | VL12* | Tích hợp đầu cuối engine ↔ backend ↔ web: quét → ẩn danh → khôi phục | TV2 + TV1 | 10/12 | Chạy hết luồng trên 3 tài liệu mẫu, không lỗi | Chưa làm |
 | VL13 | Chính sách: thêm/sửa nhãn bí mật, quét lại áp dụng ngay | TV2 (Claude làm, TV2 duyệt; C8 = a) | 10/12 | Thêm nhãn "Mã dự án mật" rồi quét lại thì nhãn mới được bắt | Chưa làm |
 | VL14 | Xử lý .docx: đoạn văn, bảng, đầu/chân trang, gộp run bị tách | TV1 | 10/12 | Tệp xuất ra giữ bố cục; thực thể vắt qua nhiều run vẫn được thay | Chưa làm |
-| VL15 | Đăng nhập JWT, nhật ký thao tác cơ bản | TV2 (Claude làm, TV2 duyệt; C8 = a) | 10/12 | Không có token thì bị từ chối; mỗi lần quét ghi một dòng nhật ký | Chưa làm |
+| VL15 | Đăng nhập JWT, nhật ký thao tác cơ bản | TV2 (Claude làm, TV2 duyệt; C8 = a) | 10/12 | Không có token thì bị từ chối; mỗi lần quét ghi một dòng nhật ký | Xong 06/12, chờ TV2 duyệt (thêm chuỗi HMAC của M3 sớm hơn CK09) |
 | VL16 | Màn hình quản trị chính sách: thêm, sửa, bật/tắt nhãn | TV3 | 10/12 | Ảnh chụp màn hình | Chưa làm |
 | VL17 | Màn hình 3 cột bản đơn giản: gốc, gói tin gửi đi, kết quả khôi phục | TV3 | 10/12 | Ảnh chụp màn hình với một hợp đồng mẫu | Chưa làm |
 | VL18 | Docker Compose đủ db + api + web, chạy ngoại tuyến, mô hình nằm sẵn trong image | TV2 (Claude làm, TV2 duyệt; C8 = a) | 10/12 | Tắt Wi-Fi, `docker compose up` trên máy demo vẫn chạy hết luồng | Chưa làm |

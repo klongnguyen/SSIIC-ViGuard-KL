@@ -66,7 +66,7 @@ Cách tính: việc xong tính 100%; việc đã viết code và test nhưng ch�
 | 2 | VL12* | Tích hợp engine ↔ backend ↔ web | TV2 + TV1 | 10/12 | Chưa làm (backend ↔ engine đã chạy) |
 | 2 | VL13 | Chính sách: thêm nhãn bí mật | TV2 | 10/12 | Chưa làm (engine đã nhận chính sách) |
 | 2 | VL14 | Xử lý .docx | TV1 | 10/12 | Chưa làm |
-| 2 | VL15 | Đăng nhập JWT, nhật ký cơ bản | TV2 | 10/12 | Chưa làm (Q5 đã chốt; phiên bản argon2-cffi đã ghim trong `constraints.txt`) |
+| 2 | VL15 | Đăng nhập JWT, nhật ký cơ bản | TV2 | 10/12 | Xong 06/12, chờ TV2 duyệt (nhật ký `nhat-ky-thay-doi.md`) |
 | 2 | VL16 | Màn hình quản trị chính sách | TV3 | 10/12 | Chưa làm |
 | 2 | VL17 | Màn hình 3 cột bản đơn giản | TV3 | 10/12 | Chưa làm |
 | 2 | VL18 | Docker Compose ngoại tuyến đủ db + api + web | TV2 | 10/12 | **Một phần**: có db + api, cổng đã giới hạn 127.0.0.1 |

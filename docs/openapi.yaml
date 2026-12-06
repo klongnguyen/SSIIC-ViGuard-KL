@@ -6,8 +6,14 @@ info:
     Bản nháp hợp đồng API giữa backend (M4) và giao diện, tiện ích (M7, M8).
     Cả nhóm duyệt và chốt ở việc VL02 (hạn 06/12/2026).
     Endpoint đánh dấu x-status "planned" chưa có trong backend bản khung.
+    Mọi endpoint đều cần vé đăng nhập (header Authorization: Bearer <access_token>), trừ /api/auth/login
+    và /health. Thiếu vé, vé sai chữ ký hay hết hạn: 401. Mỗi lần gọi ghi một dòng nhật ký kiểm toán
+    (chỉ số lượng thực thể theo loại, không có giá trị gốc).
 servers:
   - url: http://localhost:8000
+
+security:
+  - bearerAuth: []
 
 paths:
   /api/scan:
@@ -24,6 +30,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ScanResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/anonymize:
     post:
@@ -41,6 +48,7 @@ paths:
               schema: { $ref: "#/components/schemas/AnonymizeResponse" }
         "422":
           description: Thực thể không khớp văn bản đã chuẩn hóa NFC, hoặc hai thực thể chồng lấn
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/restore:
     post:
@@ -57,7 +65,8 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/RestoreResponse" }
         "410":
-          description: Phiên không tồn tại hoặc đã hết hạn (TTL)
+          description: Phiên không tồn tại, đã hết hạn (TTL) hoặc thuộc người dùng khác (cùng một lỗi)
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/files:
     post:
@@ -109,10 +118,33 @@ paths:
 
   /api/auth/login:
     post:
-      x-status: planned
-      summary: Đăng nhập, trả access token và refresh token (JWT)
+      summary: Đăng nhập, trả access token (JWT HS256, hạn 30 phút)
+      description: |
+        Theo quyết định Q5. Gửi dạng biểu mẫu OAuth2 (application/x-www-form-urlencoded).
+        Sai tên, sai mật khẩu hay tài khoản bị khóa đều nhận cùng một lỗi 401.
+        Sai 5 lần trong 15 phút (theo tài khoản hoặc theo IP) thì nhận 429, chờ theo Retry-After.
+        Giao diện giữ vé trong bộ nhớ, không lưu localStorage (Q5.4). Refresh token làm ở CK01.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string, maxLength: 100 }
+                password: { type: string, minLength: 12, maxLength: 128, format: password }
       responses:
-        "200": { description: Token }
+        "200":
+          description: Đăng nhập thành công. Header Cache-Control no-store.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoginResponse" }
+        "401":
+          description: "Tên đăng nhập hoặc mật khẩu không đúng"
+        "429":
+          description: Thử sai quá nhiều lần; header Retry-After cho biết số giây phải chờ
 
   /api/audit/stats:
     get:
@@ -131,7 +163,33 @@ paths:
         Ứng dụng nội bộ chỉ cần đổi base_url. Khóa API gắn với phòng ban.
 
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    Unauthorized:
+      description: Chưa đăng nhập hoặc phiên đăng nhập đã hết hạn
+
   schemas:
+    LoginResponse:
+      type: object
+      required: [access_token, token_type, expires_in, user]
+      properties:
+        access_token: { type: string }
+        token_type: { type: string, const: bearer }
+        expires_in: { type: integer, description: "Số giây vé còn hiệu lực (mặc định 1800)" }
+        user:
+          type: object
+          required: [id, username, role]
+          properties:
+            id: { type: string, format: uuid }
+            username: { type: string }
+            role: { type: string, enum: [Staff, PolicyAdmin, SysAdmin] }
+            dept_id: { type: [string, "null"], format: uuid }
+
     Mode:
       type: string
       enum: [reversible, redact]

@@ -22,6 +22,7 @@ services:
     environment:
       DATABASE_URL: postgresql://viguard:${POSTGRES_PASSWORD:-doi-mat-khau}@db:5432/viguard
       VIGUARD_KEK_FILE: /run/secrets/viguard_kek
+      JWT_SECRET: ${JWT_SECRET:?Cần đặt JWT_SECRET (ít nhất 32 byte) trong .env}
     secrets:
       - viguard_kek
     depends_on:
