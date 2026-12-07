@@ -170,6 +170,8 @@ Hiện tại, nhãn "Mã dự án 2026" sinh ra mã `[MA_DU_AN_2026_1]`. Mẫu k
 
 **Đề xuất: a cho Vòng Loại**, chuyển sang b ở CK05.
 
+**Cập nhật 07/12 (Q14):** Vòng Loại theo hướng A, không khôi phục nên không có bảng ánh xạ. Q8 chỉ áp dụng lại khi bật khôi phục ở CK08. Xem [phuong-an-huong-a.md](phuong-an-huong-a.md).
+
 ### Q9. Công cụ CSDL
 
 | | Phương án | Ưu điểm | Nhược điểm |
@@ -193,6 +195,10 @@ Hiện tại, nhãn "Mã dự án 2026" sinh ra mã `[MA_DU_AN_2026_1]`. Mẫu k
 | c | `gliner_multi_pii-v1` | Điểm tin cậy cao hơn | Chạy thử bỏ sót toàn bộ địa chỉ; chỉ có tệp .bin |
 
 **Đề xuất: a.** Ghép NlpHUST ở CK07, sau khi hỏi rõ giấy phép và có số đo VL01 trên 10 tài liệu.
+
+### Q14. Hướng sản phẩm: có khôi phục giá trị gốc không (chốt 07/12)
+
+Trưởng nhóm chốt **hướng A**: ViGuard che tài liệu và xuất bản che; người dùng tự mang bản che đi. Không khôi phục, nên ViGuard không giữ giá trị gốc sau khi che. Tiện ích Chrome và khôi phục câu trả lời của AI (CK08, CK11) là hướng phát triển ở Chung kết. Chi tiết, ảnh hưởng và các điểm con H1–H3: [phuong-an-huong-a.md](phuong-an-huong-a.md).
 
 ### Q13. Thay mô hình NlpHUST (thêm ngày 06/12)
 
@@ -239,6 +245,8 @@ Phần lớn lỗi của underthesea là **vỡ mảnh do tách từ con**, sử
 | M5 | Token đăng nhập (JWT) | Giả mạo token, nâng quyền | VL15, CK01 |
 | M6 | Đường truyền trong mạng nội bộ | Nghe lén trong LAN | CK17 |
 | M7 | (Nâng cao) Sinh dữ liệu giả có thể khôi phục | Muốn bỏ bớt bảng ánh xạ cho dữ liệu có cấu trúc | CK12, tùy chọn |
+
+**Theo Q14 (07/12):** M1, M2 và M7 chỉ cần khi bật khôi phục (CK08, CK11). Vòng Loại không có bảng ánh xạ. Các phương án đã chốt giữ nguyên để dùng khi đó.
 
 **Nguyên tắc chung:** chỉ dùng thuật toán chuẩn qua thư viện `cryptography` hoặc thư viện chuyên dụng. Không tự thiết kế thuật toán.
 
@@ -345,6 +353,7 @@ Báo cáo đang dùng bảng ánh xạ cho mọi thực thể. Có hai kỹ thu�
 | Q9 | CSDL | a: SQLAlchemy + Alembic, UUID v4 | **a** |
 | Q10 | Mô hình VL09 | a: gliner_multi-v2.1 sau giao diện chung | **a** |
 | Q13 | Thay NlpHUST (thêm 06/12) | a + b: NER của underthesea + luật/từ điển ở CK07; c để GĐ7 | |
+| Q14 | Hướng sản phẩm (thêm 07/12) | | **A**: che một chiều, không khôi phục ở Vòng Loại; H1 a, H2 a, H3 a (07/12) |
 | M1 | Mã hóa ánh xạ | AES-256-GCM + AAD (hoặc AES-GCM-SIV) | **a**: AES-256-GCM + AAD |
 | M2 | Quản lý khóa | c: envelope, AES Key Wrap, xóa DEK khi hết hạn | **c** |
 | M3 | Nhật ký | b: chuỗi HMAC-SHA256 | **b** |

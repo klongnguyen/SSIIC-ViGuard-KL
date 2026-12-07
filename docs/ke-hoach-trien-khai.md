@@ -13,7 +13,7 @@ Nguồn: Chương 4 (Bảng 4.1) và Chương 6 (Bảng 6.1, 6.2, 6.3) của bá
 | Giai đoạn | Thời gian | Mục tiêu | Mốc kết thúc |
 |---|---|---|---|
 | GĐ0. Chốt nền tảng | 05/12 – 06/12 | Chọn mô hình, chốt ERD và hợp đồng API | Hợp đồng API được cả nhóm duyệt |
-| GĐ1. Lõi xử lý | 07/12 – 08/12 | Quét, ẩn danh, khôi phục chạy qua API; nộp đăng ký | Đã nộp đơn đăng ký; API lõi chạy với engine thật |
+| GĐ1. Lõi xử lý | 07/12 – 08/12 | Quét, che chạy qua API; nộp đăng ký | Đã nộp đơn đăng ký; API lõi chạy với engine thật |
 | GĐ2. MVP | 09/12 – 10/12 | Giao diện đầu cuối, .docx, Docker ngoại tuyến | MVP chạy trên máy demo, không cần Internet |
 | GĐ3. Hồ sơ Vòng Loại | 11/12 – 12/12 | Đo chỉ số, báo cáo, slide, video | **Thi Vòng Loại 12/12** |
 | GĐ4. Bản Beta | 13/12 – 23/12 | Bảo mật, phân quyền, Gateway, .xlsx/.pdf | Bản Beta |
@@ -21,7 +21,7 @@ Nguồn: Chương 4 (Bảng 4.1) và Chương 6 (Bảng 6.1, 6.2, 6.3) của bá
 | GĐ6. Đóng băng và Chung kết | 01/01 – 08/01 | Dừng tính năng 03/01, sửa lỗi, tập demo | **Thi Chung kết 08/01** |
 | GĐ7. Sau cuộc thi | 2027 | NCKH, mở rộng sản phẩm | — |
 
-Đường găng (chậm là kéo theo cả nhóm): **VL02 → VL09 → VL12* → VL18 → VL19** cho Vòng Loại, và **CK05 → CK11 → CK08** cho Chung kết.
+Đường găng (chậm là kéo theo cả nhóm): **VL02 → VL09 → VL12* → VL18 → VL19** cho Vòng Loại, và **CK05 → CK11 → CK08** cho Chung kết (chỉ khi làm phần khôi phục, Q14).
 
 ---
 
@@ -40,14 +40,14 @@ Nguồn: Chương 4 (Bảng 4.1) và Chương 6 (Bảng 6.1, 6.2, 6.3) của bá
 
 | Mã | Việc | Phụ trách | Hạn | Tiêu chí xong | Trạng thái |
 |---|---|---|---|---|---|
-| VL05 | Lược đồ PostgreSQL theo ERD, migration, kết nối từ backend | TV2 | 08/12 | Bảng tạo được bằng một lệnh; backend đọc/ghi được | Đang làm (Claude, chờ duyệt PR) |
+| VL05 | Lược đồ PostgreSQL theo ERD, migration, kết nối từ backend | TV2 | 08/12 | Bảng tạo được bằng một lệnh; backend đọc/ghi được | Xong 06/12 (PR #3) |
 | VL06 | Khởi tạo `web/` (Vite + React + Tailwind), định tuyến, màn hình đăng nhập | TV3 | 08/12 | `npm run dev` chạy, gọi được `/api/auth/login` | Chưa làm |
-| VL07 | Regex CCCD (mã tỉnh, chữ số thứ 4), STK theo từ khóa ngữ cảnh | TV1 | 08/12 | Test cho trường hợp hợp lệ và dãy 12 số giả CCCD | Đang làm (Claude, chờ duyệt PR) |
+| VL07 | Regex CCCD (mã tỉnh, chữ số thứ 4), STK theo từ khóa ngữ cảnh | TV1 | 08/12 | Test cho trường hợp hợp lệ và dãy 12 số giả CCCD | Xong 06/12 (PR #3) |
 | VL08* | Nộp đơn đăng ký dự thi | Trưởng nhóm | **08/12, 23:59** | Có email/xác nhận của BTC | Chưa làm |
-| VL09 | Chuẩn hóa NFC, mở rộng viết tắt (P., Q., TP.), GLiNER, cắt đoạn gối đầu, giải quyết xung đột | TV1 | 10/12 | `detect()` trả họ tên, tổ chức, địa chỉ, nhãn tùy biến; có test | Đang làm (Claude, chờ duyệt PR) |
-| VL10 | Chạy suy luận trong threadpool, nạp mô hình một lần khi khởi động | TV2 | 08/12 | Hai yêu cầu đồng thời không chặn server | Đang làm (Claude, chờ duyệt PR) |
+| VL09 | Chuẩn hóa NFC, mở rộng viết tắt (P., Q., TP.), GLiNER, cắt đoạn gối đầu, giải quyết xung đột | TV1 | 10/12 | `detect()` trả họ tên, tổ chức, địa chỉ, nhãn tùy biến; có test | Xong 06/12 (PR #3) |
+| VL10 | Chạy suy luận trong threadpool, nạp mô hình một lần khi khởi động | TV2 | 08/12 | Hai yêu cầu đồng thời không chặn server | Xong 06/12 (PR #3) |
 
-**Điều kiện sang GĐ2:** `/api/scan`, `/api/anonymize`, `/api/restore` chạy với engine có regex đầy đủ; GLiNER đã tích hợp hoặc sắp xong.
+**Điều kiện sang GĐ2:** `/api/scan`, `/api/anonymize` chạy với engine có regex đầy đủ (`/api/restore` không dùng ở Vòng Loại, Q14); GLiNER đã tích hợp hoặc sắp xong.
 
 ### Quyết định cần chốt cho GĐ1 (hạn tối 06/12, cùng VL02)
 
@@ -63,23 +63,24 @@ Q4–Q10 và các thuật toán mã hóa M1–M7 được chốt ngày 05/12/202
 | Q5 | `/api/auth/login` chưa có đặc tả, VL06 cần ngay | Gửi JSON `{username, password}`, nhận `{access_token, expires_in, user: {id, username, role, dept_id}}`; web giữ token trong bộ nhớ; refresh token để sang CK01 | VL02, VL06, VL15 | Chốt 06/12 theo đề xuất: mật khẩu qua TLS + Argon2id (Passkey tùy chọn ở CK); chỉ nghe 127.0.0.1 tới khi có TLS (CK17); biểu mẫu OAuth2; token giữ trong bộ nhớ; 9 biện pháp bắt buộc ở mục Q5 của phuong-an-quyet-dinh.md |
 | Q6 | API dùng `policy_id` hay `dept_id`? | Giao diện không gửi; backend lấy chính sách đang bật theo `dept_id` trong JWT. Giữ `policy_id` tùy chọn cho quản trị viên quét thử | VL02, VL13 | Chốt **c**: theo `dept_id` trong JWT; PolicyAdmin được gửi `policy_id` để quét thử |
 | Q7 | Mã loại của nhãn tùy biến: mã có chữ số (`[MA_DU_AN_2026_1]`) không được khôi phục và cũng không bị báo | Sinh mã từ `label_vi`: bỏ dấu, viết hoa, thay khoảng trắng bằng `_`, bỏ chữ số; hoặc sửa mẫu nhận diện mã ở `anonymize.py` cho phép chữ số | VL02, VL13 | Chốt **b**: cho phép chữ số, mẫu khôi phục `[A-Z][A-Z0-9_]*_\d+`; kiểm tra trùng mã khi tạo nhãn |
-| Q8 | Vòng Loại lưu bảng ánh xạ ở đâu? | Giữ trong RAM như bản khung, uvicorn 1 worker; **không** ghi dạng rõ vào PostgreSQL. Bảng `Encrypted_Mappings` làm ở CK05 | VL05, VL10 | Chốt **a**: RAM, 1 worker; chuyển sang PostgreSQL mã hóa ở CK05 |
+| Q8 | Vòng Loại lưu bảng ánh xạ ở đâu? | Giữ trong RAM như bản khung, uvicorn 1 worker; **không** ghi dạng rõ vào PostgreSQL. Bảng `Encrypted_Mappings` làm ở CK05 | VL05, VL10 | Chốt **a**: RAM, 1 worker; chuyển sang PostgreSQL mã hóa ở CK05. **Theo Q14, Vòng Loại không có bảng ánh xạ**; Q8 chỉ áp dụng lại khi bật khôi phục ở CK08 |
 | Q9 | Công cụ CSDL, kiểu ID, bảng phản hồi bắt dư/bỏ sót | SQLAlchemy + Alembic; UUID; thêm bảng phản hồi ở CK13 | VL05 | Chốt **a**: SQLAlchemy 2 + Alembic, UUID v4 (`gen_random_uuid()`), bảng phản hồi ở CK13 |
 | Q10 | Mô hình: chọn mô hình nào, để tệp ở đâu, chạy ngoại tuyến thế nào | Theo kết quả VL01; tệp ngoài repo, ghi SHA-256 trong cấu hình, bật `HF_HUB_OFFLINE=1`, nạp một lần khi khởi động. Tránh mô hình có giấy phép chưa rõ (NlpHUST) | VL01, VL09, VL10 | Chốt **a**: `gliner_multi-v2.1` sau một giao diện chung; NlpHUST xét ở CK07 |
 | Q11 | Phiên bản thư viện không ghim: FastAPI 0.165 lỗi khi xử lý request, Docker build sẽ dính | Ghim `fastapi==0.115.14`; Dockerfile cài theo `requirements.txt` | VL10, VL18 | Đã làm; trưởng nhóm tự xác nhận (C6, 06/12) |
 | Q12 | Thông tin đăng ký và công khai repo | Gom họ tên, MSSV, lớp, khoa, trường, email, SĐT của 3 người và thông tin GVHD trước 07/12. Hồ sơ cần liên kết mã nguồn; repo đang công khai, nhóm quyết định giữ hay chuyển riêng tư | VL08 | |
+| Q14 | Hướng sản phẩm: có khôi phục giá trị gốc không? | Xem [phuong-an-huong-a.md](phuong-an-huong-a.md) | VL12, VL17, CK05, CK08, CK11 | Chốt **A** (07/12): che một chiều, xuất bản che, không khôi phục; tiện ích Chrome và khôi phục để Chung kết. H1 a, H2 a, H3 a (07/12). Làm xong che và xuất tài liệu rồi mới tới giai đoạn LLM |
 
 ## GĐ2. MVP (09/12 – 10/12)
 
 | Mã | Việc | Phụ trách | Hạn | Tiêu chí xong | Trạng thái |
 |---|---|---|---|---|---|
 | VL11 | Màn hình quét: dán văn bản/tải .docx, tô sáng theo loại, bỏ chọn thực thể bắt dư | TV3 | 10/12 | Ảnh chụp màn hình với tài liệu mẫu | Chưa làm |
-| VL12* | Tích hợp đầu cuối engine ↔ backend ↔ web: quét → ẩn danh → khôi phục | TV2 + TV1 | 10/12 | Chạy hết luồng trên 3 tài liệu mẫu, không lỗi | Chưa làm |
-| VL13 | Chính sách: thêm/sửa nhãn bí mật, quét lại áp dụng ngay | TV2 (Claude làm, TV2 duyệt; C8 = a) | 10/12 | Thêm nhãn "Mã dự án mật" rồi quét lại thì nhãn mới được bắt | Phần lõi xong 06/12 (đạt tiêu chí khi có GLiNER); chờ chốt D1–D4 ở `phuong-an-vl13.md` |
+| VL12* | Tích hợp đầu cuối engine ↔ backend ↔ web: quét → che → xuất (sao chép, tải tệp) (Q14) | TV2 + TV1 | 10/12 | Chạy hết luồng trên 3 tài liệu mẫu, không lỗi | Chưa làm |
+| VL13 | Chính sách: thêm/sửa nhãn bí mật, quét lại áp dụng ngay | TV2 (Claude làm, TV2 duyệt; C8 = a) | 10/12 | Thêm nhãn "Mã dự án mật" rồi quét lại thì nhãn mới được bắt | Phần lõi xong 06/12 (đạt tiêu chí khi có GLiNER); chờ chốt D1–D3 ở `phuong-an-vl13.md` (D4 thay bằng H3 ở `phuong-an-huong-a.md`) |
 | VL14 | Xử lý .docx: đoạn văn, bảng, đầu/chân trang, gộp run bị tách | TV1 | 10/12 | Tệp xuất ra giữ bố cục; thực thể vắt qua nhiều run vẫn được thay | Chưa làm |
 | VL15 | Đăng nhập JWT, nhật ký thao tác cơ bản | TV2 (Claude làm, TV2 duyệt; C8 = a) | 10/12 | Không có token thì bị từ chối; mỗi lần quét ghi một dòng nhật ký | Xong 06/12, chờ TV2 duyệt (thêm chuỗi HMAC của M3 sớm hơn CK09) |
 | VL16 | Màn hình quản trị chính sách: thêm, sửa, bật/tắt nhãn | TV3 | 10/12 | Ảnh chụp màn hình | Chưa làm |
-| VL17 | Màn hình 3 cột bản đơn giản: gốc, gói tin gửi đi, kết quả khôi phục | TV3 | 10/12 | Ảnh chụp màn hình với một hợp đồng mẫu | Chưa làm |
+| VL17 | Màn hình so sánh: văn bản gốc (tô sáng) và bản đã che, nút sao chép/tải về (Q14) | TV3 | 10/12 | Ảnh chụp màn hình với một hợp đồng mẫu | Chưa làm |
 | VL18 | Docker Compose đủ db + api + web, chạy ngoại tuyến, mô hình nằm sẵn trong image | TV2 (Claude làm, TV2 duyệt; C8 = a) | 10/12 | Tắt Wi-Fi, `docker compose up` trên máy demo vẫn chạy hết luồng | Chưa làm |
 
 **Điều kiện sang GĐ3:** MVP chạy ngoại tuyến trên máy demo. Nếu trễ, cắt theo Bảng 6.3: chỉ giữ văn bản + .docx, bỏ mã hóa và phân quyền đầy đủ.
@@ -102,11 +103,11 @@ Q4–Q10 và các thuật toán mã hóa M1–M7 được chốt ngày 05/12/202
 | CK02 | Xử lý .xlsx, bỏ qua ô công thức | TV1 | Sổ tính có công thức mở lại không lỗi | Chưa làm |
 | CK03 | Soạn thêm 10 tài liệu tay (đủ 20: hợp đồng, danh sách KH, báo giá, email, bảng lương) | TV3 | Có `.labels.json`, gồm ca khó (không dấu, viết tắt, số giống CCCD) | Chưa làm |
 | CK04 | Sinh 20 tài liệu tổng hợp bằng Faker vi_VN + LLM | TV3 (TV1 hỗ trợ script) | Vị trí thực thể ghi tự động khi chèn | Chưa làm |
-| CK05 | Mã hóa bảng ánh xạ AES-256-GCM (khóa phiên bọc bởi KEK), tự hủy sau 24 giờ | TV2 | Bản sao CSDL không đọc được giá trị gốc; phiên hết hạn thì bị xóa | Chưa làm |
+| CK05 | Mã hóa bảng ánh xạ AES-256-GCM (khóa phiên bọc bởi KEK), tự hủy sau 24 giờ. Chỉ cần khi làm CK08 hoặc CK11 (Q14) | TV2 | Bản sao CSDL không đọc được giá trị gốc; phiên hết hạn thì bị xóa | Chưa làm |
 | CK06 | PDF có lớp chữ: che xóa vĩnh viễn bằng PyMuPDF | TV1 | Không trích lại được chữ đã che | Chưa làm |
 | CK07 | Kết hợp mô hình NER tiếng Việt + GLiNER, từ điển họ, danh mục hành chính (cũ và mới 2025), mẫu ngữ cảnh | TV1 | Recall nhóm phi cấu trúc tăng so với VL19 | Chưa làm |
 | CK09 | Nhật ký kiểm toán dạng chuỗi băm | TV2 | Sửa/xóa một dòng ở giữa thì hàm kiểm tra báo đứt chuỗi | Chưa làm |
-| CK11 | LLM Gateway `/v1/chat/completions` tương thích OpenAI, áp chính sách theo khóa API | TV2 | Client OpenAI chỉ đổi `base_url` là chạy qua bộ lọc | Chưa làm |
+| CK11 | LLM Gateway `/v1/chat/completions` tương thích OpenAI, áp chính sách theo khóa API. Cần khôi phục, xếp cùng nhóm CK08 (Q14) | TV2 | Client OpenAI chỉ đổi `base_url` là chạy qua bộ lọc | Chưa làm |
 | CK13 | Chính sách theo phòng ban, danh sách loại trừ, lưu phản hồi bắt dư/bỏ sót | TV2 (API) + TV3 (giao diện) | Hai phòng ban cho kết quả quét khác nhau | Chưa làm |
 | CK15* | Xuất GLiNER sang ONNX INT8 | TV1 | Độ trễ giảm, Recall không giảm quá mức đã thống nhất | Chưa làm |
 
@@ -116,15 +117,15 @@ Q4–Q10 và các thuật toán mã hóa M1–M7 được chốt ngày 05/12/202
 
 | Mã | Việc | Phụ trách | Tiêu chí xong | Trạng thái |
 |---|---|---|---|---|
-| CK08 | Tiện ích Chrome (Manifest V3): bắt sự kiện dán trên ChatGPT/Gemini, ẩn danh tại chỗ, khôi phục câu trả lời | TV3 | Video quay lại luồng dán → ẩn danh → khôi phục | Chưa làm |
+| CK08 | Tiện ích Chrome (Manifest V3): bắt sự kiện dán trên ChatGPT/Gemini, ẩn danh tại chỗ, khôi phục câu trả lời. Hướng phát triển nêu ở hồ sơ Vòng Loại; kéo theo bật lại khôi phục (H2) (Q14) | TV3 | Video quay lại luồng dán → ẩn danh → khôi phục | Chưa làm |
 | CK10 | Gán nhãn chéo 40 tài liệu (khoảng 600 thực thể), đối chiếu chỗ bất đồng | TV1 + TV3 | Bộ nhãn cuối cùng đã chốt | Chưa làm |
-| CK12 | Kiểu dữ liệu giả hợp lý (cùng giới tính, CCCD có mã tỉnh hợp lệ); khôi phục bền vững với biến thể mã | TV1 | Tỷ lệ khôi phục đúng ≥ 98% trên bộ thử | Chưa làm |
+| CK12 | Kiểu dữ liệu giả hợp lý (cùng giới tính, CCCD có mã tỉnh hợp lệ); khôi phục bền vững với biến thể mã (phần này đi theo CK08) | TV1 | Dữ liệu giả đúng định dạng; nếu làm CK08: tỷ lệ khôi phục đúng ≥ 98% trên bộ thử | Chưa làm |
 | CK14 | Dashboard kiểm toán theo phòng ban (chỉ thống kê, không có giá trị gốc) | TV3 | Ảnh chụp màn hình với quyền PolicyAdmin | Chưa làm |
 | CK16 | Chạy 3 phương án đối chứng B1 (Regex), B2 (Presidio mặc định), B3 (GLiNER thuần) | TV1 | Bảng so sánh 4 phương án, cùng dữ liệu, cùng máy | Chưa làm |
 | CK17 | Caddy HTTPS nội bộ, Ollama làm LLM cục bộ dự phòng | TV2 | Demo Gateway và 3 cột chạy được khi mất mạng | Chưa làm |
-| CK18 | Màn hình 3 cột hoàn chỉnh: chọn kiểu mã/dữ liệu giả, cảnh báo mã chưa khôi phục | TV3 | Ảnh chụp màn hình | Chưa làm |
+| CK18 | Màn hình so sánh hoàn chỉnh: chọn kiểu mã/dữ liệu giả; cảnh báo mã chưa khôi phục nếu làm CK08 | TV3 | Ảnh chụp màn hình | Chưa làm |
 | CK19* | Đo hiệu năng: GLiNER gốc so với ONNX INT8, độ trễ theo độ dài, RAM | TV1 | Bảng số liệu có cấu hình máy | Chưa làm |
-| CK20 | Thực nghiệm chất lượng tác vụ AI: gốc, che "***", ẩn danh hai chiều; 2 người chấm mù | TV3 (TV1 chuẩn bị dữ liệu) | Bảng điểm trung bình 3 điều kiện + tỷ lệ khôi phục | Chưa làm |
+| CK20 | Thực nghiệm chất lượng tác vụ AI: gốc, che "***", che bằng mã theo loại (H1); 2 người chấm mù | TV3 (TV1 chuẩn bị dữ liệu) | Bảng điểm trung bình 3 điều kiện (+ tỷ lệ khôi phục nếu làm CK08) | Chưa làm |
 | (tùy chọn) | Tinh chỉnh GLiNER trên dữ liệu tiếng Việt | TV1 | Chỉ làm khi mọi việc ở trên đã xong | — |
 
 **Điều kiện sang GĐ6:** mọi chức năng trong cột "Vòng Chung kết" của Bảng 4.1 đã có; có đủ số liệu cho Chương 4.

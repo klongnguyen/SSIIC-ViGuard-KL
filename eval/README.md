@@ -43,4 +43,4 @@ Mã loại dùng chung với engine: `HO_TEN`, `CCCD`, `CMND` (CMND cũ 9 số),
 | VL19 | Script đo trên 10 tài liệu |
 | CK03, CK04, CK10 | Mở rộng lên 40 tài liệu (20 soạn tay, 20 tổng hợp), gán nhãn chéo |
 | CK16 | So sánh với 3 phương án đối chứng: Regex, Presidio, GLiNER thuần |
-| CK20 | Thực nghiệm chất lượng tác vụ AI: văn bản gốc, che "***", ẩn danh hai chiều |
+| CK20 | Thực nghiệm chất lượng tác vụ AI: văn bản gốc, che "***", che bằng mã theo loại (Q14, H1) |

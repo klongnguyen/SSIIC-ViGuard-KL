@@ -9,6 +9,9 @@ info:
     Mọi endpoint đều cần vé đăng nhập (header Authorization: Bearer <access_token>), trừ /api/auth/login
     và /health. Thiếu vé, vé sai chữ ký hay hết hạn: 401. Mỗi lần gọi ghi một dòng nhật ký kiểm toán
     (chỉ số lượng thực thể theo loại, không có giá trị gốc).
+    Hướng sản phẩm (Q14, docs/phuong-an-huong-a.md): Vòng Loại che một chiều, không khôi phục.
+    Đích cần đạt theo H2 = a đã chốt 07/12 (code backend chưa đổi): không lưu giá trị gốc sau khi trả bản che,
+    không có session_id, /api/restore không dùng ở Vòng Loại.
 servers:
   - url: http://localhost:8000
 
@@ -34,7 +37,7 @@ paths:
 
   /api/anonymize:
     post:
-      summary: Ẩn danh văn bản (hai chiều hoặc che xóa vĩnh viễn)
+      summary: Che văn bản, trả bản đã che (Vòng Loại không lưu giá trị gốc, Q14)
       requestBody:
         required: true
         content:
@@ -52,7 +55,11 @@ paths:
 
   /api/restore:
     post:
-      summary: Khôi phục giá trị gốc trong phản hồi của LLM
+      x-status: ck08
+      summary: Khôi phục giá trị gốc trong phản hồi của LLM (chỉ dùng cho CK08, CK11)
+      description: |
+        Theo Q14 không dùng ở Vòng Loại. Code hiện có; theo H2 = a (chốt 07/12): tắt mặc định bằng
+        VIGUARD_ENABLE_RESTORE, khi tắt thì không đăng ký route này.
       requestBody:
         required: true
         content:
@@ -84,7 +91,7 @@ paths:
                 mode: { $ref: "#/components/schemas/Mode" }
       responses:
         "200":
-          description: Tệp kết quả, kèm session_id trong header X-ViGuard-Session nếu là chế độ hai chiều
+          description: Tệp đã che. Header X-ViGuard-Session chỉ có khi bật khôi phục (CK08)
           content:
             application/octet-stream:
               schema: { type: string, format: binary }
@@ -93,7 +100,7 @@ paths:
     description: |
       Việc VL13. Chỉ PolicyAdmin của đúng phòng ban (dept_id trong vé) được dùng; người khác nhận 403.
       Sửa xong áp dụng ngay ở lần quét sau. Mỗi lần thêm, sửa ghi nhật ký kiểm toán (chỉ rule_id).
-      Chưa hỗ trợ, trả 422: rule_type regex (chờ chốt D1), action_mode redact (chờ chốt D4), xem docs/phuong-an-vl13.md.
+      Chưa hỗ trợ, trả 422: rule_type regex (chờ chốt D1), action_mode khác mặc định (H3 = a: mọi nhãn che như nhau, thay D4), xem docs/phuong-an-vl13.md và docs/phuong-an-huong-a.md.
     parameters:
       - { name: dept_id, in: path, required: true, schema: { type: string, format: uuid } }
     get:
@@ -196,6 +203,7 @@ paths:
       description: |
         Nhận yêu cầu đúng định dạng Chat Completions của OpenAI, ẩn danh nội dung,
         chuyển tiếp tới LLM thật hoặc Ollama, khôi phục phản hồi rồi trả về.
+        Cần khôi phục nên xếp cùng nhóm CK08 (Q14).
         Ứng dụng nội bộ chỉ cần đổi base_url. Khóa API gắn với phòng ban.
 
 components:
@@ -229,6 +237,10 @@ components:
     Mode:
       type: string
       enum: [reversible, redact]
+      description: |
+        reversible: mã theo loại có đánh số ([HO_TEN_1]); redact: nhãn chung [DA_CHE].
+        Theo Q14, Vòng Loại không giữ giá trị gốc ở cả hai chế độ (sau khi chốt H1, H2);
+        tên reversible giữ lại cho CK08.
 
     Entity:
       type: object
@@ -279,7 +291,7 @@ components:
     AnonymizeResponse:
       type: object
       properties:
-        session_id: { type: [string, "null"], description: "Null với chế độ redact" }
+        session_id: { type: [string, "null"], description: "Null với chế độ redact. Theo Q14 luôn null ở Vòng Loại (sau H2)" }
         text: { type: string }
         entities:
           type: array

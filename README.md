@@ -3,7 +3,7 @@
 Cổng kiểm duyệt và ẩn danh dữ liệu nhạy cảm cho doanh nghiệp khi sử dụng công cụ AI.
 Đề tài DT-17, cuộc thi HUIT Smart Software and Information Systems Innovation Challenge 2026.
 
-ViGuard chạy hoàn toàn trong mạng nội bộ doanh nghiệp. Hệ thống phát hiện dữ liệu cá nhân (CCCD, số điện thoại, email, số tài khoản, họ tên, địa chỉ) và bí mật kinh doanh do doanh nghiệp tự định nghĩa trong văn bản và tệp Office, ẩn danh chúng trước khi gửi tới công cụ AI bên ngoài hoặc chia sẻ cho đối tác, rồi khôi phục nguyên văn khi nhận phản hồi.
+ViGuard chạy hoàn toàn trong mạng nội bộ doanh nghiệp. Hệ thống phát hiện dữ liệu cá nhân (CCCD, số điện thoại, email, số tài khoản, họ tên, địa chỉ) và bí mật kinh doanh do doanh nghiệp tự định nghĩa trong văn bản và tệp Office, rồi xuất **bản đã che** để người dùng gửi tới công cụ AI bên ngoài hoặc chia sẻ cho đối tác. Bản gốc vẫn nằm trên máy người dùng; ViGuard không giữ lại giá trị gốc sau khi che (hướng A, [`docs/phuong-an-huong-a.md`](docs/phuong-an-huong-a.md)). Khôi phục giá trị gốc trong câu trả lời của AI qua tiện ích Chrome là hướng phát triển ở Vòng Chung kết.
 
 ![Kiến trúc tổng thể](docs/architecture.png)
 
@@ -11,10 +11,10 @@ ViGuard chạy hoàn toàn trong mạng nội bộ doanh nghiệp. Hệ thống 
 
 | Thư mục | Module | Phụ trách | Nội dung |
 |---|---|---|---|
-| `engine/` | M1, M2, M3 | TV1 | Python package `viguard_engine`: nhận diện, ẩn danh, khôi phục, xử lý tệp Office |
+| `engine/` | M1, M2, M3 | TV1 | Python package `viguard_engine`: nhận diện, ẩn danh, xử lý tệp Office (hàm khôi phục giữ cho CK08) |
 | `backend/` | M4, M5, M6 | TV2 | FastAPI: REST API, CSDL, chính sách, bảo mật, LLM Gateway |
-| `web/` | M7 | TV3 | Giao diện React: quét, chính sách, màn hình 3 cột, dashboard |
-| `extension/` | M8 | TV3 | Tiện ích Chrome (Manifest V3) |
+| `web/` | M7 | TV3 | Giao diện React: quét, chính sách, so sánh bản gốc và bản che, dashboard |
+| `extension/` | M8 | TV3 | Tiện ích Chrome (Manifest V3), Vòng Chung kết |
 | `eval/` | M9 | TV1 | Bộ dữ liệu, script đo chỉ số, kết quả thực nghiệm |
 | `deploy/` | M10 | TV2 | Docker Compose, HTTPS nội bộ, LLM cục bộ dự phòng |
 | `docs/` | M0, M11 | Cả nhóm | Hợp đồng API (`openapi.yaml`), sơ đồ, tài liệu |
@@ -23,7 +23,7 @@ ViGuard chạy hoàn toàn trong mạng nội bộ doanh nghiệp. Hệ thống 
 
 Các module giao tiếp qua hai giao diện đã thống nhất, để mỗi người làm song song mà không chờ nhau:
 
-- **Trong engine** (M1 → M2 → M3): `detect(text, policy) -> list[Entity]`, `anonymize(text, entities, mode) -> AnonymizeResult`, `restore(text, mapping) -> RestoreResult`. Định nghĩa ở `engine/viguard_engine/entities.py`.
+- **Trong engine** (M1 → M2 → M3): `detect(text, policy) -> list[Entity]`, `anonymize(text, entities, mode) -> AnonymizeResult`, `restore(text, mapping) -> RestoreResult` (chỉ dùng khi làm CK08). Định nghĩa ở `engine/viguard_engine/entities.py`.
 - **Giữa backend và giao diện** (M4 ↔ M7, M8): REST API mô tả trong [`docs/openapi.yaml`](docs/openapi.yaml). Backend bản khung đã chạy được với engine bản khung (nhận diện email, số điện thoại, mã số thuế, số thẻ bằng regex), nên giao diện tích hợp được ngay từ đầu.
 
 Mọi thay đổi hợp đồng phải được cả nhóm duyệt trong một Pull Request riêng.
