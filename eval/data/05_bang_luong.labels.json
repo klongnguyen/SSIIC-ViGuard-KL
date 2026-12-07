@@ -1,0 +1,155 @@
+{
+ "document": "05_bang_luong.txt",
+ "entities": [
+  {
+   "start": 49,
+   "end": 85,
+   "type": "TO_CHUC",
+   "text": "Công ty TNHH May mặc Thái Bình Dương"
+  },
+  {
+   "start": 217,
+   "end": 237,
+   "type": "HO_TEN",
+   "text": "Nguyễn Thị Bích Ngọc"
+  },
+  {
+   "start": 263,
+   "end": 275,
+   "type": "CCCD",
+   "text": "026077946422"
+  },
+  {
+   "start": 283,
+   "end": 297,
+   "type": "STK",
+   "text": "27795033836511"
+  },
+  {
+   "start": 347,
+   "end": 361,
+   "type": "HO_TEN",
+   "text": "Trương Văn Hậu"
+  },
+  {
+   "start": 387,
+   "end": 399,
+   "type": "CCCD",
+   "text": "031204678959"
+  },
+  {
+   "start": 407,
+   "end": 421,
+   "type": "STK",
+   "text": "79943294428102"
+  },
+  {
+   "start": 471,
+   "end": 482,
+   "type": "HO_TEN",
+   "text": "Lâm Quế Anh"
+  },
+  {
+   "start": 508,
+   "end": 523,
+   "type": "CCCD",
+   "text": "033 201 821 664"
+  },
+  {
+   "start": 531,
+   "end": 544,
+   "type": "STK",
+   "text": "3144169435255"
+  },
+  {
+   "start": 586,
+   "end": 599,
+   "type": "HO_TEN",
+   "text": "Kiều Minh Đức"
+  },
+  {
+   "start": 625,
+   "end": 634,
+   "type": "CMND",
+   "text": "199311111"
+  },
+  {
+   "start": 642,
+   "end": 656,
+   "type": "STK",
+   "text": "94713136278850"
+  },
+  {
+   "start": 703,
+   "end": 717,
+   "type": "HO_TEN",
+   "text": "Tô Hoài Thương"
+  },
+  {
+   "start": 743,
+   "end": 755,
+   "type": "CCCD",
+   "text": "011208559224"
+  },
+  {
+   "start": 763,
+   "end": 773,
+   "type": "STK",
+   "text": "3734178766"
+  },
+  {
+   "start": 819,
+   "end": 833,
+   "type": "HO_TEN",
+   "text": "Âu Dương Khánh"
+  },
+  {
+   "start": 859,
+   "end": 871,
+   "type": "CCCD",
+   "text": "067089353585"
+  },
+  {
+   "start": 879,
+   "end": 893,
+   "type": "STK",
+   "text": "86457822456635"
+  },
+  {
+   "start": 1024,
+   "end": 1037,
+   "type": "HO_TEN",
+   "text": "Quách Thị Lan"
+  },
+  {
+   "start": 1063,
+   "end": 1073,
+   "type": "SDT",
+   "text": "0860927101"
+  },
+  {
+   "start": 1081,
+   "end": 1112,
+   "type": "EMAIL",
+   "text": "lan.qt@thaibinhduong-garment.vn"
+  },
+  {
+   "start": 1186,
+   "end": 1199,
+   "type": "HO_TEN",
+   "text": "Quách Thị Lan"
+  },
+  {
+   "start": 1217,
+   "end": 1228,
+   "type": "HO_TEN",
+   "text": "Đoàn Văn Sĩ"
+  },
+  {
+   "start": 1248,
+   "end": 1260,
+   "type": "HO_TEN",
+   "text": "Mạc Thế Vinh"
+  }
+ ]
+}

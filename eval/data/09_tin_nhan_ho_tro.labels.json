@@ -1,0 +1,71 @@
+{
+ "document": "09_tin_nhan_ho_tro.txt",
+ "entities": [
+  {
+   "start": 201,
+   "end": 221,
+   "type": "HO_TEN",
+   "text": "nguyen thi kieu oanh"
+  },
+  {
+   "start": 227,
+   "end": 237,
+   "type": "SDT",
+   "text": "0779880632"
+  },
+  {
+   "start": 383,
+   "end": 424,
+   "type": "DIA_CHI",
+   "text": "47 Tran Quang Khai, P.Tan Dinh, Q1, TPHCM"
+  },
+  {
+   "start": 524,
+   "end": 528,
+   "type": "HO_TEN",
+   "text": "Tuan"
+  },
+  {
+   "start": 532,
+   "end": 542,
+   "type": "SDT",
+   "text": "0384459434"
+  },
+  {
+   "start": 744,
+   "end": 756,
+   "type": "STK",
+   "text": "728015900124"
+  },
+  {
+   "start": 783,
+   "end": 796,
+   "type": "HO_TEN",
+   "text": "PHAM VAN HIEU"
+  },
+  {
+   "start": 894,
+   "end": 918,
+   "type": "TO_CHUC",
+   "text": "Cty TNHH Kieu Oanh Decor"
+  },
+  {
+   "start": 924,
+   "end": 934,
+   "type": "MST",
+   "text": "3678070546"
+  },
+  {
+   "start": 954,
+   "end": 978,
+   "type": "EMAIL",
+   "text": "kieuoanh.decor@gmail.com"
+  },
+  {
+   "start": 1014,
+   "end": 1018,
+   "type": "HO_TEN",
+   "text": "Hiếu"
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+{
+ "ghi_chu": "Chính sách phòng ban dùng khi đánh giá nhãn tùy biến MA_DU_AN (D1: regex RE2, D2: từ khóa khớp cả không dấu)",
+ "regex": [{"code": "MA_DU_AN", "pattern": "PH-\\d{4}-\\d{3}"}],
+ "keywords": [{"code": "MA_DU_AN", "terms": ["Phượng Hoàng", "Bạch Long"], "fold": true}]
+}

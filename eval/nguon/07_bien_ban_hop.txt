@@ -1,0 +1,18 @@
+BIÊN BẢN HỌP BAN ĐIỀU HÀNH DỰ ÁN
+Thời gian: 14h00 ngày 20/11/2026        Địa điểm: phòng họp tầng 5, trụ sở chính
+
+Thành phần tham dự:
+- Ông ⟦HO_TEN|Hoàng Gia Bảo⟧ - Giám đốc Khối Chiến lược (chủ trì)
+- Bà ⟦HO_TEN|Lê Thị Ngọc Hân⟧ - Trưởng phòng Tài chính
+- Ông ⟦HO_TEN|Trần Quang Vinh⟧ - Trưởng nhóm kỹ thuật dự án ⟦MA_DU_AN|Phượng Hoàng⟧
+- Bà ⟦HO_TEN|Sarah Mitchell⟧ - Đại diện đối tác ⟦TO_CHUC|Northbridge Capital Partners⟧
+Thư ký: ⟦HO_TEN|Đinh Khánh Linh⟧
+
+Nội dung:
+1. Ông ⟦HO_TEN|Vinh⟧ báo cáo tiến độ dự án ⟦MA_DU_AN|Phượng Hoàng⟧ (mã ⟦MA_DU_AN|PH-2026-017⟧): đã hoàn thành 70% hạng mục tích hợp hệ thống thanh toán với ⟦TO_CHUC|Ví điện tử PayGo Việt⟧. Dự kiến chạy thử nội bộ ngày 15/12/2026.
+2. Bà ⟦HO_TEN|Hân⟧ trình bày phương án vốn: ⟦TO_CHUC|Northbridge Capital Partners⟧ cam kết góp 3,5 triệu USD trong vòng 2 đợt. Đợt 1 giải ngân vào tài khoản ký quỹ số ⟦$STK#k⟧ mở tại Ngân hàng TMCP Kỹ thương Việt Nam.
+3. Bà ⟦HO_TEN|Mitchell⟧ đề nghị giữ kín tên dự án; mọi tài liệu gửi ra ngoài phải thay tên "⟦MA_DU_AN|phuong hoang⟧" bằng tên gọi chung "dự án thanh toán".
+4. Ông ⟦HO_TEN|Bảo⟧ kết luận: giao ông ⟦HO_TEN|Vinh⟧ lập kế hoạch chạy thử, giao bà ⟦HO_TEN|Hân⟧ chuẩn bị hồ sơ giải ngân. Cuộc họp tiếp theo tổ chức tại văn phòng của đối tác, ⟦DIA_CHI|Level 21, Saigon Centre, 65 Le Loi Boulevard, Ben Nghe Ward, District 1, Ho Chi Minh City⟧.
+
+Biên bản kết thúc lúc 16h15 cùng ngày.
+Thư ký: ⟦HO_TEN|Đinh Khánh Linh⟧ (⟦EMAIL|linh.dk@company-internal.vn⟧, ⟦$SDT#l⟧)

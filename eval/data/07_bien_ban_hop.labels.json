@@ -1,0 +1,143 @@
+{
+ "document": "07_bien_ban_hop.txt",
+ "entities": [
+  {
+   "start": 141,
+   "end": 154,
+   "type": "HO_TEN",
+   "text": "Hoàng Gia Bảo"
+  },
+  {
+   "start": 197,
+   "end": 212,
+   "type": "HO_TEN",
+   "text": "Lê Thị Ngọc Hân"
+  },
+  {
+   "start": 244,
+   "end": 259,
+   "type": "HO_TEN",
+   "text": "Trần Quang Vinh"
+  },
+  {
+   "start": 289,
+   "end": 301,
+   "type": "MA_DU_AN",
+   "text": "Phượng Hoàng"
+  },
+  {
+   "start": 307,
+   "end": 321,
+   "type": "HO_TEN",
+   "text": "Sarah Mitchell"
+  },
+  {
+   "start": 341,
+   "end": 369,
+   "type": "TO_CHUC",
+   "text": "Northbridge Capital Partners"
+  },
+  {
+   "start": 378,
+   "end": 393,
+   "type": "HO_TEN",
+   "text": "Đinh Khánh Linh"
+  },
+  {
+   "start": 412,
+   "end": 416,
+   "type": "HO_TEN",
+   "text": "Vinh"
+  },
+  {
+   "start": 439,
+   "end": 451,
+   "type": "MA_DU_AN",
+   "text": "Phượng Hoàng"
+  },
+  {
+   "start": 456,
+   "end": 467,
+   "type": "MA_DU_AN",
+   "text": "PH-2026-017"
+  },
+  {
+   "start": 530,
+   "end": 551,
+   "type": "TO_CHUC",
+   "text": "Ví điện tử PayGo Việt"
+  },
+  {
+   "start": 600,
+   "end": 603,
+   "type": "HO_TEN",
+   "text": "Hân"
+  },
+  {
+   "start": 629,
+   "end": 657,
+   "type": "TO_CHUC",
+   "text": "Northbridge Capital Partners"
+  },
+  {
+   "start": 742,
+   "end": 752,
+   "type": "STK",
+   "text": "7672140491"
+  },
+  {
+   "start": 801,
+   "end": 809,
+   "type": "HO_TEN",
+   "text": "Mitchell"
+  },
+  {
+   "start": 878,
+   "end": 890,
+   "type": "MA_DU_AN",
+   "text": "phuong hoang"
+  },
+  {
+   "start": 938,
+   "end": 941,
+   "type": "HO_TEN",
+   "text": "Bảo"
+  },
+  {
+   "start": 961,
+   "end": 965,
+   "type": "HO_TEN",
+   "text": "Vinh"
+  },
+  {
+   "start": 997,
+   "end": 1000,
+   "type": "HO_TEN",
+   "text": "Hân"
+  },
+  {
+   "start": 1081,
+   "end": 1170,
+   "type": "DIA_CHI",
+   "text": "Level 21, Saigon Centre, 65 Le Loi Boulevard, Ben Nghe Ward, District 1, Ho Chi Minh City"
+  },
+  {
+   "start": 1220,
+   "end": 1235,
+   "type": "HO_TEN",
+   "text": "Đinh Khánh Linh"
+  },
+  {
+   "start": 1237,
+   "end": 1264,
+   "type": "EMAIL",
+   "text": "linh.dk@company-internal.vn"
+  },
+  {
+   "start": 1266,
+   "end": 1276,
+   "type": "SDT",
+   "text": "0794733244"
+  }
+ ]
+}

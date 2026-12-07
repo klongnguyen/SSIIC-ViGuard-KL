@@ -1,0 +1,14 @@
+DANH SÁCH KHÁCH HÀNG ƯU TIÊN QUÝ IV/2026 - PHÒNG KINH DOANH MIỀN NAM
+(Tài liệu nội bộ, không gửi ra ngoài)
+
+STT | Họ tên | Số điện thoại | Email | Địa chỉ giao hàng | Ghi chú
+1 | ⟦HO_TEN|Trần Thị Mỹ Linh⟧ | ⟦$SDT#1⟧ | ⟦EMAIL|mylinh.tran87@gmail.com⟧ | ⟦DIA_CHI|52/7 Nguyễn Văn Đậu, Phường 11, Quận Bình Thạnh, TP.HCM⟧ | Khách VIP, giao giờ hành chính
+2 | ⟦HO_TEN|Nguyễn Đức Thắng⟧ | ⟦$SDT#2:cach⟧ | ⟦EMAIL|thang.nd@hoaphongsteel.com.vn⟧ | ⟦DIA_CHI|213 Lê Văn Việt, phường Hiệp Phú, TP. Thủ Đức⟧ | Đại diện ⟦TO_CHUC|Công ty TNHH Thép Hòa Phong Nam⟧
+3 | ⟦HO_TEN|Hồ Ngọc Châu⟧ | ⟦$SDT#3⟧ | ⟦EMAIL|chauho.design@outlook.com⟧ | ⟦DIA_CHI|Căn hộ B-12.05, chung cư Sông Xanh Riverside, Nguyễn Hữu Thọ, xã Phước Kiển, Nhà Bè⟧ |
+4 | ⟦HO_TEN|Đặng Văn Khải⟧ | ⟦$SDT#4⟧ | ⟦EMAIL|khai.dang@minhlongfood.vn⟧ | ⟦DIA_CHI|KP Bình Đường 2, P. An Bình, TP. Dĩ An, Bình Dương⟧ | Đặt hàng qua Zalo
+5 | ⟦HO_TEN|Phan Thanh Tâm⟧ | ⟦$SDT#5:cach⟧ | ⟦EMAIL|tampt@viettin-logistics.com⟧ | ⟦DIA_CHI|18A Cộng Hòa, Phường 4, Quận Tân Bình, TP.HCM⟧ | Kế toán ⟦TO_CHUC|Việt Tín Logistics⟧
+6 | ⟦HO_TEN|Lý Gia Huy⟧ | ⟦$SDT#6⟧ | ⟦EMAIL|giahuy.ly@yahoo.com⟧ | ⟦DIA_CHI|99 Trần Hưng Đạo, phường Cầu Ông Lãnh, Quận 1⟧ | Nợ cũ 12.400.000 đ
+7 | ⟦HO_TEN|Châu Kim Phượng⟧ | ⟦$SDT#7⟧ | ⟦EMAIL|phuongchau@kimphuongspa.vn⟧ | ⟦DIA_CHI|Số 4 đường 3/2, phường Xuân Khánh, quận Ninh Kiều, Cần Thơ⟧ | Chủ ⟦TO_CHUC|Kim Phượng Spa⟧
+
+Tổng số khách: 7. Doanh số dự kiến: 1,25 tỷ đồng.
+Người lập: ⟦HO_TEN|Vương Thị Hồng Nhung⟧ - Trưởng nhóm kinh doanh, ĐT nội bộ: 2047.

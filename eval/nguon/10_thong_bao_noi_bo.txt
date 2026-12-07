@@ -1,0 +1,18 @@
+THÔNG BÁO NỘI BỘ
+Về việc đối soát đơn hàng và cập nhật quy trình kho tháng 12/2026
+
+Phòng Vận hành thông báo kết quả đối soát đơn hàng tháng 11/2026 như sau:
+
+1. Tổng số đơn hàng xử lý: 48.215 đơn, trong đó 312 đơn hoàn trả. Giá trị hàng hoàn: 186.450.000 đồng.
+2. Các đơn hàng có sai lệch cần kiểm tra lại:
+   - Mã đơn hàng 202611040123, mã vận đơn SPX079203001234, sai lệch 2 sản phẩm.
+   - Mã đơn hàng 202611150877, hóa đơn số 0012458, sai lệch 1 sản phẩm.
+   - Số serial thiết bị 0912345678901 bị nhập trùng hai lần.
+3. Hợp đồng vận chuyển số 0310567896/HĐVC hết hạn ngày 31/12/2026, phòng Mua hàng chuẩn bị gia hạn.
+4. Từ ngày 01/12/2026, mọi phiếu xuất kho phải có chữ ký của trưởng ca. Mã kho mới: KHO-HCM-02, KHO-BD-01.
+5. Số lượng tồn kho cuối kỳ: 1.204.776 sản phẩm; tỉ lệ chính xác tồn kho đạt 99,82%.
+6. Mẫu biểu mới đã tải lên ổ chung. Trường hợp cần ví dụ, xem mẫu điền sẵn: CCCD 000000000000, SĐT 0123456789, STK 123456789.
+
+Mọi thắc mắc gửi về phòng Vận hành, đầu mối là anh ⟦HO_TEN|Kim Đình Phong⟧ (⟦EMAIL|phong.kd@vanhanh-noibo.vn⟧).
+
+Nơi nhận: các trưởng kho; lưu VT.
