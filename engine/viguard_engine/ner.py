@@ -172,9 +172,17 @@ def chunk_spans(text: str, words: int = CHUNK_WORDS, overlap: int = OVERLAP_WORD
 # --- 4. Nối và mở rộng địa chỉ ---
 
 _ADMIN_PREFIX = re.compile(
-    r"[ \t]*,[ \t]*(?:(?:Phường|Xã|Thị trấn|Quận|Huyện|Thị xã|Thành phố|Tỉnh)[ \t]+|(?:TP|TX|P|Q)\.[ \t]?)",
+    r"[ \t]*,[ \t]*(?:(?:Phường|Xã|Thị trấn|Quận|Huyện|Thị xã|Thành phố|Tỉnh|Ấp|Thôn|Xóm|Khóm|Bản|Tổ|Khu phố|Khu)[ \t]+"
+    r"|(?:TP|TX|P|Q)\.[ \t]?)",
     re.IGNORECASE,
 )
+# Đơn vị nhỏ hay nằm giữa hai mảnh mô hình bắt được: "Quốc lộ 51, Khu 5, Ấp 10, xã Phước An"
+_UNIT_GAP = re.compile(
+    r"[ \t]*,[ \t]*(?:(?:Khu phố|Khu|Ấp|Thôn|Xóm|Khóm|Bản|Tổ|Lô|Số|Tầng|Đường|Phố|Ngõ|Ngách|Hẻm|Kiệt)[ \t]+"
+    r"[\w/.-]+(?:[ \t]+[\w/.-]+){0,3}[ \t]*,[ \t]*){1,3}",
+    re.IGNORECASE,
+)
+_COUNTRY = re.compile(r"[ \t]*,[ \t]*(?:Việt Nam|Viet Nam|Vietnam)(?!\w)", re.IGNORECASE)
 _WORD = re.compile(r"\w+")
 
 
@@ -200,7 +208,8 @@ def _extend_addresses(text: str, entities: list[Entity]) -> list[Entity]:
     others = [e for e in entities if e.type != "DIA_CHI"]
     merged: list[Entity] = []
     for e in addresses:
-        if merged and re.fullmatch(r"[\s,]{0,3}", text[merged[-1].end:e.start]):
+        gap = text[merged[-1].end:e.start] if merged else None
+        if gap is not None and (re.fullmatch(r"[\s,]{0,3}", gap) or _UNIT_GAP.fullmatch(gap)):
             prev = merged.pop()
             e = Entity(prev.start, max(prev.end, e.end), "DIA_CHI", "", min(prev.score, e.score), prev.source)
         merged.append(e)
@@ -209,6 +218,8 @@ def _extend_addresses(text: str, entities: list[Entity]) -> list[Entity]:
         end = e.end
         while (m := _ADMIN_PREFIX.match(text, end)) and (name_end := _admin_name_end(text, m.end())):
             end = name_end
+        if m := _COUNTRY.match(text, end):
+            end = m.end()
         result.append(Entity(e.start, end, e.type, text[e.start:end], e.score, e.source))
     return others + result
 
@@ -226,10 +237,38 @@ _GENERIC_TERMS = frozenset({
 _HONORIFIC = re.compile(r"(?:ông|bà|anh|chị|cô|chú|em|bác|Mr\.?|Mrs\.?|Ms\.?)\s+", re.IGNORECASE)
 
 
+# Vai trò trong hợp đồng song ngữ: "Party A", "the Buyer", "bên cung cấp dịch vụ" (chạy thử một hợp đồng
+# song ngữ: "Party B" bị bắt là tổ chức 16 lần, "party A" 9 lần)
+_ROLE = re.compile(
+    r"(?:bên|party|the party)\s+[a-e]"
+    r"|bên\s+(?:vay|cho vay|bảo lãnh|cung cấp(?: dịch vụ)?|sử dụng(?: dịch vụ)?|đặt hàng|vận chuyển|thuê dịch vụ"
+    r"|bảo hiểm|được bảo hiểm|ủy quyền|uỷ quyền|nhận ủy quyền|nhận uỷ quyền|chuyển nhượng|nhận chuyển nhượng)"
+    r"|(?:the\s+)?(?:parties|both parties|each party|either party|other party|buyer|seller|purchaser|vendor"
+    r"|lessor|lessee|landlord|tenant|employer|employee|contractor|subcontractor|supplier|customer|client"
+    r"|company|borrower|lender|guarantor)"
+)
+# Cơ quan nhà nước nêu ở phần căn cứ pháp lý, nơi giải quyết tranh chấp: thông tin công khai, không phải dữ liệu
+# cá nhân hay bí mật doanh nghiệp. Che đi chỉ làm bản che khó đọc ("theo Thông tư của [TO_CHUC_3]").
+_PUBLIC_BODY = re.compile(
+    r"(?:liên\s+)?bộ\s+\w|(?:the\s+)?(?:joint\s+)?ministry\s+of\b|(?:the\s+)?ministries\b"
+    r"|t(?:oà|òa|oa)\s+án|viện\s+kiểm\s+sát|(?:the\s+)?(?:supreme\s+)?people'?s\s+(?:court|procuracy)"
+    r"|(?:the\s+)?(?:supreme|economic)\s+court|quốc\s+hội|chính\s+phủ|(?:the\s+)?national\s+assembly"
+    r"|(?:the\s+)?government\b|thủ\s+tướng|(?:the\s+)?prime\s+minister|ngân\s+hàng\s+nhà\s+nước"
+    r"|(?:the\s+)?state\s+bank\s+of\b|tổng\s+cục\s|(?:chi\s+)?cục\s+thuế|(?:the\s+)?tax\s+department"
+    r"|(?:ủy|uỷ)\s+ban\s+nhân\s+dân|ubnd\b|(?:the\s+)?people'?s\s+committee"
+    r"|phòng\s+đăng\s+ký\s+kinh\s+doanh|(?:the\s+)?business\s+registration\s+office"
+    r"|sở\s+(?:kế\s+hoạch|tài\s+chính|tư\s+pháp|công\s+thương|lao\s+động|y\s+tế|giáo\s+dục|xây\s+dựng"
+    r"|tài\s+nguyên|giao\s+thông|nội\s+vụ|thông\s+tin)"
+)
+
+
 def _clean(text: str, start: int, end: int, code: str) -> tuple[int, int] | None:
     if code == "HO_TEN" and (m := _HONORIFIC.match(text, start)) and m.end() < end:
         start = m.end()
-    if " ".join(text[start:end].split()).casefold() in _GENERIC_TERMS:
+    phrase = " ".join(text[start:end].split()).casefold()
+    if phrase in _GENERIC_TERMS or _ROLE.fullmatch(phrase):
+        return None
+    if code == "TO_CHUC" and _PUBLIC_BODY.match(phrase):
         return None
     return start, end
 

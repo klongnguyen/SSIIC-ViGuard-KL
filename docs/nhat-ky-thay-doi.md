@@ -5,6 +5,34 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 07/12/2026: Sửa bắt nhầm tổ chức, bắt sót địa chỉ và tên công ty
+
+| | |
+|---|---|
+| Nhánh | `fix/to-chuc-dia-chi` (tách từ `feat/VL06-web`) |
+| File | `engine/viguard_engine/address.py`, `engine/viguard_engine/org.py` (mới), `engine/viguard_engine/ner.py`, `engine/viguard_engine/detect.py`, `engine/tests/test_address.py` (mới) |
+
+- **Lỗi** (trưởng nhóm chạy thử một hợp đồng song ngữ trên giao diện):
+  - "Tổ chức" bắt nhầm 33 chỗ, trong đó "Party B" 16 lần, "party A" 9 lần, cùng "Ministry of Finance", "Liên Bộ tài chính…", "Toà án nhân dân".
+  - Địa chỉ bắt vụn ("Quốc Lộ 51" và "Ấp 10, xã…" tách rời, sót "Khu 5", "Việt Nam"), gần như sót hết địa chỉ tiếng Anh.
+- **Nguyên nhân:**
+  - Danh sách cụm chung chỉ có tiếng Việt.
+  - Không lọc cơ quan nhà nước.
+  - Địa chỉ chỉ dựa vào mô hình.
+  - Khi chạy thử lại còn thấy thêm: trong văn bản dài, mô hình hạ điểm tên công ty IN HOA từ 0,85 (chạy riêng dòng đó) xuống 0,34–0,37, dưới ngưỡng 0,50, nên tên bên ký hợp đồng bị lọt.
+- **Sửa:**
+  - `ner.py`: bỏ vai trò hợp đồng (Party A, the Buyer, bên cung cấp dịch vụ…) với mọi loại. Bỏ cơ quan nhà nước (Bộ, Ministry of, Tòa án, UBND, Ngân hàng Nhà nước, Sở…) khỏi loại tổ chức, vì đây là thông tin công khai.
+  - `ner.py`: nối các mảnh địa chỉ qua đơn vị nhỏ (Khu, Ấp, Thôn, Tổ, Lô, Số…). Mở rộng tới ", Việt Nam".
+  - `address.py`: bắt địa chỉ theo nhãn ("Địa chỉ:", "Trụ sở chính:", "Nơi cư trú", "Address:", "Head office:"), lấy trọn tới hết trường. Dừng ở: xuống dòng, ";", dấu chấm hết câu (trừ "TP.", "P.", "Q."), hoặc nhãn trường khác ("Tel:", ", MST:"). Không bắt: địa chỉ email, IP address, "địa chỉ Facebook", nhãn đứng riêng trong ô bảng.
+  - `org.py`: bắt tên doanh nghiệp theo loại hình pháp lý ("Công ty TNHH/CP…" + tên; "… CO., LTD", "COMPANY LIMITED", "JSC"). Không bắt "Công ty sẽ…", "Công ty cổ phần là…".
+  - Hai quy tắc mới chạy cả khi không có mô hình, nguồn hiện là "mẫu".
+- **Kiểm chứng:**
+  - 50 test mới trong `test_address.py`. Engine 140 qua (1 bỏ qua), backend 90 qua, web 6 qua.
+  - Chạy GLiNER thật trong Docker trên hợp đồng song ngữ giả cùng bố cục: không còn bắt nhầm; đủ 4/4 tên công ty và 4/4 địa chỉ (trước đó lọt 3 tên công ty, địa chỉ bắt vụn).
+- **Còn mở:**
+  - Ngưỡng của từng nhãn và điểm số theo loại sẽ đo ở VL19 trên bộ VL03.
+  - Số điện thoại bàn (028…, 024…) chưa có quy tắc, chỉ số di động được bắt.
+
 ## 07/12/2026: Giao diện web (VL06, VL11, VL16, VL17) và service web trong Docker (VL18)
 
 | | |
