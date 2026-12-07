@@ -41,7 +41,7 @@ Nguồn: Chương 4 (Bảng 4.1) và Chương 6 (Bảng 6.1, 6.2, 6.3) của bá
 | Mã | Việc | Phụ trách | Hạn | Tiêu chí xong | Trạng thái |
 |---|---|---|---|---|---|
 | VL05 | Lược đồ PostgreSQL theo ERD, migration, kết nối từ backend | TV2 | 08/12 | Bảng tạo được bằng một lệnh; backend đọc/ghi được | Xong 06/12 (PR #3) |
-| VL06 | Khởi tạo `web/` (Vite + React + Tailwind), định tuyến, màn hình đăng nhập | TV3 | 08/12 | `npm run dev` chạy, gọi được `/api/auth/login` | Chưa làm |
+| VL06 | Khởi tạo `web/` (Vite + React + Tailwind), định tuyến, màn hình đăng nhập | Trưởng nhóm (Claude làm) | 08/12 | `npm run dev` chạy, gọi được `/api/auth/login` | Xong 07/12: Vite 8 + React 19 + Tailwind 4, đăng nhập, vé chỉ trong bộ nhớ, tự đăng xuất khi hết hạn |
 | VL07 | Regex CCCD (mã tỉnh, chữ số thứ 4), STK theo từ khóa ngữ cảnh | TV1 | 08/12 | Test cho trường hợp hợp lệ và dãy 12 số giả CCCD | Xong 06/12 (PR #3) |
 | VL08* | Nộp đơn đăng ký dự thi | Trưởng nhóm | **08/12, 23:59** | Có email/xác nhận của BTC | Chưa làm |
 | VL09 | Chuẩn hóa NFC, mở rộng viết tắt (P., Q., TP.), GLiNER, cắt đoạn gối đầu, giải quyết xung đột | TV1 | 10/12 | `detect()` trả họ tên, tổ chức, địa chỉ, nhãn tùy biến; có test | Xong 06/12 (PR #3) |
@@ -75,14 +75,14 @@ Q4–Q10 và các thuật toán mã hóa M1–M7 được chốt ngày 05/12/202
 
 | Mã | Việc | Phụ trách | Hạn | Tiêu chí xong | Trạng thái |
 |---|---|---|---|---|---|
-| VL11 | Màn hình quét: dán văn bản/tải .docx, tô sáng theo loại, bỏ chọn thực thể bắt dư | TV3 | 10/12 | Ảnh chụp màn hình với tài liệu mẫu | Chưa làm |
+| VL11 | Màn hình quét: dán văn bản/tải .docx, tô sáng theo loại, bỏ chọn thực thể bắt dư | Trưởng nhóm (Claude làm) | 10/12 | Ảnh chụp màn hình với tài liệu mẫu | Xong 07/12: dán văn bản hoặc tải .docx, tô sáng, bỏ chọn, bôi đen để tự che chỗ bị sót; ảnh trong `ViGuard-tai-nguyen/anh-demo/` |
 | VL12* | Tích hợp đầu cuối engine ↔ backend ↔ web: quét → che → xuất (sao chép, tải tệp) (Q14) | Trưởng nhóm (Claude làm) | 10/12 | Chạy hết luồng trên 3 tài liệu mẫu, không lỗi | Phần backend xong 07/12: `/api/files/scan`, `/api/files` (.docx), chạy thử trong Docker với GLiNER; còn phần web |
 | VL13 | Chính sách: thêm/sửa nhãn bí mật, quét lại áp dụng ngay | TV2 (Claude làm, TV2 duyệt; C8 = a) | 10/12 | Thêm nhãn "Mã dự án mật" rồi quét lại thì nhãn mới được bắt | Backend xong 07/12 theo D1 a (RE2), D2 g (từ khóa, không dấu), D3 c (bản nháp → quét thử → áp dụng); đạt tiêu chí cả khi không có GLiNER (nhờ ví dụ). Còn màn hình quản trị ở VL06 |
 | VL14 | Xử lý .docx: đoạn văn, bảng, đầu/chân trang, gộp run bị tách | Trưởng nhóm (Claude làm) | 10/12 | Tệp xuất ra giữ bố cục; thực thể vắt qua nhiều run vẫn được thay | Xong 07/12 (`engine/viguard_engine/docx_mask.py`): thêm hộp chữ, chú thích, bình luận, thay đổi được theo dõi, liên kết, chữ thay thế, siêu dữ liệu; từ chối macro, đối tượng nhúng, biểu đồ; Word mở lại được |
 | VL15 | Đăng nhập JWT, nhật ký thao tác cơ bản | TV2 (Claude làm, TV2 duyệt; C8 = a) | 10/12 | Không có token thì bị từ chối; mỗi lần quét ghi một dòng nhật ký | Xong 06/12, chờ TV2 duyệt (thêm chuỗi HMAC của M3 sớm hơn CK09) |
-| VL16 | Màn hình quản trị chính sách: thêm, sửa, bật/tắt nhãn | TV3 | 10/12 | Ảnh chụp màn hình | Chưa làm |
-| VL17 | Màn hình so sánh: văn bản gốc (tô sáng) và bản đã che, nút sao chép/tải về (Q14) | TV3 | 10/12 | Ảnh chụp màn hình với một hợp đồng mẫu | Chưa làm |
-| VL18 | Docker Compose đủ db + api + web, chạy ngoại tuyến, mô hình gắn chỉ đọc (không đóng gói vào image) | TV2 (Claude làm, TV2 duyệt; C8 = a) | 10/12 | Tắt Wi-Fi, `docker compose up` trên máy demo vẫn chạy hết luồng | db + api xong 07/12 (`deploy/README.md`), chạy thử đủ luồng và chạy không mạng; service web chờ VL06 |
+| VL16 | Màn hình quản trị chính sách: thêm, sửa, bật/tắt nhãn | Trưởng nhóm (Claude làm) | 10/12 | Ảnh chụp màn hình | Xong 07/12: bản nháp, thêm/sửa/xóa/bật tắt nhãn, cảnh báo tự kiểm, quét thử, áp dụng |
+| VL17 | Màn hình so sánh: văn bản gốc (tô sáng) và bản đã che, nút sao chép/tải về (Q14) | Trưởng nhóm (Claude làm) | 10/12 | Ảnh chụp màn hình với một hợp đồng mẫu | Xong 07/12: so sánh bản gốc và bản che, sao chép, tải .txt, tải .docx đã che |
+| VL18 | Docker Compose đủ db + api + web, chạy ngoại tuyến, mô hình gắn chỉ đọc (không đóng gói vào image) | Trưởng nhóm (Claude làm) | 10/12 | Tắt Wi-Fi, `docker compose up` trên máy demo vẫn chạy hết luồng | Xong 07/12: db + api + web (nginx, http://127.0.0.1:8080); api đã thử chạy không mạng, cả cụm chưa thử tắt Wi-Fi (làm ở VL21); kịch bản demo tự động `web/e2e/demo.mjs` chạy hết không lỗi |
 
 **Điều kiện sang GĐ3:** MVP chạy ngoại tuyến trên máy demo. Nếu trễ, cắt theo Bảng 6.3: chỉ giữ văn bản + .docx, bỏ mã hóa và phân quyền đầy đủ.
 

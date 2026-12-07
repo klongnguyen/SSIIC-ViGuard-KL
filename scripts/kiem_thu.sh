@@ -20,4 +20,10 @@ echo "== Engine"
 (cd "$ROOT/engine" && "$PY" -m pytest -q -p no:cacheprovider)
 echo "== Backend"
 (cd "$ROOT/backend" && "$PY" -m pytest -q -p no:cacheprovider -W ignore::DeprecationWarning)
+if [ -d "$ROOT/web/node_modules" ]; then
+  echo "== Web"
+  (cd "$ROOT/web" && npx --no-install tsc --noEmit && npx --no-install vitest run --reporter=dot)
+else
+  echo "== Web: bỏ qua (chưa chạy npm ci trong web/)"
+fi
 echo "== Tất cả kiểm thử đều qua"

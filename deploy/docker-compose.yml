@@ -7,9 +7,8 @@
 # Từ đó về sau, tắt mạng vẫn chạy được:
 #   docker compose up -d
 #   docker compose exec api python -m app.cli tao-tai-khoan --ten <ten> --vai-tro PolicyAdmin --phong-ban "<phong>" --sinh-mat-khau
-# Mở http://127.0.0.1:8000/docs (giao diện web thêm vào khi có VL06).
+# Mở giao diện: http://127.0.0.1:8080 (tài liệu API: http://127.0.0.1:8000/docs).
 #
-# TODO(VL18, khi có web/ từ VL06): service web phục vụ bản build tĩnh và chuyển /api tới api (cùng nguồn, không cần CORS).
 # TODO(CK17, Beta): tách máy chủ quản trị; Caddy TLS khi máy khác trong LAN kết nối.
 
 name: viguard
@@ -66,6 +65,25 @@ services:
       db:
         condition: service_healthy
     # Giảm thiệt hại nếu tiến trình bị chiếm: không leo quyền, bỏ mọi capability, hệ thống tệp chỉ đọc
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs:
+      - /tmp
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+    image: viguard-web:vl18
+    restart: unless-stopped
+    # Chỉ máy này mở được giao diện (Q15 = c: tài liệu không rời máy trạm)
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks: [noi_bo]
+    depends_on:
+      api:
+        condition: service_healthy
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
     read_only: true
