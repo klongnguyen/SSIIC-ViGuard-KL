@@ -23,11 +23,11 @@ Tới khi chốt, API **từ chối** những gì chưa làm (nhãn loại regex
 | Điểm | Câu hỏi | Đề xuất | Công đề xuất |
 |---|---|---|---|
 | D1 | Chạy regex do quản trị viên nhập bằng gì? | **a**: thư viện RE2 | 0,5 ngày |
-| D2 | Trường "ví dụ" của nhãn dùng để làm gì? | **e**: từ khóa luôn bắt, kèm tự kiểm nhãn khi lưu | 0,75 ngày |
+| D2 | Trường "ví dụ" của nhãn dùng để làm gì? | **g**: từ khóa luôn bắt, tự sinh biến thể không dấu, nhập hàng loạt, tự kiểm nhãn | 1,25 ngày |
 | D3 | Sửa tại chỗ hay có phiên bản? | **a**: sửa tại chỗ, ghi nhật ký; phiên bản để CK13 | 0 (đã làm) |
-| D4 | Nhãn "che xóa" xử lý thế nào? | **a**: che từng thực thể | 0,5 ngày |
+| D4 | Nhãn "che xóa" xử lý thế nào? | **Thay bằng H3** (hướng A, Q14) | xem `phuong-an-huong-a.md` |
 
-Tổng theo đề xuất khoảng 1,75 ngày, còn thời gian cho VL18 trước hạn 10/12.
+Tổng D1–D3 theo đề xuất khoảng 1,75 ngày (D2 = g), cộng 0,5 ngày cho H1–H3 của hướng A, tổng 2,25 ngày. Còn thời gian cho VL18 trước hạn 10/12 nhưng khá sát.
 
 ---
 
@@ -57,9 +57,19 @@ Nhãn loại mô hình phụ thuộc GLiNER: có thể bỏ sót, và khi chạy
 | c | Chỉ để hiển thị | Đơn giản | Không tăng khả năng bắt | 0 |
 | d | Tự kiểm nhãn khi lưu: quét thử ví dụ, cảnh báo nếu nhãn không bắt được | Biết ngay nhãn có hoạt động | Tự nó không bắt thêm gì | 0,5 |
 | **e** | Kết hợp a và d | Chắc chắn bắt và biết ngay nhãn có chạy | Chỉ PolicyAdmin của phòng được xem ví dụ | 0,75 |
+| **g** | Như e, thêm: tự sinh biến thể không dấu khi lưu (bật theo từng nhãn), nhập hàng loạt (dán danh sách hoặc CSV), giới hạn số ví dụ mỗi nhãn | Công ty có hàng trăm tên dự án chỉ nhập một lần; tài liệu gõ không dấu vẫn bị bắt; bắt nhầm (lỗi an toàn) được kiểm soát bằng nút tắt và cảnh báo | Có thể bắt nhầm tên ngắn, trùng từ thường; cần thuật toán so khớp nhiều từ khóa cùng lúc; xử lý riêng chữ "đ" | 1,25 |
 | f | Như e, thêm mã hóa danh sách ví dụ bằng KEK trước khi lưu | Người đọc trộm CSDL không thấy danh sách bí mật; đúng tinh thần CK05 | Giải mã mỗi lần quét; thêm việc | 1,25 |
 
-**Đề xuất: e.** Mã hóa ví dụ (f) hợp lý nếu muốn bảo vệ cả trước người quản trị CSDL; có thể làm cùng CK05.
+**Đề xuất: g** (đổi từ e, 07/12/2026). Lý do: với e, từ khóa khớp chính xác và giữ dấu, nên công ty có hàng trăm tên dự án phải nhập thêm một bản không dấu cho từng tên, vừa tốn công vừa dễ sót (một tên sót là một bí mật lọt ra ngoài).
+
+Nội dung phương án g:
+- Khi lưu, hệ thống tự tạo bản không dấu của từng ví dụ và so khớp trên cả hai bản; người dùng chỉ nhập một lần. "đ" xử lý riêng vì không tách được bằng chuẩn hóa NFD.
+- Nút "Khớp cả không dấu" bật theo **từng nhãn**, mặc định bật. Khi lưu, cảnh báo nếu ví dụ không dấu quá ngắn hoặc là từ rất thường (dễ bắt nhầm).
+- Nhập hàng loạt: dán danh sách mỗi dòng một tên, hoặc nạp CSV.
+- Giới hạn số ví dụ mỗi nhãn (đề xuất 2.000) để quét không chậm; so khớp nhiều từ khóa cùng lúc bằng Aho-Corasick thay vì lặp từng từ.
+- Từ khóa chỉ bắt giá trị đã biết. Tên dự án có khuôn dạng (như `PH-2026-017`) nên bổ sung bằng regex (D1), vì regex bắt cả mã chưa tồn tại.
+
+Mã hóa ví dụ (f) hợp lý nếu muốn bảo vệ cả trước người quản trị CSDL; danh sách càng dài thì giá trị bị lộ càng lớn. Làm g cùng f khoảng 1,75 ngày; có thể để f cho CK05.
 
 ## D3. Sửa chính sách: sửa tại chỗ hay có phiên bản
 
@@ -76,6 +86,8 @@ Lược đồ đã có `version` và `is_active`. Lưu ý: nếu sửa tại ch�
 
 ## D4. Nhãn đặt chế độ "che xóa" (`action_mode = redact`)
 
+> **Không còn cần chốt (07/12/2026).** Theo Q14, Vòng Loại theo hướng A: che một chiều, không khôi phục, nên mọi nhãn đều không khôi phục và khác biệt "hai chiều hay che xóa" không còn. Điểm thay thế là **H3** trong [phuong-an-huong-a.md](phuong-an-huong-a.md). Phần dưới giữ lại để tham khảo khi làm CK08.
+
 Mỗi nhãn có chế độ hai chiều hoặc che xóa. Engine hiện chỉ có một chế độ cho cả văn bản, nên API đang từ chối nhãn che xóa.
 
 | | Phương án | Ưu điểm | Nhược điểm | Công |
@@ -90,4 +102,4 @@ Mỗi nhãn có chế độ hai chiều hoặc che xóa. Engine hiện chỉ có
 
 ---
 
-**Cách trả lời:** dùng biểu mẫu ở đầu tài liệu, hoặc ghi "D1 a, D2 e, D3 a, D4 a" (hoặc phương án khác).
+**Cách trả lời:** dùng biểu mẫu ở đầu tài liệu, hoặc ghi "D1 a, D2 g, D3 a" cùng "H1 a, H2 a, H3 a" (hoặc phương án khác).

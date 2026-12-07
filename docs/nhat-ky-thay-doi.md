@@ -5,6 +5,49 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 07/12/2026: Chốt H1 a, H2 a, H3 a; thêm bảng công nghệ theo giai đoạn
+
+| | |
+|---|---|
+| Nhánh | `feat/VL13-chinh-sach` |
+| File | `docs/cong-nghe-theo-giai-doan.md` (mới), `docs/phuong-an-huong-a.md`, `docs/ke-hoach-trien-khai.md`, `docs/phuong-an-quyet-dinh.md`, `docs/openapi.yaml` |
+
+- Trưởng nhóm chốt theo đề xuất: H1 a (mã theo loại có đánh số), H2 a (tắt khôi phục mặc định bằng `VIGUARD_ENABLE_RESTORE`), H3 a (mọi nhãn che như nhau, thay D4).
+- Thứ tự làm: hoàn thành phần che và xuất tài liệu trước, rồi mới tới giai đoạn LLM (tiện ích Chrome, Gateway, khôi phục, mã hóa bảng ánh xạ).
+- Bảng công nghệ đã chốt, chia: đang dùng, giai đoạn che–xuất chưa làm, giai đoạn LLM, đo đối chứng, chờ chốt, không dùng.
+- Ghi nhận khi rà: `cryptography` đã ghim nhưng chưa code nào dùng (chuỗi HMAC nhật ký dùng `hmac` chuẩn); `python-stdnum` chỉ dùng để đối chiếu thuật toán MST.
+- Code chưa đổi; H2 là việc kế tiếp.
+
+---
+
+## 07/12/2026: Chốt hướng sản phẩm A (Q14): che một chiều, không khôi phục ở Vòng Loại
+
+| | |
+|---|---|
+| Nhánh | `feat/VL13-chinh-sach` |
+| File | `docs/phuong-an-huong-a.md` (mới), `README.md`, `docs/ke-hoach-trien-khai.md`, `docs/phuong-an-quyet-dinh.md`, `docs/openapi.yaml`, `docs/phuong-an-vl13.md`, `web/README.md`, `extension/README.md`, `eval/README.md` |
+
+- Trưởng nhóm chốt: ViGuard che tài liệu và xuất bản che, người dùng tự mang đi; không khôi phục vì bản gốc đã có sẵn trên máy. Tiện ích Chrome và khôi phục câu trả lời (CK08, CK11) là hướng phát triển ở Chung kết.
+- Hệ quả: Vòng Loại không có bảng ánh xạ (Q8, M1, M2, CK05 chỉ cần khi làm CK08); VL12 thành quét → che → xuất; VL17 thành màn hình so sánh bản gốc và bản che; CK20 bỏ điều kiện "hai chiều"; D4 của VL13 không còn cần chốt, thay bằng H3.
+- Phát hiện khi rà code: `/api/anonymize` mặc định `reversible`, mỗi lần che giữ giá trị gốc trong RAM 24 giờ. Đưa vào điểm H2 (đề xuất tắt khôi phục mặc định bằng cấu hình).
+- Ba điểm con chờ chốt: H1 dạng bản che, H2 code khôi phục, H3 thay D4. **Code chưa đổi.**
+- Sửa luôn cột trạng thái VL05, VL07, VL09, VL10 thành "Xong 06/12 (PR #3)".
+
+---
+
+## 07/12/2026: Thêm phương án g cho D2 (ví dụ của nhãn), đổi đề xuất D2 từ e sang g
+
+| | |
+|---|---|
+| Nhánh | `feat/VL13-chinh-sach` |
+| File | `docs/phuong-an-vl13.md` |
+
+- Trưởng nhóm chỉ ra: với e, từ khóa khớp chính xác và giữ dấu, công ty có hàng trăm tên dự án phải nhập thêm bản không dấu cho từng tên.
+- Phương án g: e, cộng tự sinh biến thể không dấu khi lưu (bật theo từng nhãn, cảnh báo tên ngắn dễ bắt nhầm), nhập hàng loạt, giới hạn số ví dụ mỗi nhãn. Ước lượng 1,25 ngày.
+- Tổng công theo đề xuất từ 1,75 lên khoảng 2,25 ngày. Chưa có code, chỉ sửa tài liệu.
+
+---
+
 ## 06/12/2026: Mở rộng phương án D1–D4 của VL13, thêm biểu mẫu chốt
 
 | | |
