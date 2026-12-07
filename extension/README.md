@@ -1,6 +1,7 @@
 # extension – Tiện ích Chrome ViGuard (M8, TV3)
 
-Việc CK08, Vòng Chung kết.
+Việc CK08, Vòng Chung kết. Ở Vòng Loại chỉ trình bày như hướng phát triển (Q14, `docs/phuong-an-huong-a.md`).
+Cần bật lại khôi phục ở backend trước (điểm H2).
 
 - Manifest V3.
 - Bắt sự kiện dán (Ctrl+V) trên ChatGPT, Gemini; gọi `POST /api/anonymize` rồi thay nội dung ô nhập bằng văn bản đã ẩn danh.

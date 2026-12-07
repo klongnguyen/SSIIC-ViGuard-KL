@@ -16,7 +16,7 @@ Màn hình cần có:
 | VL06 | Khung, định tuyến, đăng nhập |
 | VL11 | Quét: dán văn bản hoặc tải .docx, tô sáng theo loại, bỏ chọn thực thể bắt dư |
 | VL16 | Quản trị chính sách: thêm, sửa, bật/tắt nhãn |
-| VL17, CK18 | Màn hình 3 cột: văn bản gốc, gói tin gửi đi, kết quả khôi phục |
+| VL17, CK18 | Màn hình so sánh: văn bản gốc (tô sáng) và bản đã che, nút sao chép/tải về. Cột kết quả khôi phục chỉ thêm nếu làm CK08 (Q14) |
 | CK14 | Dashboard kiểm toán theo phòng ban |
 
 Chỉ gọi API theo `docs/openapi.yaml`; không truy cập CSDL trực tiếp.

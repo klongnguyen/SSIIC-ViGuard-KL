@@ -1,9 +1,11 @@
 """ViGuard backend (module M4) – bản khung.
 
 Các endpoint bám theo docs/openapi.yaml để giao diện (M7) và tiện ích (M8)
-tích hợp được ngay. Bảng ánh xạ hiện lưu tạm trong bộ nhớ; các việc còn lại:
-  - VL05: PostgreSQL (lược đồ và kết nối ở app/db.py, app/models.py; Vòng Loại vẫn giữ ánh xạ trong RAM, Q8)
-  - VL13, CK13: chính sách theo phòng ban
+tích hợp được ngay. Theo Q14 (hướng A) và H2 = a (docs/phuong-an-huong-a.md), Vòng Loại che một chiều:
+khôi phục tắt mặc định (VIGUARD_ENABLE_RESTORE), khi tắt thì không có /api/restore và không lưu bảng ánh xạ.
+Các việc còn lại:
+  - VL05: PostgreSQL (lược đồ và kết nối ở app/db.py, app/models.py)
+  - VL13 (phần lõi đã làm, app/policy.py): chính sách theo phòng ban; CK13: phiên bản, bản nháp
   - VL15 (đã làm, app/auth.py, app/audit.py): đăng nhập JWT, mọi API cần vé, mỗi thao tác một dòng nhật ký
   - CK01, CK05, CK09: phân quyền đầy đủ và refresh token, mã hóa phong bì, giao diện kiểm tra chuỗi băm
   - CK11: LLM Gateway /v1/chat/completions
@@ -11,6 +13,8 @@ tích hợp được ngay. Bảng ánh xạ hiện lưu tạm trong bộ nhớ; 
 
 from __future__ import annotations
 
+import dataclasses
+import json
 import logging
 import os
 import uuid
@@ -18,21 +22,25 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from functools import partial
 from typing import Any, AsyncIterator, Literal
+from urllib.parse import quote
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi.security import OAuth2PasswordRequestForm
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, TypeAdapter, ValidationError
+from starlette.datastructures import UploadFile
+from starlette.formparsers import MultiPartParser
 
 from viguard_engine import Entity as EngineEntity
-from viguard_engine import EntitySource, Mode, anonymize, detect, normalize, restore
+from viguard_engine import DocxRejected, EntitySource, Mode, anonymize, detect, mask_docx, normalize, read_docx, restore
 
-from . import auth, db
+from . import auth, db, policy
 from .audit import AuditSink, counts_by_type, get_audit_sink, new_record
 from .auth import CurrentUser, UserStore, current_user, get_user_store
+from .policy import PolicyStore, get_policy_store
 
 log = logging.getLogger("viguard")
 
@@ -66,6 +74,7 @@ app.add_middleware(
     allow_origins=["http://localhost:5173"],  # Vite dev server của web/
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Content-Disposition", "X-ViGuard-So-Thuc-The", "X-ViGuard-Canh-Bao"],
 )
 
 
@@ -77,8 +86,28 @@ async def validation_error(request: Request, exc: RequestValidationError) -> JSO
     detail = [{"type": e.get("type"), "loc": list(e.get("loc", ())), "msg": e.get("msg")} for e in exc.errors()]
     return JSONResponse(status_code=422, content={"detail": detail})
 
+_TRUE, _FALSE = {"1", "true", "yes", "on"}, {"", "0", "false", "no", "off"}
+
+
+def restore_enabled_from_env() -> bool:
+    """Đọc VIGUARD_ENABLE_RESTORE (H2 = a). Mặc định tắt: Vòng Loại không khôi phục (Q14).
+
+    Giá trị không nhận ra thì dừng khởi động: gõ sai (ví dụ "ture") không được lặng lẽ thành bật hay tắt.
+    """
+    raw = os.environ.get("VIGUARD_ENABLE_RESTORE", "").strip().lower()
+    if raw in _TRUE:
+        return True
+    if raw in _FALSE:
+        return False
+    raise RuntimeError("VIGUARD_ENABLE_RESTORE chỉ nhận true/false (hoặc 1/0, yes/no, on/off)")
+
+
+# Đọc một lần khi khởi động. Tắt: /api/restore không được đăng ký, /api/anonymize không lưu giá trị gốc;
+# bảng ánh xạ chỉ tồn tại trong lúc xử lý một yêu cầu. Bật lại khi làm tiện ích Chrome (CK08).
+RESTORE_ENABLED = restore_enabled_from_env()
+
 TTL = timedelta(hours=24)
-# phiên -> (bảng ánh xạ, hạn dùng, user_id chủ phiên). Chỉ chủ phiên được khôi phục.
+# Chỉ dùng khi RESTORE_ENABLED. phiên -> (bảng ánh xạ, hạn dùng, user_id chủ phiên); chỉ chủ phiên được khôi phục.
 # TODO(CK05): thay bằng bảng Encrypted_Mappings, mã hóa AES-256-GCM theo khóa phiên
 _SESSIONS: dict[str, tuple[dict[str, str], datetime, uuid.UUID]] = {}
 
@@ -95,6 +124,67 @@ class LoginResponse(BaseModel):
     token_type: Literal["bearer"] = "bearer"
     expires_in: int = Field(description="Số giây vé còn hiệu lực")
     user: LoginUser
+
+
+class RuleIn(BaseModel):
+    """Nhãn bí mật tùy biến. Lưu ý: mã nhãn nằm trong mã giữ chỗ của bản che ([MA_DU_AN_1]),
+    nên đặt tên chung ("Mã dự án mật"), không đặt tên riêng của dự án."""
+
+    label_vi: str = Field(min_length=1, max_length=200, examples=["Mã dự án mật"])
+    label_en: str | None = Field(default=None, max_length=200, examples=["project code"])
+    code: str | None = Field(default=None, description="Bỏ trống để sinh từ label_vi (Q7)")
+    rule_type: Literal["model", "regex"] = "model"
+    regex_pattern: str | None = Field(default=None, max_length=500)
+    threshold: float | None = Field(default=None, gt=0, le=1)
+    examples: list[str] = Field(default_factory=list, max_length=policy.MAX_EXAMPLES,
+                                description="Từ khóa luôn bắt (D2); nhập hàng loạt tối đa 2000")
+    match_unaccented: bool = Field(default=True, description="Khớp cả dạng bỏ dấu của ví dụ (D2 = g)")
+    action_mode: Literal["reversible", "redact"] = "reversible"
+    is_enabled: bool = True
+
+
+class RuleUpdate(BaseModel):
+    """Mã nhãn không sửa được."""
+
+    label_vi: str | None = Field(default=None, min_length=1, max_length=200)
+    label_en: str | None = Field(default=None, max_length=200)
+    rule_type: Literal["model", "regex"] | None = None
+    regex_pattern: str | None = Field(default=None, max_length=500)
+    threshold: float | None = Field(default=None, gt=0, le=1)
+    examples: list[str] | None = Field(default=None, max_length=policy.MAX_EXAMPLES)
+    match_unaccented: bool | None = None
+    action_mode: Literal["reversible", "redact"] | None = None
+    is_enabled: bool | None = None
+
+
+class RuleOut(BaseModel):
+    rule_id: uuid.UUID
+    policy_id: uuid.UUID
+    code: str
+    label_vi: str
+    label_en: str | None
+    rule_type: str
+    regex_pattern: str | None
+    threshold: float | None
+    examples: list[str]
+    match_unaccented: bool
+    action_mode: str
+    is_enabled: bool
+
+
+class RuleSaved(RuleOut):
+    warnings: list[str] = Field(default_factory=list, description="Kết quả tự kiểm tra nhãn khi lưu (D2)")
+
+
+class DraftOut(BaseModel):
+    policy_id: uuid.UUID = Field(description="Gửi làm policy_id của /api/scan để quét thử bản nháp")
+    version: int
+    rules: list[RuleOut]
+
+
+class PolicyVersion(BaseModel):
+    policy_id: uuid.UUID
+    version: int
 
 
 class Entity(BaseModel):
@@ -150,13 +240,15 @@ def _to_engine(e: Entity) -> EngineEntity:
     return EngineEntity(e.start, e.end, e.type, e.text, e.score, EntitySource(e.source))
 
 
-def _detect(text: str):
-    """Chạy trong threadpool: suy luận nặng CPU không được chặn vòng lặp sự kiện (VL10).
+def _detect(text: str, rules: list[policy.RuleRecord]):
+    """Chạy trong threadpool: suy luận nặng CPU không được chặn vòng lặp sự kiện (VL10)."""
+    return run_in_threadpool(partial(detect, text, policy.engine_policy(rules), getattr(app.state, "model", None)))
 
-    TODO(VL13): truyền chính sách lấy theo dept_id trong JWT; riêng PolicyAdmin được gửi policy_id
-    để quét thử (quyết định Q6 = c).
-    """
-    return run_in_threadpool(partial(detect, text, None, getattr(app.state, "model", None)))
+
+async def _rules(user: CurrentUser, policy_id: str | None, store: PolicyStore) -> tuple[list[policy.RuleRecord], str | None]:
+    """Chính sách áp dụng (Q6 = c) và giá trị cột decision của nhật ký ("thu_chinh_sach" khi quét thử)."""
+    rules, trial = await run_in_threadpool(policy.rules_for_scan, user, policy_id, store)
+    return rules, "thu_chinh_sach" if trial else None
 
 
 @app.get("/health")
@@ -213,30 +305,34 @@ def login(
 
 @app.post("/api/scan", response_model=ScanResponse)
 async def scan(
-    req: ScanRequest, user: CurrentUser = Depends(current_user), sink: AuditSink = Depends(get_audit_sink)
+    req: ScanRequest, user: CurrentUser = Depends(current_user), sink: AuditSink = Depends(get_audit_sink),
+    store: PolicyStore = Depends(get_policy_store),
 ) -> ScanResponse:
     text = normalize(req.text)
-    found = await _detect(text)
-    await run_in_threadpool(sink.write, new_record("scan", user.user_id, user.dept_id, counts_by_type(found)))
+    rules, decision = await _rules(user, req.policy_id, store)
+    found = await _detect(text, rules)
+    await run_in_threadpool(sink.write, new_record("scan", user.user_id, user.dept_id, counts_by_type(found), decision))
     return ScanResponse(text=text, entities=[_to_api(e) for e in found])
 
 
 @app.post("/api/anonymize", response_model=AnonymizeResponse)
 async def anonymize_text(
-    req: AnonymizeRequest, user: CurrentUser = Depends(current_user), sink: AuditSink = Depends(get_audit_sink)
+    req: AnonymizeRequest, user: CurrentUser = Depends(current_user), sink: AuditSink = Depends(get_audit_sink),
+    store: PolicyStore = Depends(get_policy_store),
 ) -> AnonymizeResponse:
     text = normalize(req.text)
+    rules = [] if req.entities is not None else (await _rules(user, req.policy_id, store))[0]
     try:
         entities = (
             [_to_engine(e) for e in req.entities]
             if req.entities is not None
-            else await _detect(text)
+            else await _detect(text, rules)
         )
         result = anonymize(text, entities, Mode(req.mode))
     except ValueError as exc:  # vị trí lệch hoặc chồng lấn: từ chối thay vì để lọt dữ liệu
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     session_id = expires_at = None
-    if req.mode == "reversible":
+    if RESTORE_ENABLED and req.mode == "reversible":  # tắt (mặc định): bỏ result.mapping, không giữ giá trị gốc
         session_id = str(uuid.uuid4())
         expires_at = datetime.now(timezone.utc) + TTL
         _SESSIONS[session_id] = (result.mapping, expires_at, user.user_id)
@@ -247,7 +343,106 @@ async def anonymize_text(
     )
 
 
-@app.post("/api/restore", response_model=RestoreResponse)
+# --- Tệp .docx (VL14, VL12): che trên máy, không lưu tệp, không ghi tệp tạm ra đĩa ---
+
+DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+MAX_UPLOAD_BYTES = int(os.environ.get("VIGUARD_MAX_UPLOAD_MB", "20")) * 1024 * 1024
+# Mặc định Starlette ghi phần tải lên lớn hơn 1 MB ra tệp tạm trên đĩa: bản gốc chưa che có thể còn
+# phục hồi được trên đĩa dù tệp tạm đã xóa. Giữ trong RAM (giới hạn bởi MAX_UPLOAD_BYTES, kiểm tra trước).
+MultiPartParser.spool_max_size = MAX_UPLOAD_BYTES + 1
+_ENTITY_LIST = TypeAdapter(list[Entity])
+
+
+class FileScanResponse(ScanResponse):
+    warnings: list[str] = Field(default_factory=list, description="Ví dụ: tài liệu có hình (không đọc chữ trong hình)")
+
+
+async def _docx_form(request: Request) -> tuple[bytes, dict[str, str]]:
+    """Đọc biểu mẫu multipart: trường file (.docx) và các trường chữ. Kiểm tra kích thước trước khi đọc thân."""
+    try:
+        length = int(request.headers["content-length"])
+    except (KeyError, ValueError):
+        raise HTTPException(status_code=411, detail="Cần header Content-Length") from None
+    if length > MAX_UPLOAD_BYTES + (1 << 20):
+        raise HTTPException(status_code=413, detail=f"Tệp tối đa {MAX_UPLOAD_BYTES >> 20} MB")
+    form = await request.form(max_files=1, max_fields=4, max_part_size=4 << 20)
+    try:
+        upload = form.get("file")
+        if not isinstance(upload, UploadFile):
+            raise HTTPException(status_code=422, detail="Thiếu trường file")
+        data = await upload.read(MAX_UPLOAD_BYTES + 1)
+        fields = {k: v for k, v in form.items() if isinstance(v, str)}
+    finally:
+        await form.close()
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail=f"Tệp tối đa {MAX_UPLOAD_BYTES >> 20} MB")
+    if not data.startswith(b"PK"):
+        raise HTTPException(status_code=415, detail="Vòng Loại chỉ nhận tệp .docx")
+    return data, fields
+
+
+@app.post("/api/files/scan", response_model=FileScanResponse, responses={411: {}, 413: {}, 415: {}, 422: {}})
+async def scan_file(
+    request: Request, user: CurrentUser = Depends(current_user), sink: AuditSink = Depends(get_audit_sink),
+    store: PolicyStore = Depends(get_policy_store),
+) -> FileScanResponse:
+    """Quét tệp .docx: trả chữ của tài liệu và thực thể để tô sáng. Vị trí khớp với /api/files của cùng tệp."""
+    data, fields = await _docx_form(request)
+    rules, decision = await _rules(user, fields.get("policy_id"), store)
+    try:
+        text, warnings = await run_in_threadpool(read_docx, data)
+    except DocxRejected as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from None
+    found = await _detect(text, rules)
+    await run_in_threadpool(sink.write, new_record("file_scan", user.user_id, user.dept_id, counts_by_type(found), decision))
+    return FileScanResponse(text=text, entities=[_to_api(e) for e in found], warnings=warnings)
+
+
+@app.post("/api/files", response_class=Response,
+          responses={200: {"content": {DOCX_MIME: {}}, "description": "Tệp .docx đã che"},
+                     411: {}, 413: {}, 415: {}, 422: {}})
+async def anonymize_file(
+    request: Request, user: CurrentUser = Depends(current_user), sink: AuditSink = Depends(get_audit_sink),
+    store: PolicyStore = Depends(get_policy_store),
+) -> Response:
+    """Che tệp .docx, trả tệp đã che. Không lưu tệp gốc hay giá trị gốc (Q14, H2).
+
+    Trường mode: reversible (mã giữ chỗ, mặc định) hoặc redact. Trường entities (JSON, tùy chọn): danh sách
+    người dùng đã duyệt trên kết quả /api/files/scan; bỏ trống thì hệ thống tự quét theo chính sách.
+    Tên tệp trả về cố định, không lặp lại tên tệp gốc (tên tệp có thể chứa tên người).
+    """
+    data, fields = await _docx_form(request)
+    mode = fields.get("mode", "reversible")
+    if mode not in ("reversible", "redact"):
+        raise HTTPException(status_code=422, detail="mode phải là reversible hoặc redact")
+    if "entities" in fields:
+        try:
+            reviewed = [_to_engine(e) for e in _ENTITY_LIST.validate_json(fields["entities"])]
+        except ValidationError:
+            raise HTTPException(status_code=422, detail="Trường entities không hợp lệ") from None
+        find = lambda _text: reviewed  # noqa: E731
+    else:
+        rules, _ = await _rules(user, fields.get("policy_id"), store)
+        pol, model = policy.engine_policy(rules), getattr(app.state, "model", None)
+        find = lambda text: detect(text, pol, model)  # noqa: E731
+    try:
+        result = await run_in_threadpool(mask_docx, data, find, Mode(mode))
+    except ValueError as exc:  # DocxRejected, hoặc thực thể đã duyệt không khớp chữ của tệp
+        raise HTTPException(status_code=422, detail=str(exc)) from None
+    await run_in_threadpool(sink.write, new_record("file_anonymize", user.user_id, user.dept_id,
+                                                   counts_by_type(result.entities), mode))
+    return Response(result.content, media_type=DOCX_MIME, headers={
+        "Content-Disposition": 'attachment; filename="tai-lieu-da-che.docx"',
+        "Cache-Control": "no-store",
+        "X-ViGuard-So-Thuc-The": str(len(result.entities)),
+        "X-ViGuard-Canh-Bao": quote(json.dumps(result.warnings, ensure_ascii=False)),
+    })
+
+
+restore_router = APIRouter()
+
+
+@restore_router.post("/api/restore", response_model=RestoreResponse)
 def restore_text(
     req: RestoreRequest, user: CurrentUser = Depends(current_user), sink: AuditSink = Depends(get_audit_sink)
 ) -> RestoreResponse:
@@ -260,3 +455,146 @@ def restore_text(
     result = restore(req.text, entry[0])
     sink.write(new_record("restore", user.user_id, user.dept_id, {"unresolved": len(result.unresolved)}))
     return RestoreResponse(text=result.text, unresolved=result.unresolved)
+
+
+if RESTORE_ENABLED:
+    log.warning("VIGUARD_ENABLE_RESTORE bật: /api/anonymize giữ giá trị gốc trong RAM %s để khôi phục", TTL)
+    app.include_router(restore_router)
+
+
+# --- Chính sách (VL13): sửa trên bản nháp, quét thử, rồi áp dụng (D3 = c) ---
+
+def _rule_out(r: policy.RuleRecord) -> RuleOut:
+    return RuleOut(**r.__dict__)
+
+
+def _validate(rule: policy.RuleRecord) -> list[str]:
+    try:
+        return policy.validate_rule(rule)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from None
+
+
+def _draft_out(store: PolicyStore, d: policy.DraftInfo) -> DraftOut:
+    return DraftOut(policy_id=d.policy_id, version=d.version, rules=[_rule_out(r) for r in store.policy_rules(d.policy_id)])
+
+
+@app.get("/api/policies/{dept_id}/rules", response_model=list[RuleOut])
+def list_rules(
+    dept_id: uuid.UUID, user: CurrentUser = Depends(current_user), store: PolicyStore = Depends(get_policy_store)
+) -> list[RuleOut]:
+    """Nhãn của chính sách đang bật (nhân viên đang dùng)."""
+    policy.require_policy_admin(user, dept_id)
+    return [_rule_out(r) for r in store.active_rules(dept_id)]
+
+
+@app.get("/api/policies/{dept_id}/draft", response_model=DraftOut, responses={404: {}})
+def get_draft(
+    dept_id: uuid.UUID, user: CurrentUser = Depends(current_user), store: PolicyStore = Depends(get_policy_store)
+) -> DraftOut:
+    policy.require_policy_admin(user, dept_id)
+    d = store.get_draft(dept_id)
+    if d is None:
+        raise HTTPException(status_code=404, detail="Phòng ban chưa có bản nháp")
+    return _draft_out(store, d)
+
+
+@app.post("/api/policies/{dept_id}/draft", response_model=DraftOut, status_code=201)
+def create_draft(
+    dept_id: uuid.UUID, user: CurrentUser = Depends(current_user),
+    store: PolicyStore = Depends(get_policy_store), sink: AuditSink = Depends(get_audit_sink),
+) -> Any:
+    """Tạo bản nháp chép từ bản đang bật; đã có bản nháp thì trả bản đó (200)."""
+    policy.require_policy_admin(user, dept_id)
+    d, created = store.ensure_draft(dept_id, user.user_id)
+    if not created:
+        return JSONResponse(_draft_out(store, d).model_dump(mode="json"))
+    sink.write(new_record("policy_draft_create", user.user_id, user.dept_id, decision=str(d.policy_id)))
+    return _draft_out(store, d)
+
+
+@app.post("/api/policies/{dept_id}/draft/rules", response_model=RuleSaved, status_code=201)
+def create_rule(
+    dept_id: uuid.UUID, req: RuleIn, user: CurrentUser = Depends(current_user),
+    store: PolicyStore = Depends(get_policy_store), sink: AuditSink = Depends(get_audit_sink),
+) -> RuleSaved:
+    """Thêm nhãn vào bản nháp (tự tạo bản nháp nếu chưa có). Nhân viên chưa bị ảnh hưởng tới khi áp dụng."""
+    policy.require_policy_admin(user, dept_id)
+    try:
+        code = policy.check_code(req.code if req.code is not None else policy.make_code(req.label_vi))
+        data = req.model_dump(exclude={"code"}) | {"code": code, "examples": policy.clean_examples(req.examples)}
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from None
+    warnings = _validate(policy.RuleRecord(uuid.UUID(int=0), uuid.UUID(int=0), **data))
+    try:
+        rule = store.create_rule(dept_id, user.user_id, data)
+    except policy.DuplicateCode:
+        raise HTTPException(status_code=409, detail="Bản nháp đã có nhãn cùng mã") from None
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from None
+    # Không ghi tên nhãn hay ví dụ vào nhật ký: có thể là bí mật của phòng
+    sink.write(new_record("policy_rule_create", user.user_id, user.dept_id, decision=str(rule.rule_id)))
+    return RuleSaved(**rule.__dict__, warnings=warnings)
+
+
+@app.patch("/api/policies/{dept_id}/draft/rules/{rule_id}", response_model=RuleSaved)
+def update_rule(
+    dept_id: uuid.UUID, rule_id: uuid.UUID, req: RuleUpdate, user: CurrentUser = Depends(current_user),
+    store: PolicyStore = Depends(get_policy_store), sink: AuditSink = Depends(get_audit_sink),
+) -> RuleSaved:
+    policy.require_policy_admin(user, dept_id)
+    changes = req.model_dump(exclude_unset=True)
+    for k in ("label_vi", "rule_type", "examples", "match_unaccented", "is_enabled", "action_mode"):
+        if k in changes and changes[k] is None:
+            raise HTTPException(status_code=422, detail=f"Trường {k} không được để trống")
+    current = store.draft_rule(dept_id, rule_id)
+    if current is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy nhãn trong bản nháp")
+    if "examples" in changes:
+        try:
+            changes["examples"] = policy.clean_examples(changes["examples"])
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from None
+    if changes.get("rule_type") == "model" and "regex_pattern" not in changes:
+        changes["regex_pattern"] = None  # đổi sang nhãn mô hình thì bỏ mẫu cũ
+    warnings = _validate(dataclasses.replace(current, **changes))
+    rule = store.update_rule(dept_id, rule_id, changes)
+    sink.write(new_record("policy_rule_update", user.user_id, user.dept_id, decision=str(rule_id)))
+    return RuleSaved(**rule.__dict__, warnings=warnings)
+
+
+@app.delete("/api/policies/{dept_id}/draft/rules/{rule_id}", status_code=204, response_class=Response, response_model=None)
+def delete_rule(
+    dept_id: uuid.UUID, rule_id: uuid.UUID, user: CurrentUser = Depends(current_user),
+    store: PolicyStore = Depends(get_policy_store), sink: AuditSink = Depends(get_audit_sink),
+) -> None:
+    policy.require_policy_admin(user, dept_id)
+    if not store.delete_rule(dept_id, rule_id):
+        raise HTTPException(status_code=404, detail="Không tìm thấy nhãn trong bản nháp")
+    sink.write(new_record("policy_rule_delete", user.user_id, user.dept_id, decision=str(rule_id)))
+
+
+@app.post("/api/policies/{dept_id}/draft/apply", response_model=PolicyVersion, responses={404: {}})
+def apply_draft(
+    dept_id: uuid.UUID, user: CurrentUser = Depends(current_user),
+    store: PolicyStore = Depends(get_policy_store), sink: AuditSink = Depends(get_audit_sink),
+) -> PolicyVersion:
+    """Bản nháp thành chính sách đang bật; nhân viên dùng bản mới từ lần quét kế tiếp. Bản cũ giữ lại."""
+    policy.require_policy_admin(user, dept_id)
+    d = store.apply_draft(dept_id)
+    if d is None:
+        raise HTTPException(status_code=404, detail="Phòng ban chưa có bản nháp")
+    sink.write(new_record("policy_draft_apply", user.user_id, user.dept_id,
+                          {"so_nhan": len(store.policy_rules(d.policy_id))}, decision=str(d.policy_id)))
+    return PolicyVersion(policy_id=d.policy_id, version=d.version)
+
+
+@app.delete("/api/policies/{dept_id}/draft", status_code=204, response_class=Response, response_model=None)
+def discard_draft(
+    dept_id: uuid.UUID, user: CurrentUser = Depends(current_user),
+    store: PolicyStore = Depends(get_policy_store), sink: AuditSink = Depends(get_audit_sink),
+) -> None:
+    policy.require_policy_admin(user, dept_id)
+    if not store.discard_draft(dept_id):
+        raise HTTPException(status_code=404, detail="Phòng ban chưa có bản nháp")
+    sink.write(new_record("policy_draft_discard", user.user_id, user.dept_id))

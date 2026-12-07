@@ -5,6 +5,204 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 07/12/2026: VL14 che tệp .docx, phần backend của VL12 (`/api/files/scan`, `/api/files`)
+
+| | |
+|---|---|
+| Nhánh | `feat/VL14-docx` (tách từ `feat/VL18-docker`) |
+| File | `engine/viguard_engine/docx_mask.py` (mới), `engine/viguard_engine/anonymize.py`, `engine/viguard_engine/__init__.py`, `engine/pyproject.toml`, `engine/tests/test_docx.py` (mới), `backend/app/main.py`, `backend/requirements.txt`, `backend/tests/test_files.py` (mới), `constraints.txt`, `docs/openapi.yaml`, `docs/ke-hoach-trien-khai.md`, `docs/cong-nghe-theo-giai-doan.md` |
+
+Trưởng nhóm nhận toàn bộ việc giai đoạn đầu (07/12); VL14 chuyển từ TV1 sang trưởng nhóm (Claude làm).
+
+- **Đọc thẳng XML bằng `lxml` thay vì python-docx:** python-docx chỉ thấy thân bài và bảng. Chữ trong hộp chữ, chú thích, bình luận, phần đã xóa của thay đổi được theo dõi, liên kết, chữ thay thế của hình, siêu dữ liệu nằm ngoài tầm nó, xuất ra sẽ lộ.
+- **Che:** đoạn văn ở thân bài, bảng, hộp chữ, đầu/chân trang, chú thích, bình luận; mã trường (`HYPERLINK "mailto:..."`), địa chỉ liên kết ngoài, chữ thay thế (`descr`, `alt` của VML), watermark, biến tài liệu, tiêu đề tệp, customXml. Cùng một giá trị nhận cùng một mã trên toàn tệp (tách `plan_replacements` khỏi `anonymize` để dùng chung). Thực thể vắt qua nhiều run: mã đặt vào run đầu (giữ định dạng), phần còn lại xóa khỏi các run sau. Dấu thanh bị tách sang run khác: gộp chữ đoạn đó rồi chuẩn hóa NFC.
+- **Xóa hẳn:** phần đã xóa của thay đổi được theo dõi (chấp nhận mọi thay đổi), tên tác giả, người sửa cuối, công ty, người quản lý, thuộc tính tùy biến, ảnh thu nhỏ trang đầu, đường dẫn mẫu và liên kết ngoài khác (có thể chứa tên người dùng máy).
+- **Từ chối thay vì xuất bản che thiếu:** macro (.docm), đối tượng nhúng, biểu đồ, SmartArt, ActiveX, khối dựng sẵn, phần lạ; XML có DOCTYPE/ENTITY (chặn XXE, bom thực thể); tên tệp trong gói có `..` hoặc đường dẫn tuyệt đối; bom zip (tối đa 1000 phần, 50 MB mỗi phần, 200 MB tổng, đếm theo số byte thực đọc chứ không tin kích thước khai báo). Tài liệu có hình thì cảnh báo (không đọc chữ trong hình).
+- **API:** `POST /api/files/scan` trả chữ, thực thể, cảnh báo; `POST /api/files` trả tệp đã che (tùy chọn `entities` là danh sách người dùng đã duyệt, để bỏ chọn chỗ bắt dư). Tệp tối đa `VIGUARD_MAX_UPLOAD_MB` (20 MB), kiểm tra `Content-Length` trước khi đọc thân; tệp giữ trong RAM (đổi `MultiPartParser.spool_max_size`, mặc định Starlette ghi phần trên 1 MB ra tệp tạm trên đĩa); tên tệp trả về cố định, không lặp tên gốc; `Cache-Control: no-store`; nhật ký `file_scan`, `file_anonymize` chỉ có số lượng.
+
+**Lỗi tìm thấy khi kiểm chứng bằng Word thật:** tệp do Word tạo có hộp chữ ghi chữ thay thế ở hai nơi, `wp:docPr/@descr` và `v:shape/@alt` (bản VML dự phòng). Bản đầu chỉ che `descr`, tên người còn trong `alt`. Đã thêm `alt` và đưa vào test.
+
+**Kiểm chứng:**
+- `engine/tests/test_docx.py` (22 test): run bị tách, mã thống nhất giữa thân bài, đầu trang, chú thích, mọi chỗ ẩn, thay đổi được theo dõi, ảnh thu nhỏ, NFD, dấu thanh tách run, thực thể vắt qua hai đoạn, từ chối các loại tệp, XXE, bom zip; mỗi test dò mọi phần của gói xem còn giá trị gốc (cả dạng NFD và mã hóa URL) không.
+- `backend/tests/test_files.py` (11 test).
+- Kết quả: engine 90 qua, 1 bỏ qua; backend 90 qua.
+- Thủ công:
+  - Word tạo tài liệu có bình luận, thay đổi được theo dõi, chú thích, hộp chữ, liên kết, đầu trang; ViGuard che xong không còn giá trị gốc nào trong gói, Word mở lại bình thường.
+  - Báo cáo đề xuất .docx của nhóm (31 trang) che xong Word mở được.
+  - Trong Docker với GLiNER thật: GLiNER tự bắt tên người, che 13 thực thể trong 0,36 giây, nhật ký chỉ có số lượng.
+
+---
+
+## 07/12/2026: VL13 theo D1 a, D2 g, D3 c; sửa lỗi regex email chạy theo bình phương độ dài
+
+| | |
+|---|---|
+| Nhánh | `feat/VL13-chinh-sach` |
+| File | `engine/viguard_engine/custom.py` (mới), `engine/viguard_engine/detect.py`, `engine/viguard_engine/__init__.py`, `engine/pyproject.toml`, `engine/tests/test_custom.py` (mới), `backend/app/policy.py`, `backend/app/main.py`, `backend/app/models.py`, `backend/alembic/versions/0002_ban_nhap_chinh_sach_va_khop_khong_dau.py` (mới), `backend/requirements.txt`, `constraints.txt`, `backend/tests/conftest.py`, `backend/tests/test_policy.py`, `docs/openapi.yaml`, `docs/phuong-an-vl13.md`, `docs/ke-hoach-trien-khai.md`, `docs/cong-nghe-theo-giai-doan.md` |
+
+**Trưởng nhóm chốt D1 a, D2 g, D3 c (07/12).**
+
+- **D1 a, regex bằng RE2:** thêm `google-re2==1.1.20251105` (BSD-3, extra `rules` của engine). `compile_regex` biên dịch với `log_errors=False` (mặc định RE2 in nguyên mẫu sai ra log, mẫu có thể chứa bí mật) và `max_mem` 8 MB; từ chối mẫu sai, lookaround, tham chiếu ngược, mẫu khớp chuỗi rỗng, mẫu quá 500 ký tự; thông báo lỗi không nhắc lại mẫu. Thiếu thư viện thì báo lỗi, không lặng lẽ bỏ nhãn.
+- **D2 g, từ khóa:** mỗi ví dụ là từ khóa luôn bắt (nguồn `dictionary`), không cần mô hình. So khớp nguyên từ, không phân biệt hoa thường, dấu cách, gạch nối, chấm coi như nhau; `match_unaccented` (mặc định bật, cột mới) khớp cả dạng bỏ dấu, "đ" xử lý riêng. Tra bằng bảng băm theo cụm tối đa 12 từ, thay Aho-Corasick, không thêm thư viện. Tối đa 2000 ví dụ, mỗi ví dụ 200 ký tự, tự bỏ trùng. Khi lưu trả `warnings` (tự kiểm nhãn).
+- **D3 c, bản nháp:** endpoint mới `GET/POST/DELETE /api/policies/{dept_id}/draft`, `POST /draft/rules`, `PATCH/DELETE /draft/rules/{rule_id}`, `POST /draft/apply`; bỏ `POST /rules` và `PATCH /rules/{rule_id}` cũ (chưa có giao diện nào gọi). Nhân viên chỉ thấy thay đổi sau khi áp dụng; bản cũ giữ lại. Migration `0002`: cột `policies.is_draft`, chỉ mục duy nhất một bản nháp mỗi phòng, ràng buộc bản nháp không thể đang bật, cột `policy_rules.match_unaccented`. Nhật ký kiểm toán thêm `policy_draft_create`, `policy_rule_delete`, `policy_draft_apply`, `policy_draft_discard` (chỉ id và số nhãn).
+- `action_mode` khác `reversible` vẫn trả 422 (H3 = a).
+
+**Lỗi có sẵn phát hiện khi làm D1:** regex `EMAIL` trong `detect.py` (`[\w.+-]+@...`) thử lại từ mọi vị trí bắt đầu trong một chuỗi dài không có "@", nên thời gian tăng theo bình phương độ dài: 50.000 chữ "a" mất khoảng 9,5 giây. Một văn bản dài vài trăm KB gửi vào `/api/scan` có thể làm treo backend (chỉ 1 worker, Q8).
+**Sửa:** thêm `(?<![\w.+-])` để chỉ bắt đầu khớp ở đầu một cụm; 100.000 ký tự còn khoảng 0,03 giây. Email bình thường vẫn bắt đúng.
+
+**Kiểm chứng:** `engine/tests/test_custom.py` (regex, ReDoS, mẫu xấu, không dấu, nguyên từ, 2000 từ khóa, regex có sẵn với chuỗi dài, email); `backend/tests/test_policy.py` viết lại cho luồng bản nháp (quét thử, áp dụng, bỏ nháp, xóa nhãn, regex, không dấu, cảnh báo, phân quyền 403 cho mọi endpoint, giới hạn 50 nhãn) và test PostgreSQL thật cho `DbPolicyStore` cùng ràng buộc của migration `0002`. Kết quả: engine 68 qua, 1 bỏ qua; backend 79 qua, 82 qua với PostgreSQL 16 thật.
+
+---
+
+## 07/12/2026: VL18 phần db + api: chạy toàn hệ thống bằng Docker, không cần mạng
+
+| | |
+|---|---|
+| Nhánh | `feat/VL18-docker` (tách từ `feat/VL13-chinh-sach`, vì cần H2) |
+| File | `deploy/docker-compose.yml`, `deploy/api.Dockerfile`, `deploy/api-entrypoint.sh` (mới), `deploy/tao_bi_mat.py` (mới), `deploy/README.md` (mới), `.dockerignore` (mới), `.gitattributes` (mới), `README.md`, `docs/ke-hoach-trien-khai.md`, `docs/cong-nghe-theo-giai-doan.md` |
+
+**Làm gì:**
+- Image api cài torch **bản CPU** (bản mặc định trên PyPI kéo theo thư viện CUDA vài GB) và engine có GLiNER, theo `constraints.txt`. Image 2 GB.
+- Mô hình **gắn chỉ đọc** từ `ViGuard-tai-nguyen/mo-hinh` thay vì đóng gói vào image như kế hoạch ghi: image nhỏ hơn, tệp mô hình không bị phát tán cùng image. Đổi đường dẫn bằng `VIGUARD_MODEL_DIR`.
+- Khởi động tự chạy `alembic upgrade head` rồi uvicorn 1 worker. Healthcheck cho cả db và api; api chờ db sẵn sàng.
+- `tao_bi_mat.py` sinh `deploy/.env` (mật khẩu CSDL, `JWT_SECRET`) và `deploy/secrets/viguard_kek`, quyền 600, không ghi đè tệp đã có, không in bí mật.
+
+**Bảo mật:**
+- Phát hiện: repo **không có `.dockerignore`**, nên khi build, Docker nhận cả thư mục repo, gồm `.venv` và tệp `.env`, khóa nếu có. Thêm `.dockerignore` dạng danh sách cho phép (chỉ `constraints.txt`, `engine/`, `backend/`, script khởi động).
+- CSDL **không mở cổng nào ra máy chủ** (trước đây mở `127.0.0.1:5432`); dữ liệu ở volume có tên thay vì thư mục gắn.
+- Container api: người dùng không phải root, `no-new-privileges`, bỏ mọi capability, hệ thống tệp chỉ đọc (chỉ `/tmp` ghi được); `HF_HUB_OFFLINE=1`, tắt telemetry; `VIGUARD_ENABLE_RESTORE=false`.
+- `.gitattributes` giữ LF cho `*.sh`: clone trên Windows (`core.autocrlf=true`) sẽ đổi sang CRLF và làm script khởi động hỏng trong container Linux.
+
+**Kiểm chứng (chạy thật trên Docker Desktop 29.9.3):**
+- `docker compose up`: api "healthy" sau khoảng 30 giây; `/health` trả `model: gliner_multi-v2.1`, `db: ok`.
+- Đủ luồng qua API: tạo tài khoản bằng `app.cli`, đăng nhập, quét (GLiNER bắt HO_TEN, TO_CHUC; regex bắt CCCD, SĐT), thêm nhãn "Mã dự án mật" rồi quét lại thì bắt được (tiêu chí VL13), che trả `session_id` null, `/api/restore` trả 404 và không có trong OpenAPI, không có vé thì 401.
+- Nhật ký trong PostgreSQL chỉ có số lượng; tìm CCCD, SĐT, tên, mã dự án trong nhật ký: 0 dòng.
+- **Không mạng:** container `--network none --read-only` nạp mô hình và che đúng: "ông [HO_TEN_1] (CCCD [CCCD_1], SĐT [SDT_1]) và [TO_CHUC_1]".
+- Xóa CSDL kiểm thử sau khi thử (`docker compose down -v`).
+
+**Ghi nhận, chưa xử lý:** transformers 5.22.2 cảnh báo tokenizer `mdeberta-v3-base` "incorrect regex pattern" (gợi ý `fix_mistral_regex=True`). Kết quả che vẫn đúng; cần TV1 kiểm tra cảnh báo này có ảnh hưởng Recall không khi đo VL19.
+
+**Còn lại của VL18:** service web khi có VL06 (phục vụ bản build tĩnh, chuyển `/api` tới api cùng nguồn).
+
+---
+
+## 07/12/2026: Q15 = c (lai), g1: tài liệu xử lý trên máy trạm, máy chủ quản trị chỉ giữ chính sách và nhật ký
+
+| | |
+|---|---|
+| Nhánh | `feat/VL13-chinh-sach` |
+| File | `docs/phuong-an-nen-tang.md` (mới), `docs/ke-hoach-trien-khai.md` |
+
+- Trưởng nhóm nghiêng về ứng dụng chạy trên máy vì mục tiêu bảo vệ thông tin doanh nghiệp. Tài liệu tách hai câu hỏi: nội dung được xử lý ở đâu (quyết định bảo mật) và giao diện hiển thị bằng gì.
+- Bốn phương án: a web tập trung nội bộ (hiện tại), b ứng dụng độc lập, c lai (máy trạm xử lý tài liệu, máy chủ quản trị chỉ giữ chính sách và nhật ký số lượng), d nhận diện trong trình duyệt (không khả thi với GLiNER). Năm cách làm giao diện g1–g5.
+- Đề xuất c theo hai bước: Vòng Loại chạy cùng một máy như demo hiện tại; Beta tách máy chủ quản trị, đóng gói tệp cài đặt có ký số.
+- **Trưởng nhóm chốt Q15 c, g1 (07/12).** Chưa đổi code.
+
+---
+
+## 07/12/2026: H2 = a, tắt khôi phục mặc định: che xong không giữ giá trị gốc
+
+| | |
+|---|---|
+| Nhánh | `feat/VL13-chinh-sach` |
+| File | `backend/app/main.py`, `backend/tests/conftest.py`, `backend/tests/test_api.py`, `test_auth.py`, `test_policy.py`, `test_gd1.py`, `.env.example`, `docs/openapi.yaml`, `docs/phuong-an-huong-a.md`, `docs/cong-nghe-theo-giai-doan.md` |
+
+**Lỗi gì:** `/api/anonymize` mặc định chế độ `reversible`, mỗi lần che giữ giá trị gốc (họ tên, CCCD, SĐT...) trong RAM 24 giờ để phục vụ `/api/restore`.
+
+**Vì sao sai:** theo Q14 (hướng A) Vòng Loại không khôi phục, nên việc giữ này không phục vụ ai nhưng vẫn là chỗ có thể lộ dữ liệu (lỗi trong backend, bản dump bộ nhớ, máy chủ bị chiếm).
+
+**Sửa:**
+- Biến `VIGUARD_ENABLE_RESTORE`, đọc một lần khi khởi động, **mặc định tắt**. Nhận true/false, 1/0, yes/no, on/off; giá trị khác (ví dụ gõ sai "ture") thì backend dừng khởi động, không lặng lẽ thành bật hay tắt.
+- Khi tắt: `/api/restore` không được đăng ký (gọi vào nhận 404, không có trong `/openapi.json`); `/api/anonymize` không lưu phiên, `session_id` và `expires_at` luôn null. Bản che vẫn dùng mã theo loại có đánh số `[HO_TEN_1]` (H1 = a); bảng ánh xạ chỉ tồn tại trong lúc xử lý một yêu cầu.
+- Khi bật (để dành CK08): hoạt động như cũ, backend ghi cảnh báo vào log lúc khởi động.
+- `/api/restore` chuyển vào `restore_router`, chỉ gắn vào app khi bật.
+- Thông báo 422 khi gửi `action_mode = redact` cho nhãn đổi thành "mọi nhãn che như nhau (H3)" thay vì "chờ chốt D4".
+- `.env.example` thêm `VIGUARD_ENABLE_RESTORE=false`; ghi chú `MAPPING_TTL_HOURS` chưa được code đọc (TTL đặt cứng 24 giờ, để CK05).
+
+**Test:**
+- Mới: mặc định không có phiên nào được lưu, `/api/restore` trả 404 và không có trong OpenAPI, bản che có `[EMAIL_1]`; đọc biến đúng với 7 giá trị; gõ sai thì dừng khởi động.
+- Fixture `restore_on` trong `conftest.py` bật khôi phục cho các test cũ của luồng khôi phục (giữ cho CK08) rồi trả app về trạng thái tắt. `conftest.py` xóa biến `VIGUARD_ENABLE_RESTORE` trước khi nạp app, để test luôn chạy với cấu hình mặc định.
+- Test vé hết hạn chuyển từ `/api/restore` sang `/api/scan`; tiêu chí nghiệm thu VL13 kiểm tra thêm `session_id` là null.
+- Kiểm tra tay: khởi động với biến trống thì không có route, với `true` thì có, với `ture` thì báo lỗi.
+- Kết quả: engine 47 qua; backend 62 qua, 3 bỏ qua khi không có PostgreSQL; **65 qua với PostgreSQL 16 thật** (`docker run postgres:16`, `TEST_DATABASE_URL`).
+
+---
+
+## 07/12/2026: Chốt H1 a, H2 a, H3 a; thêm bảng công nghệ theo giai đoạn
+
+| | |
+|---|---|
+| Nhánh | `feat/VL13-chinh-sach` |
+| File | `docs/cong-nghe-theo-giai-doan.md` (mới), `docs/phuong-an-huong-a.md`, `docs/ke-hoach-trien-khai.md`, `docs/phuong-an-quyet-dinh.md`, `docs/openapi.yaml` |
+
+- Trưởng nhóm chốt theo đề xuất: H1 a (mã theo loại có đánh số), H2 a (tắt khôi phục mặc định bằng `VIGUARD_ENABLE_RESTORE`), H3 a (mọi nhãn che như nhau, thay D4).
+- Thứ tự làm: hoàn thành phần che và xuất tài liệu trước, rồi mới tới giai đoạn LLM (tiện ích Chrome, Gateway, khôi phục, mã hóa bảng ánh xạ).
+- Bảng công nghệ đã chốt, chia: đang dùng, giai đoạn che–xuất chưa làm, giai đoạn LLM, đo đối chứng, chờ chốt, không dùng.
+- Ghi nhận khi rà: `cryptography` đã ghim nhưng chưa code nào dùng (chuỗi HMAC nhật ký dùng `hmac` chuẩn); `python-stdnum` chỉ dùng để đối chiếu thuật toán MST.
+- Code chưa đổi; H2 là việc kế tiếp.
+
+---
+
+## 07/12/2026: Chốt hướng sản phẩm A (Q14): che một chiều, không khôi phục ở Vòng Loại
+
+| | |
+|---|---|
+| Nhánh | `feat/VL13-chinh-sach` |
+| File | `docs/phuong-an-huong-a.md` (mới), `README.md`, `docs/ke-hoach-trien-khai.md`, `docs/phuong-an-quyet-dinh.md`, `docs/openapi.yaml`, `docs/phuong-an-vl13.md`, `web/README.md`, `extension/README.md`, `eval/README.md` |
+
+- Trưởng nhóm chốt: ViGuard che tài liệu và xuất bản che, người dùng tự mang đi; không khôi phục vì bản gốc đã có sẵn trên máy. Tiện ích Chrome và khôi phục câu trả lời (CK08, CK11) là hướng phát triển ở Chung kết.
+- Hệ quả: Vòng Loại không có bảng ánh xạ (Q8, M1, M2, CK05 chỉ cần khi làm CK08); VL12 thành quét → che → xuất; VL17 thành màn hình so sánh bản gốc và bản che; CK20 bỏ điều kiện "hai chiều"; D4 của VL13 không còn cần chốt, thay bằng H3.
+- Phát hiện khi rà code: `/api/anonymize` mặc định `reversible`, mỗi lần che giữ giá trị gốc trong RAM 24 giờ. Đưa vào điểm H2 (đề xuất tắt khôi phục mặc định bằng cấu hình).
+- Ba điểm con chờ chốt: H1 dạng bản che, H2 code khôi phục, H3 thay D4. **Code chưa đổi.**
+- Sửa luôn cột trạng thái VL05, VL07, VL09, VL10 thành "Xong 06/12 (PR #3)".
+
+---
+
+## 07/12/2026: Thêm phương án g cho D2 (ví dụ của nhãn), đổi đề xuất D2 từ e sang g
+
+| | |
+|---|---|
+| Nhánh | `feat/VL13-chinh-sach` |
+| File | `docs/phuong-an-vl13.md` |
+
+- Trưởng nhóm chỉ ra: với e, từ khóa khớp chính xác và giữ dấu, công ty có hàng trăm tên dự án phải nhập thêm bản không dấu cho từng tên.
+- Phương án g: e, cộng tự sinh biến thể không dấu khi lưu (bật theo từng nhãn, cảnh báo tên ngắn dễ bắt nhầm), nhập hàng loạt, giới hạn số ví dụ mỗi nhãn. Ước lượng 1,25 ngày.
+- Tổng công theo đề xuất từ 1,75 lên khoảng 2,25 ngày. Chưa có code, chỉ sửa tài liệu.
+
+---
+
+## 06/12/2026: Mở rộng phương án D1–D4 của VL13, thêm biểu mẫu chốt
+
+| | |
+|---|---|
+| Nhánh | `feat/VL13-chinh-sach` |
+| File | `docs/phuong-an-vl13.md` |
+| Ngoài repo | Trang biểu mẫu `ViGuard-bieu-mau/index.html`, đăng riêng tư tại https://claude.ai/artifact/LgKE76nV8qLWCHiik1gWKG |
+
+- Theo yêu cầu của trưởng nhóm, mỗi điểm có thêm phương án để lựa chọn đa dạng hơn (D1: 6, D2: 6, D3: 4, D4: 5), kèm ước lượng ngày công.
+- Đổi đề xuất D2 từ a sang **e** (từ khóa luôn bắt, kèm tự kiểm nhãn khi lưu). D1, D3, D4 giữ đề xuất a. Tổng công theo đề xuất khoảng 1,75 ngày.
+- Thêm ghi chú: nếu sửa chính sách tại chỗ (D3 = a) thì quét thử bằng `policy_id` chỉ quét được chính sách đang bật; quét thử thật cần bản nháp (D3 = c, đề xuất cho CK13).
+
+---
+
+## 06/12/2026: VL13 phần lõi, chính sách theo phòng ban; phương án D1–D4
+
+| | |
+|---|---|
+| Nhánh | `feat/VL13-chinh-sach` (tách từ `dev` sau khi đồng bộ `dev` với `main`) |
+| File | `backend/app/policy.py` (mới), `backend/app/main.py`, `backend/tests/conftest.py`, `backend/tests/test_policy.py` (mới), `docs/openapi.yaml`, `docs/phuong-an-vl13.md` (mới), `docs/ke-hoach-trien-khai.md`, `docs/phuong-an-can-chot-dot-2.md` |
+| Kiểm chứng | `sh scripts/kiem_thu.sh`: backend 53 qua (3 bỏ qua vì cần PostgreSQL); với PostgreSQL 16 trong Docker: backend 56 qua |
+
+- **Đồng bộ nhánh:** PR #3 được merge thẳng vào `main`; `dev` đã được fast-forward theo `main` (không mất commit nào), rồi mới tách nhánh VL13.
+- **Chính sách khi quét (Q6 = c):** backend lấy chính sách đang bật theo `dept_id` trong vé, đọc từ CSDL mỗi lần quét nên sửa nhãn xong là áp dụng ngay. PolicyAdmin được gửi `policy_id` để quét thử, chỉ với chính sách phòng mình; nhân viên gửi `policy_id`, hay PolicyAdmin gửi chính sách phòng khác, đều nhận cùng lỗi 403 (không lộ chính sách có tồn tại). Lần quét thử ghi `decision = thu_chinh_sach` trong nhật ký.
+- **API nhãn:** `GET`, `POST /api/policies/{dept_id}/rules`, `PATCH /api/policies/{dept_id}/rules/{rule_id}`, chỉ PolicyAdmin của đúng phòng ban. Mã nhãn sinh từ tên tiếng Việt, giữ chữ số (Q7 = b); trùng mã trả 409; không cho trùng loại có sẵn (`HO_TEN`, `CCCD`...) để không làm yếu nhận diện mặc định; tối đa 50 nhãn mỗi phòng. Mã nhãn không sửa được vì phiên ẩn danh cũ đang dùng. Nhật ký chỉ ghi `rule_id`, không ghi tên nhãn hay ví dụ (có thể là bí mật của phòng).
+- **Tiêu chí nghiệm thu** kiểm bằng test với mô hình giả: thêm nhãn "Mã dự án mật" rồi quét lại thì `PRJ-ALPHA-26` bị bắt, ẩn danh thành `[MA_DU_AN_MAT_1]` và khôi phục đúng. Nhãn loại mô hình chỉ có tác dụng khi backend chạy với GLiNER.
+- **Từ chối thay vì bỏ qua:** nhãn dạng regex và chế độ che xóa theo nhãn trả 422 cho tới khi chốt D1, D4. Nhận rồi lặng lẽ bỏ qua sẽ làm quản trị viên tưởng đã được bảo vệ.
+- **Cần chốt:** `docs/phuong-an-vl13.md`: D1 chạy regex bằng gì (chống ReDoS), D2 dùng trường ví dụ làm gì, D3 sửa tại chỗ hay tạo phiên bản, D4 che xóa theo nhãn làm ngay hay để sau.
+- **Lưu ý đã ghi vào hợp đồng API:** mã nhãn nằm trong mã giữ chỗ gửi ra công cụ AI, nên đặt tên chung ("Mã dự án mật"), không đặt tên riêng của dự án.
+
+---
+
 ## 06/12/2026: Bỏ chuỗi bí mật viết cứng trong test và CI (GitGuardian báo 3 chỗ)
 
 | | |

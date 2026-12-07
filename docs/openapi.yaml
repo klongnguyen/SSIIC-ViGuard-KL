@@ -9,6 +9,9 @@ info:
     Mọi endpoint đều cần vé đăng nhập (header Authorization: Bearer <access_token>), trừ /api/auth/login
     và /health. Thiếu vé, vé sai chữ ký hay hết hạn: 401. Mỗi lần gọi ghi một dòng nhật ký kiểm toán
     (chỉ số lượng thực thể theo loại, không có giá trị gốc).
+    Hướng sản phẩm (Q14, docs/phuong-an-huong-a.md): Vòng Loại che một chiều, không khôi phục.
+    H2 = a (đã làm 07/12): biến VIGUARD_ENABLE_RESTORE mặc định tắt. Khi tắt, backend không lưu giá trị gốc
+    sau khi trả bản che, session_id và expires_at luôn null, /api/restore không được đăng ký (404).
 servers:
   - url: http://localhost:8000
 
@@ -34,7 +37,7 @@ paths:
 
   /api/anonymize:
     post:
-      summary: Ẩn danh văn bản (hai chiều hoặc che xóa vĩnh viễn)
+      summary: Che văn bản, trả bản đã che (Vòng Loại không lưu giá trị gốc, Q14)
       requestBody:
         required: true
         content:
@@ -52,7 +55,11 @@ paths:
 
   /api/restore:
     post:
-      summary: Khôi phục giá trị gốc trong phản hồi của LLM
+      x-status: ck08
+      summary: Khôi phục giá trị gốc trong phản hồi của LLM (chỉ dùng cho CK08, CK11)
+      description: |
+        Theo Q14 không dùng ở Vòng Loại. Chỉ có khi đặt VIGUARD_ENABLE_RESTORE=true (H2 = a);
+        mặc định route này không được đăng ký, gọi vào nhận 404.
       requestBody:
         required: true
         content:
@@ -68,10 +75,50 @@ paths:
           description: Phiên không tồn tại, đã hết hạn (TTL) hoặc thuộc người dùng khác (cùng một lỗi)
         "401": { $ref: "#/components/responses/Unauthorized" }
 
+  /api/files/scan:
+    post:
+      summary: Quét tệp .docx, trả chữ của tài liệu và thực thể để tô sáng (VL14, VL12)
+      description: |
+        Chữ gồm thân bài, bảng, hộp chữ, đầu/chân trang, chú thích, bình luận, chữ thay thế của hình, địa chỉ
+        liên kết, tiêu đề tệp (thay đổi được theo dõi đã được chấp nhận). Vị trí thực thể khớp với /api/files
+        của cùng tệp: giao diện cho người dùng bỏ chọn rồi gửi danh sách còn lại vào /api/files.
+        Tệp giữ trong RAM, không lưu, không ghi tệp tạm. Tối đa VIGUARD_MAX_UPLOAD_MB (mặc định 20 MB).
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                policy_id: { type: string, description: "Chỉ PolicyAdmin, chính sách phòng mình (Q6 = c)" }
+      responses:
+        "200":
+          description: Chữ, thực thể, cảnh báo
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - { $ref: "#/components/schemas/ScanResponse" }
+                  - type: object
+                    properties:
+                      warnings: { type: array, items: { type: string } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { description: policy_id không thuộc phòng mình }
+        "411": { description: Thiếu Content-Length }
+        "413": { description: Tệp quá lớn }
+        "415": { description: Không phải tệp .docx }
+        "422": { description: "Tệp không che an toàn được: macro, đối tượng nhúng, biểu đồ, SmartArt, ActiveX, phần lạ, XML có DOCTYPE, zip hỏng hoặc quá lớn khi giải nén" }
+
   /api/files:
     post:
-      x-status: planned
-      summary: Ẩn danh hoặc che xóa tệp .docx, .xlsx, .pdf
+      summary: Che tệp .docx, trả tệp đã che (VL14, VL12; .xlsx ở CK02, .pdf ở CK06)
+      description: |
+        Che cả những chỗ dễ sót: thực thể vắt qua nhiều run, bảng, hộp chữ, đầu/chân trang, chú thích,
+        bình luận, mã trường, địa chỉ liên kết, chữ thay thế của hình, watermark, customXml, tiêu đề tệp.
+        Xóa hẳn: phần đã xóa của thay đổi được theo dõi, tên tác giả và người sửa, công ty, thuộc tính tùy biến,
+        ảnh thu nhỏ. Không đọc chữ trong hình: có hình thì trả cảnh báo. Không lưu tệp gốc hay giá trị gốc.
       requestBody:
         required: true
         content:
@@ -82,39 +129,162 @@ paths:
               properties:
                 file: { type: string, format: binary }
                 mode: { $ref: "#/components/schemas/Mode" }
+                policy_id: { type: string, description: "Chỉ PolicyAdmin, chính sách phòng mình (Q6 = c)" }
+                entities:
+                  type: string
+                  description: "JSON: danh sách Entity người dùng đã duyệt trên kết quả /api/files/scan; bỏ trống để tự quét"
       responses:
         "200":
-          description: Tệp kết quả, kèm session_id trong header X-ViGuard-Session nếu là chế độ hai chiều
+          description: |
+            Tệp đã che. Tên tệp cố định tai-lieu-da-che.docx (không lặp tên gốc, vì tên tệp có thể chứa tên người);
+            giao diện tự đặt tên khi lưu. Header X-ViGuard-So-Thuc-The (số thực thể đã che),
+            X-ViGuard-Canh-Bao (mảng JSON đã mã hóa URL). Cache-Control no-store.
           content:
-            application/octet-stream:
+            application/vnd.openxmlformats-officedocument.wordprocessingml.document:
               schema: { type: string, format: binary }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { description: policy_id không thuộc phòng mình }
+        "411": { description: Thiếu Content-Length }
+        "413": { description: Tệp quá lớn }
+        "415": { description: Không phải tệp .docx }
+        "422": { description: "Như /api/files/scan; thêm: mode sai, entities không hợp lệ hoặc không khớp chữ của tệp" }
 
   /api/policies/{dept_id}/rules:
+    description: |
+      Việc VL13. Chỉ PolicyAdmin của đúng phòng ban (dept_id trong vé) được dùng mọi endpoint /api/policies;
+      người khác nhận 403. D3 = c: mọi chỉnh sửa diễn ra trên bản nháp. Nhân viên vẫn dùng bản đang bật tới khi
+      quản trị viên quét thử bản nháp (gửi policy_id của bản nháp vào /api/scan) và gọi /draft/apply.
+      Bản cũ giữ lại để truy vết. Mỗi thao tác ghi nhật ký kiểm toán (chỉ rule_id, policy_id, không có tên nhãn hay ví dụ).
+      D1 = a: nhãn regex chạy bằng RE2 (thời gian tuyến tính, không có lookaround, tham chiếu ngược).
+      D2 = g: ví dụ là từ khóa luôn bắt, khớp cả dạng bỏ dấu khi match_unaccented bật; khi lưu, hệ thống tự kiểm
+      tra nhãn và trả warnings. H3 = a: action_mode khác reversible trả 422.
+    parameters:
+      - { name: dept_id, in: path, required: true, schema: { type: string, format: uuid } }
     get:
-      x-status: planned
-      summary: Danh sách nhãn và quy tắc của phòng ban
-      parameters:
-        - { name: dept_id, in: path, required: true, schema: { type: string } }
+      summary: Danh sách nhãn của chính sách đang bật (nhân viên đang dùng)
       responses:
         "200":
-          description: Danh sách quy tắc
+          description: Danh sách nhãn, sắp theo mã
           content:
             application/json:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/PolicyRule" }
+        "403": { description: Không có quyền với chính sách này }
+
+  /api/policies/{dept_id}/draft:
+    parameters:
+      - { name: dept_id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      summary: Xem bản nháp
+      responses:
+        "200":
+          description: Bản nháp
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PolicyDraft" }
+        "403": { description: Không có quyền với chính sách này }
+        "404": { description: Phòng ban chưa có bản nháp }
     post:
-      x-status: planned
-      summary: Thêm nhãn bí mật tùy biến (không cần huấn luyện lại)
-      parameters:
-        - { name: dept_id, in: path, required: true, schema: { type: string } }
+      summary: Tạo bản nháp chép toàn bộ nhãn của bản đang bật
+      responses:
+        "201":
+          description: Đã tạo bản nháp
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PolicyDraft" }
+        "200":
+          description: Phòng ban đã có bản nháp, trả lại bản đó
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PolicyDraft" }
+        "403": { description: Không có quyền với chính sách này }
+    delete:
+      summary: Bỏ bản nháp (bản đang bật không đổi)
+      responses:
+        "204": { description: Đã bỏ }
+        "403": { description: Không có quyền với chính sách này }
+        "404": { description: Phòng ban chưa có bản nháp }
+
+  /api/policies/{dept_id}/draft/rules:
+    parameters:
+      - { name: dept_id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      summary: Thêm nhãn bí mật tùy biến vào bản nháp (tự tạo bản nháp nếu chưa có)
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/PolicyRule" }
+            schema: { $ref: "#/components/schemas/PolicyRuleIn" }
       responses:
-        "201": { description: Đã tạo }
+        "201":
+          description: Đã thêm vào bản nháp, kèm cảnh báo tự kiểm tra
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PolicyRuleSaved" }
+        "403": { description: Không có quyền với chính sách này }
+        "409": { description: Bản nháp đã có nhãn cùng mã }
+        "422":
+          description: |
+            Mã không hợp lệ hoặc trùng loại có sẵn; quá 50 nhãn; ví dụ quá 200 ký tự, không có chữ hay số, quá 2000 ví dụ;
+            mẫu regex sai, dùng cú pháp RE2 không hỗ trợ hoặc khớp chuỗi rỗng (thông báo lỗi không nhắc lại mẫu);
+            regex_pattern cho nhãn loại model; action_mode khác reversible (H3)
+
+  /api/policies/{dept_id}/draft/rules/{rule_id}:
+    parameters:
+      - { name: dept_id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: rule_id, in: path, required: true, schema: { type: string, format: uuid } }
+    patch:
+      summary: Sửa nhãn trong bản nháp. Mã nhãn không sửa được
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                label_vi: { type: string, minLength: 1, maxLength: 200 }
+                label_en: { type: [string, "null"], maxLength: 200 }
+                rule_type: { type: string, enum: [model, regex] }
+                regex_pattern: { type: [string, "null"], maxLength: 500 }
+                threshold: { type: [number, "null"], exclusiveMinimum: 0, maximum: 1 }
+                examples: { type: array, maxItems: 2000, items: { type: string, maxLength: 200 } }
+                match_unaccented: { type: boolean }
+                action_mode: { $ref: "#/components/schemas/Mode" }
+                is_enabled: { type: boolean }
+      responses:
+        "200":
+          description: Nhãn sau khi sửa, kèm cảnh báo tự kiểm tra
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PolicyRuleSaved" }
+        "403": { description: Không có quyền với chính sách này }
+        "404": { description: Không tìm thấy nhãn trong bản nháp của phòng ban này }
+        "422": { description: Như khi thêm nhãn }
+    delete:
+      summary: Xóa nhãn khỏi bản nháp
+      responses:
+        "204": { description: Đã xóa }
+        "403": { description: Không có quyền với chính sách này }
+        "404": { description: Không tìm thấy nhãn trong bản nháp của phòng ban này }
+
+  /api/policies/{dept_id}/draft/apply:
+    parameters:
+      - { name: dept_id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      summary: Áp dụng bản nháp; nhân viên dùng bản mới từ lần quét kế tiếp
+      responses:
+        "200":
+          description: Phiên bản vừa bật
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  policy_id: { type: string, format: uuid }
+                  version: { type: integer }
+        "403": { description: Không có quyền với chính sách này }
+        "404": { description: Phòng ban chưa có bản nháp }
 
   /api/auth/login:
     post:
@@ -160,6 +330,7 @@ paths:
       description: |
         Nhận yêu cầu đúng định dạng Chat Completions của OpenAI, ẩn danh nội dung,
         chuyển tiếp tới LLM thật hoặc Ollama, khôi phục phản hồi rồi trả về.
+        Cần khôi phục nên xếp cùng nhóm CK08 (Q14).
         Ứng dụng nội bộ chỉ cần đổi base_url. Khóa API gắn với phòng ban.
 
 components:
@@ -193,6 +364,10 @@ components:
     Mode:
       type: string
       enum: [reversible, redact]
+      description: |
+        reversible: mã theo loại có đánh số ([HO_TEN_1]); redact: nhãn chung [DA_CHE].
+        Theo Q14, Vòng Loại không giữ giá trị gốc ở cả hai chế độ (H2 đã làm);
+        tên reversible giữ lại cho CK08.
 
     Entity:
       type: object
@@ -210,7 +385,9 @@ components:
       required: [text]
       properties:
         text: { type: string }
-        policy_id: { type: [string, "null"] }
+        policy_id:
+          type: [string, "null"]
+          description: "Chỉ PolicyAdmin, chỉ chính sách của phòng mình, để quét thử (Q6 = c). Người khác gửi: 403. Bỏ trống: dùng chính sách đang bật theo dept_id trong vé"
 
     ScanResponse:
       type: object
@@ -234,12 +411,14 @@ components:
           type: [array, "null"]
           description: Danh sách đã được người dùng chỉnh; bỏ trống để hệ thống tự quét
           items: { $ref: "#/components/schemas/Entity" }
-        policy_id: { type: [string, "null"] }
+        policy_id:
+          type: [string, "null"]
+          description: "Chỉ PolicyAdmin, chỉ chính sách của phòng mình, để quét thử (Q6 = c). Người khác gửi: 403. Bỏ trống: dùng chính sách đang bật theo dept_id trong vé"
 
     AnonymizeResponse:
       type: object
       properties:
-        session_id: { type: [string, "null"], description: "Null với chế độ redact" }
+        session_id: { type: [string, "null"], description: "Null khi khôi phục tắt (mặc định, H2) hoặc chế độ redact" }
         text: { type: string }
         entities:
           type: array
@@ -262,16 +441,51 @@ components:
           description: Mã giữ chỗ không khôi phục được, cần cảnh báo người dùng
           items: { type: string }
 
-    PolicyRule:
+    PolicyRuleIn:
       type: object
-      required: [label_vi, rule_type, action_mode]
+      description: |
+        Mã nhãn nằm trong mã giữ chỗ gửi ra công cụ AI ([MA_DU_AN_MAT_1]): đặt tên chung
+        ("Mã dự án mật"), không đặt tên riêng của dự án.
+      required: [label_vi]
       properties:
-        rule_id: { type: string }
-        label_vi: { type: string, examples: ["Mã dự án mật"] }
-        label_en: { type: string, examples: ["project code"] }
-        rule_type: { type: string, enum: [regex, model] }
-        regex_pattern: { type: [string, "null"] }
-        threshold: { type: number, default: 0.5 }
-        examples: { type: array, items: { type: string } }
+        label_vi: { type: string, minLength: 1, maxLength: 200, examples: ["Mã dự án mật"] }
+        label_en: { type: [string, "null"], maxLength: 200, description: "Tên nhãn cho GLiNER; bỏ trống thì dùng label_vi", examples: ["project code"] }
+        code: { type: [string, "null"], pattern: "^[A-Z][A-Z0-9_]*$", maxLength: 40, description: "Bỏ trống để sinh từ label_vi: bỏ dấu, viết hoa, giữ chữ số (Q7)" }
+        rule_type: { type: string, enum: [model, regex], default: model }
+        regex_pattern: { type: [string, "null"], maxLength: 500, description: "Bắt buộc khi rule_type là regex; cú pháp RE2 (D1 = a)", examples: ["PH-\\d{4}-\\d{3}"] }
+        threshold: { type: [number, "null"], exclusiveMinimum: 0, maximum: 1, description: "Bỏ trống: 0.5" }
+        examples: { type: array, maxItems: 2000, items: { type: string, maxLength: 200 }, description: "Từ khóa luôn bắt (D2 = g), nhập hàng loạt; bỏ trùng và khoảng trắng thừa khi lưu" }
+        match_unaccented: { type: boolean, default: true, description: "Khớp cả dạng bỏ dấu của ví dụ: nhập Phượng Hoàng thì bắt cả phuong hoang" }
         action_mode: { $ref: "#/components/schemas/Mode" }
-        is_active: { type: boolean, default: true }
+        is_enabled: { type: boolean, default: true }
+
+    PolicyRule:
+      allOf:
+        - { $ref: "#/components/schemas/PolicyRuleIn" }
+        - type: object
+          required: [rule_id, policy_id, code, rule_type, action_mode, is_enabled, examples, match_unaccented]
+          properties:
+            rule_id: { type: string, format: uuid }
+            policy_id: { type: string, format: uuid }
+            code: { type: string }
+
+    PolicyRuleSaved:
+      allOf:
+        - { $ref: "#/components/schemas/PolicyRule" }
+        - type: object
+          properties:
+            warnings:
+              type: array
+              items: { type: string }
+              description: |
+                Kết quả tự kiểm tra khi lưu (D2 = g), vẫn lưu: nhãn mô hình chưa có ví dụ, ví dụ ngắn dễ bắt nhầm
+                khi khớp không dấu, ví dụ không khớp mẫu regex, nhãn không tự bắt được ví dụ của mình
+
+    PolicyDraft:
+      type: object
+      properties:
+        policy_id: { type: string, format: uuid, description: "Gửi làm policy_id của /api/scan để quét thử bản nháp" }
+        version: { type: integer }
+        rules:
+          type: array
+          items: { $ref: "#/components/schemas/PolicyRule" }

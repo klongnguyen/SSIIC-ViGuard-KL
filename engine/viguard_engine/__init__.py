@@ -2,8 +2,10 @@
 
 from .entities import AnonymizeResult, Entity, EntitySource, Mode, RestoreResult
 from .detect import detect, normalize
-from .anonymize import anonymize, restore
+from .anonymize import anonymize, plan_replacements, restore
 from .ner import DEFAULT_LABELS, GlinerModel, Label, NerModel
+from .custom import compile_regex, fold, keyword_key
+from .docx_mask import DocxRejected, DocxResult, docx_text, mask_docx, read_docx
 
 __all__ = [
     "Entity",
@@ -19,4 +21,13 @@ __all__ = [
     "DEFAULT_LABELS",
     "NerModel",
     "GlinerModel",
+    "compile_regex",
+    "fold",
+    "keyword_key",
+    "plan_replacements",
+    "DocxRejected",
+    "DocxResult",
+    "docx_text",
+    "mask_docx",
+    "read_docx",
 ]

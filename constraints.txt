@@ -22,8 +22,12 @@ huggingface_hub==2.6.0
 onnxruntime==1.32.0
 numpy==2.4.6
 
+# Regex của quản trị viên, chống ReDoS (VL13, D1 = a). google-re2 giấy phép BSD-3-Clause
+google-re2==1.1.20251105
+
 # Tệp Office (VL14, CK02, CK06)
-python-docx==1.2.0
+lxml==6.2.1          # BSD-3: đọc, ghi XML của .docx (VL14)
+python-docx==1.2.0   # chỉ dùng trong test để mở lại tệp đã che
 openpyxl==3.1.5
 pymupdf==2.2
 
