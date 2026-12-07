@@ -14,6 +14,7 @@ import unicodedata
 from dataclasses import dataclass
 from typing import Any, Callable
 
+from .custom import detect_keywords, detect_regex_rules
 from .entities import Entity, EntitySource
 from . import validators as v
 
@@ -31,7 +32,9 @@ class _Rule:
 
 
 _RULES: list[_Rule] = [
-    _Rule("EMAIL", re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")),
+    # (?<![\w.+-]): chỉ thử bắt đầu ở đầu một chuỗi ký tự. Thiếu điều kiện này, chuỗi dài toàn chữ mà không có @
+    # làm thư viện re thử lại từ mọi vị trí, thời gian tăng theo bình phương độ dài (50.000 ký tự mất 9,5 giây)
+    _Rule("EMAIL", re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+")),
     _Rule("SDT", re.compile(r"(?<!\d)(?:\+?84|0)(?:[\s.-]?\d){9}(?!\d)"), v.is_valid_mobile),
     _Rule("MST", re.compile(r"(?<!\d)\d{10}(?:-?\d{3})?(?!\d)"), v.is_valid_mst),
     # CCCD: viết liền, hoặc viết cách theo nhóm 3-3-3-3 / 4-4-4 với cùng một dấu ngăn cách
@@ -188,19 +191,26 @@ def _drop_excluded(entities: list[Entity], exclude: list[str]) -> list[Entity]:
 
 
 def detect(text: str, policy: dict[str, Any] | None = None, model: Any | None = None) -> list[Entity]:
-    """Trả danh sách thực thể nhạy cảm trong văn bản, sắp theo vị trí.
+    r"""Trả danh sách thực thể nhạy cảm trong văn bản, sắp theo vị trí.
 
     Vị trí tính trên normalize(text), không phải trên text truyền vào. Mọi bước sau
     (tô sáng, ẩn danh) phải dùng văn bản đã chuẩn hóa, nếu không sẽ lệch vị trí và lộ dữ liệu.
 
-    policy: cấu hình chính sách của phòng ban, hiện dùng hai khóa (định dạng chốt cùng backend ở VL13):
-        {"labels": [{"code": "MA_DU_AN", "prompt": "project code", "threshold": 0.5}],
+    policy: cấu hình chính sách của phòng ban (VL13):
+        {"labels": [{"code": "MA_DU_AN", "prompt": "project code", "threshold": 0.5}],   # mô hình
+         "regex": [{"code": "MA_DU_AN", "pattern": "PH-\d{4}-\d{3}"}],                 # D1, chạy bằng RE2
+         "keywords": [{"code": "MA_DU_AN", "terms": ["Phượng Hoàng"], "fold": True}],     # D2, luôn bắt
          "exclude": ["Tên công ty mình"]}
+    Nhãn regex và từ khóa chạy cả khi không có mô hình.
     model: mô hình NER theo giao diện ner.NerModel (ví dụ ner.GlinerModel). None thì chỉ chạy regex.
     """
     text = normalize(text)
     policy = policy or {}
     entities = _detect_regex(text)
+    if policy.get("regex"):
+        entities += detect_regex_rules(text, policy["regex"])
+    if policy.get("keywords"):
+        entities += detect_keywords(text, policy["keywords"])
     if model is not None:
         from .ner import detect_with_model, labels_from_policy
 

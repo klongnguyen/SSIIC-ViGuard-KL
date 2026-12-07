@@ -76,9 +76,9 @@ Q4–Q10 và các thuật toán mã hóa M1–M7 được chốt ngày 05/12/202
 | Mã | Việc | Phụ trách | Hạn | Tiêu chí xong | Trạng thái |
 |---|---|---|---|---|---|
 | VL11 | Màn hình quét: dán văn bản/tải .docx, tô sáng theo loại, bỏ chọn thực thể bắt dư | TV3 | 10/12 | Ảnh chụp màn hình với tài liệu mẫu | Chưa làm |
-| VL12* | Tích hợp đầu cuối engine ↔ backend ↔ web: quét → che → xuất (sao chép, tải tệp) (Q14) | TV2 + TV1 | 10/12 | Chạy hết luồng trên 3 tài liệu mẫu, không lỗi | Chưa làm |
-| VL13 | Chính sách: thêm/sửa nhãn bí mật, quét lại áp dụng ngay | TV2 (Claude làm, TV2 duyệt; C8 = a) | 10/12 | Thêm nhãn "Mã dự án mật" rồi quét lại thì nhãn mới được bắt | Phần lõi xong 06/12 (đạt tiêu chí khi có GLiNER); chờ chốt D1–D3 ở `phuong-an-vl13.md` (D4 thay bằng H3 ở `phuong-an-huong-a.md`) |
-| VL14 | Xử lý .docx: đoạn văn, bảng, đầu/chân trang, gộp run bị tách | TV1 | 10/12 | Tệp xuất ra giữ bố cục; thực thể vắt qua nhiều run vẫn được thay | Chưa làm |
+| VL12* | Tích hợp đầu cuối engine ↔ backend ↔ web: quét → che → xuất (sao chép, tải tệp) (Q14) | Trưởng nhóm (Claude làm) | 10/12 | Chạy hết luồng trên 3 tài liệu mẫu, không lỗi | Phần backend xong 07/12: `/api/files/scan`, `/api/files` (.docx), chạy thử trong Docker với GLiNER; còn phần web |
+| VL13 | Chính sách: thêm/sửa nhãn bí mật, quét lại áp dụng ngay | TV2 (Claude làm, TV2 duyệt; C8 = a) | 10/12 | Thêm nhãn "Mã dự án mật" rồi quét lại thì nhãn mới được bắt | Backend xong 07/12 theo D1 a (RE2), D2 g (từ khóa, không dấu), D3 c (bản nháp → quét thử → áp dụng); đạt tiêu chí cả khi không có GLiNER (nhờ ví dụ). Còn màn hình quản trị ở VL06 |
+| VL14 | Xử lý .docx: đoạn văn, bảng, đầu/chân trang, gộp run bị tách | Trưởng nhóm (Claude làm) | 10/12 | Tệp xuất ra giữ bố cục; thực thể vắt qua nhiều run vẫn được thay | Xong 07/12 (`engine/viguard_engine/docx_mask.py`): thêm hộp chữ, chú thích, bình luận, thay đổi được theo dõi, liên kết, chữ thay thế, siêu dữ liệu; từ chối macro, đối tượng nhúng, biểu đồ; Word mở lại được |
 | VL15 | Đăng nhập JWT, nhật ký thao tác cơ bản | TV2 (Claude làm, TV2 duyệt; C8 = a) | 10/12 | Không có token thì bị từ chối; mỗi lần quét ghi một dòng nhật ký | Xong 06/12, chờ TV2 duyệt (thêm chuỗi HMAC của M3 sớm hơn CK09) |
 | VL16 | Màn hình quản trị chính sách: thêm, sửa, bật/tắt nhãn | TV3 | 10/12 | Ảnh chụp màn hình | Chưa làm |
 | VL17 | Màn hình so sánh: văn bản gốc (tô sáng) và bản đã che, nút sao chép/tải về (Q14) | TV3 | 10/12 | Ảnh chụp màn hình với một hợp đồng mẫu | Chưa làm |

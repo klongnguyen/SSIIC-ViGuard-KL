@@ -1,0 +1,465 @@
+"""Che tệp .docx (việc VL14): thay thực thể bằng mã giữ chỗ, giữ nguyên bố cục, không để sót bản gốc.
+
+Đọc thẳng gói OOXML (zip + XML) bằng lxml thay vì python-docx, vì python-docx chỉ thấy thân bài:
+không thấy chữ trong hộp văn bản, chú thích cuối trang, bình luận, thay đổi được theo dõi, siêu dữ liệu.
+
+Những chỗ được che (cùng một giá trị nhận cùng một mã trên toàn tài liệu):
+  - Đoạn văn ở thân bài, bảng, hộp văn bản, đầu/chân trang, chú thích, bình luận. Thực thể vắt qua
+    nhiều run (Word hay tách "0912" và "345678" thành hai run) vẫn được thay: mã giữ chỗ đặt vào run đầu
+    (giữ định dạng run đó), phần còn lại bị xóa khỏi các run sau.
+  - Mã trường (HYPERLINK "mailto:..."), địa chỉ liên kết ngoài, chữ thay thế của hình, tên trong biến
+    tài liệu, tiêu đề, chủ đề, từ khóa của tệp, dữ liệu customXml gắn với nội dung.
+Những chỗ bị xóa hẳn:
+  - Thay đổi được theo dõi: phần đã xóa (vẫn nằm trong tệp dù không hiện) bị bỏ, phần chèn được chấp nhận.
+  - Tên tác giả, người sửa cuối, công ty, người quản lý; thuộc tính tùy biến; ảnh thu nhỏ trang đầu.
+Từ chối, không xuất (an toàn trước, H3/Q14): macro, đối tượng nhúng, biểu đồ, SmartArt, ActiveX,
+khối dựng sẵn, phần lạ không biết cách che, XML có DOCTYPE (chặn XXE, bom thực thể), zip quá lớn
+hoặc tên tệp lạ (chặn bom zip, đường dẫn ../).
+Không đọc được chữ trong hình ảnh: tài liệu có hình thì trả cảnh báo để người dùng tự kiểm tra.
+"""
+
+from __future__ import annotations
+
+import io
+import posixpath
+import re
+import unicodedata
+import zipfile
+from bisect import bisect_right
+from dataclasses import dataclass, field
+from typing import Callable
+from urllib.parse import unquote
+
+from .anonymize import plan_replacements
+from .detect import normalize
+from .entities import Entity, Mode
+
+try:
+    from lxml import etree
+except ImportError:  # pragma: no cover - báo rõ khi gọi, không làm hỏng import engine
+    etree = None
+
+# Giới hạn chống bom zip; tệp hợp đồng, báo giá thông thường nhỏ hơn rất nhiều
+MAX_MEMBERS = 1000
+MAX_MEMBER_BYTES = 50 << 20
+MAX_TOTAL_BYTES = 200 << 20
+
+W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+A = "http://schemas.openxmlformats.org/drawingml/2006/main"
+REL = "http://schemas.openxmlformats.org/package/2006/relationships"
+CT = "http://schemas.openxmlformats.org/package/2006/content-types"
+XML_NS = "http://www.w3.org/XML/1998/namespace"
+DOCX_MAIN = "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"
+HYPERLINK_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink"
+
+_TEXT_PARTS = re.compile(r"word/(document|header\d+|footer\d+|footnotes|endnotes|comments)\.xml")
+_PLAIN_XML = re.compile(r"word/(styles|stylesWithEffects|settings|webSettings|fontTable|numbering|commentsExtended"
+                        r"|commentsIds|commentsExtensible|people)\.xml|word/theme/theme\d+\.xml"
+                        r"|customXml/itemProps\d+\.xml")
+_CUSTOM_XML = re.compile(r"customXml/item\d+\.xml")
+_RELS = re.compile(r"(?:[^/]+/)*_rels/[^/]*\.rels")
+_MEDIA = re.compile(r"word/media/[^/]+")
+_FONTS = re.compile(r"word/fonts/[^/]+")
+_DROP = re.compile(r"docProps/(thumbnail\.\w+|custom\.xml)")
+_REFUSED = [
+    (re.compile(r"(?i).*vbaProject\.bin|.*vbaData\.xml"), "macro"),
+    (re.compile(r"word/embeddings/.*"), "đối tượng nhúng (OLE, bảng tính, tệp đính kèm)"),
+    (re.compile(r"word/charts/.*"), "biểu đồ"),
+    (re.compile(r"word/diagrams/.*"), "SmartArt"),
+    (re.compile(r"word/activeX/.*"), "điều khiển ActiveX"),
+    (re.compile(r"word/glossary/.*"), "khối dựng sẵn (glossary)"),
+]
+
+_PARA = {f"{{{W}}}p", f"{{{A}}}p"}
+_TEXT = {f"{{{W}}}t", f"{{{A}}}t"}
+_INSTR = f"{{{W}}}instrText"
+_FIXED = {f"{{{W}}}tab": "\t", f"{{{W}}}br": "\n", f"{{{W}}}cr": "\n", f"{{{W}}}noBreakHyphen": "-",
+          f"{{{A}}}br": "\n"}
+# Thuộc tính chứa chữ người dùng nhập: chữ thay thế của hình, mã trường, chú giải liên kết
+# alt: chữ thay thế của hình VML (bản dự phòng Word ghi kèm hộp chữ); string: chữ của watermark VML
+_TEXT_ATTRS = {"descr", "title", "tooltip", "instr", "string", "alt"}
+# Phần tử mà thuộc tính w:val là chữ người dùng nhập: biến tài liệu, tên/thẻ của vùng nội dung, ô biểu mẫu
+_VAL_TAGS = {f"{{{W}}}{t}" for t in ("docVar", "alias", "tag", "default", "helpText", "statusText",
+                                                "listEntry", "attr", "tblCaption", "tblDescription",
+                                                "connectString", "query")}
+# Thuộc tính chứa tên hay định danh người sửa (thay đổi được theo dõi, bình luận, people.xml): xóa hẳn
+_PERSON_ATTRS = {"author", "initials", "userId", "providerId"}
+_TRACKED_DROP = {f"{{{W}}}{t}" for t in ("del", "moveFrom", "rPrChange", "pPrChange", "sectPrChange",
+                                          "tblPrChange", "trPrChange", "tcPrChange", "tblGridChange",
+                                          "tblPrExChange", "numberingChange", "cellDel", "customXmlDelRangeStart",
+                                          "customXmlDelRangeEnd", "customXmlMoveFromRangeStart",
+                                          "customXmlMoveFromRangeEnd", "moveFromRangeStart", "moveFromRangeEnd")}
+_TRACKED_UNWRAP = {f"{{{W}}}ins", f"{{{W}}}moveTo"}
+_TRACKED_MARK = {f"{{{W}}}{t}" for t in ("moveToRangeStart", "moveToRangeEnd", "cellIns", "cellMerge")}
+_CORE_BLANK = {"creator", "lastModifiedBy"}
+_CORE_MASK = {"title", "subject", "description", "keywords", "category", "contentStatus", "identifier"}
+_APP_BLANK = {"Company", "Manager", "HyperlinkBase"}
+
+
+class DocxRejected(ValueError):
+    """Tệp không che an toàn được: từ chối thay vì xuất một bản che thiếu."""
+
+
+@dataclass
+class DocxResult:
+    content: bytes                          # tệp .docx đã che
+    text: str                               # chữ của tài liệu (đã chấp nhận thay đổi), dùng để xem trước
+    entities: list[Entity]                  # thực thể đã che, vị trí tính trên text
+    warnings: list[str] = field(default_factory=list)
+
+
+@dataclass
+class _Seg:
+    """Một đoạn chữ sửa được: nội dung một nút văn bản, hoặc giá trị một thuộc tính."""
+    el: object
+    attr: str | None
+    text: str
+    start: int = 0
+    edits: list[tuple[int, int, str]] = field(default_factory=list)
+
+
+def _local(tag: object) -> str:
+    return tag.split("}", 1)[-1] if isinstance(tag, str) else ""
+
+
+def _parser():
+    if etree is None:
+        raise RuntimeError("Cần cài lxml để xử lý tệp .docx (pip install -e 'engine[files]')")
+    # Không nạp DTD, không giải thực thể, không truy cập mạng; DOCTYPE còn bị chặn trước khi parse
+    return etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False, huge_tree=False,
+                           remove_comments=False)
+
+
+def _parse(name: str, data: bytes):
+    head = data[:4]
+    if head.startswith((b"\xff\xfe", b"\xfe\xff")) or b"\x00" in data[:200]:
+        raise DocxRejected(f"Phần {name} không mã hóa UTF-8")
+    if re.search(rb"<!DOCTYPE|<!ENTITY", data, re.IGNORECASE):
+        raise DocxRejected(f"Phần {name} có khai báo DOCTYPE/ENTITY (không có trong tệp Word hợp lệ)")
+    try:
+        return etree.fromstring(data, _parser())
+    except etree.XMLSyntaxError:
+        raise DocxRejected(f"Phần {name} không phải XML hợp lệ") from None
+
+
+def _serialize(root) -> bytes:
+    return etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
+
+
+class _Package:
+    def __init__(self, data: bytes) -> None:
+        try:
+            zf = zipfile.ZipFile(io.BytesIO(data))
+        except (zipfile.BadZipFile, ValueError):
+            raise DocxRejected("Tệp không phải .docx (không đọc được gói zip; tệp đặt mật khẩu cũng không mở được)") from None
+        infos = zf.infolist()
+        if len(infos) > MAX_MEMBERS:
+            raise DocxRejected("Tệp có quá nhiều thành phần")
+        names, total = set(), 0
+        for i in infos:
+            n = i.filename.rstrip("/") if i.is_dir() else i.filename
+            if (not n or n.startswith("/") or "\\" in n or ".." in n.split("/") or n in names
+                    or posixpath.normpath(n) != n):
+                raise DocxRejected("Tên thành phần trong gói không hợp lệ")
+            names.add(n)
+            total += i.file_size
+            if i.file_size > MAX_MEMBER_BYTES or total > MAX_TOTAL_BYTES:
+                raise DocxRejected("Tệp giải nén quá lớn")
+        self.order = [i.filename for i in infos if not i.is_dir()]
+        self.raw: dict[str, bytes] = {}
+        total = 0
+        for i in infos:
+            if i.is_dir():
+                continue
+            try:
+                with zf.open(i) as f:  # đọc có giới hạn: kích thước khai báo trong zip có thể bị làm giả
+                    blob = f.read(MAX_MEMBER_BYTES + 1)
+            except (RuntimeError, NotImplementedError, zipfile.BadZipFile, EOFError, OSError):
+                raise DocxRejected("Không đọc được thành phần trong gói (mã hóa hoặc hỏng)") from None
+            total += len(blob)
+            if len(blob) > MAX_MEMBER_BYTES or total > MAX_TOTAL_BYTES:
+                raise DocxRejected("Tệp giải nén quá lớn")
+            self.raw[i.filename] = blob
+        self.xml: dict[str, object] = {}
+
+    def tree(self, name: str):
+        if name not in self.xml:
+            self.xml[name] = _parse(name, self.raw[name])
+        return self.xml[name]
+
+    def drop(self, name: str) -> None:
+        """Bỏ một phần khỏi gói, cùng quan hệ trỏ tới nó và khai báo kiểu nội dung."""
+        self.raw.pop(name, None)
+        self.xml.pop(name, None)
+        self.order = [n for n in self.order if n != name]
+        for rels in [n for n in self.order if _RELS.fullmatch(n)]:
+            root, base = self.tree(rels), _rels_base(rels)
+            for r in list(root):
+                if r.get("TargetMode") != "External" and _resolve(base, r.get("Target", "")) == name:
+                    root.remove(r)
+        ct = self.tree("[Content_Types].xml")
+        for o in list(ct):
+            if _local(o.tag) == "Override" and o.get("PartName", "").lstrip("/") == name:
+                ct.remove(o)
+
+    def save(self) -> bytes:
+        out = io.BytesIO()
+        with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+            first = ["[Content_Types].xml"] + [n for n in self.order if n != "[Content_Types].xml"]
+            for n in first:
+                z.writestr(n, _serialize(self.xml[n]) if n in self.xml else self.raw[n])
+        return out.getvalue()
+
+
+def _rels_base(rels_name: str) -> str:
+    folder, file = rels_name.rsplit("_rels/", 1)
+    return posixpath.join(folder, file[:-len(".rels")])
+
+
+def _resolve(source: str, target: str) -> str:
+    if target.startswith("/"):
+        return target.lstrip("/")
+    return posixpath.normpath(posixpath.join(posixpath.dirname(source), target))
+
+
+class _Doc:
+    """Gói đã kiểm tra, đã dọn thay đổi được theo dõi và siêu dữ liệu; chữ được gom thành các đơn vị."""
+
+    def __init__(self, data: bytes) -> None:
+        self.pkg = _Package(data)
+        self.warnings: list[str] = []
+        self.units: list[list[_Seg | str]] = []
+        self._check_parts()
+        self._collect()
+
+    def _check_parts(self) -> None:
+        pkg = self.pkg
+        if "[Content_Types].xml" not in pkg.raw or "word/document.xml" not in pkg.raw:
+            raise DocxRejected("Tệp không phải tài liệu Word (.docx)")
+        ct = pkg.tree("[Content_Types].xml")
+        main = next((o.get("ContentType") for o in ct if o.get("PartName") == "/word/document.xml"), None)
+        if main != DOCX_MAIN:
+            raise DocxRejected("Chỉ nhận tài liệu .docx thường (không nhận .docm có macro, mẫu .dotx)")
+        refused, unknown = set(), []
+        for n in pkg.order:
+            reason = next((why for rx, why in _REFUSED if rx.fullmatch(n)), None)
+            if reason:
+                refused.add(reason)
+            elif not (n == "[Content_Types].xml" or _RELS.fullmatch(n) or _TEXT_PARTS.fullmatch(n)
+                      or _PLAIN_XML.fullmatch(n) or _CUSTOM_XML.fullmatch(n) or _MEDIA.fullmatch(n)
+                      or _FONTS.fullmatch(n) or _DROP.fullmatch(n) or n in ("docProps/core.xml", "docProps/app.xml")):
+                unknown.append(n)
+        if refused:
+            raise DocxRejected("Tệp có " + ", ".join(sorted(refused)) + ": ViGuard chưa che được nội dung này. "
+                               "Hãy xóa khỏi tài liệu (hoặc dán thành ảnh đã kiểm tra) rồi thử lại.")
+        if unknown:
+            raise DocxRejected("Tệp có thành phần ViGuard chưa biết cách che: " + ", ".join(unknown[:5]))
+        media = [n for n in pkg.order if _MEDIA.fullmatch(n)]
+        if media:
+            self.warnings.append(f"Tài liệu có {len(media)} hình ảnh: ViGuard không đọc chữ trong hình. "
+                                 "Hãy tự kiểm tra hình không chứa thông tin cần che.")
+
+    # --- Gom chữ ---
+
+    def _collect(self) -> None:
+        pkg = self.pkg
+        for n in list(pkg.order):
+            if _DROP.fullmatch(n):
+                pkg.drop(n)
+                self.warnings.append("Đã bỏ " + ("ảnh thu nhỏ trang đầu" if "thumbnail" in n
+                                                 else "thuộc tính tùy biến của tệp") + ".")
+        tracked = 0
+        for n in pkg.order:
+            if _TEXT_PARTS.fullmatch(n):
+                tracked += self._accept_changes(pkg.tree(n))
+        if tracked:
+            self.warnings.append(f"Đã chấp nhận {tracked} thay đổi được theo dõi (phần đã xóa bị bỏ hẳn khỏi tệp).")
+        for n in pkg.order:
+            if n.endswith(".xml") and n != "[Content_Types].xml" and not _RELS.fullmatch(n):
+                self._strip_people(pkg.tree(n))
+        for n in pkg.order:
+            if _TEXT_PARTS.fullmatch(n):
+                self._paragraphs(pkg.tree(n))
+        for n in pkg.order:
+            if _TEXT_PARTS.fullmatch(n) or n == "word/settings.xml":
+                self._attributes(pkg.tree(n))
+        for n in pkg.order:
+            if _CUSTOM_XML.fullmatch(n):
+                for el in pkg.tree(n).iter():
+                    if isinstance(el.tag, str) and el.text and el.text.strip() and len(el) == 0:
+                        self._unit([_Seg(el, None, el.text)])
+            elif _RELS.fullmatch(n):
+                self._relationships(pkg.tree(n))
+        self._properties()
+
+    @staticmethod
+    def _accept_changes(root) -> int:
+        count = 0
+        for el in list(root.iter(*_TRACKED_DROP, *_TRACKED_MARK)):
+            if el.getparent() is not None:
+                count += el.tag in _TRACKED_DROP and _local(el.tag) in ("del", "moveFrom")
+                el.getparent().remove(el)
+        for el in list(root.iter(*_TRACKED_UNWRAP)):
+            parent = el.getparent()
+            if parent is None:
+                continue
+            i = parent.index(el)
+            for child in list(el):
+                parent.insert(i, child)
+                i += 1
+            parent.remove(el)
+            count += 1
+        # Dấu xóa đoạn văn (w:rPr/w:del đã bỏ ở trên); w:delText chỉ nằm trong w:del nên cũng đã bỏ
+        return count
+
+    @staticmethod
+    def _strip_people(root) -> None:
+        for el in root.iter():
+            for k in list(el.attrib):
+                if _local(k) in _PERSON_ATTRS:
+                    el.set(k, "")
+
+    def _unit(self, pieces: list[_Seg | str]) -> None:
+        if any(isinstance(p, _Seg) and p.text for p in pieces):
+            self.units.append(pieces)
+
+    def _paragraphs(self, root) -> None:
+        groups: dict[object, tuple[list, list]] = {}
+        for el in root.iter():
+            tag = el.tag
+            if tag not in _TEXT and tag != _INSTR and tag not in _FIXED:
+                continue
+            p = el.getparent()
+            while p is not None and p.tag not in _PARA:
+                p = p.getparent()
+            shown, instr = groups.setdefault(p if p is not None else el, ([], []))
+            if tag in _FIXED:
+                shown.append(_FIXED[tag])
+            elif el.text:
+                (instr if tag == _INSTR else shown).append(_Seg(el, None, el.text))
+        for shown, instr in groups.values():
+            self._unit(shown)
+            self._unit(instr)  # mã trường tách riêng: không dính vào chữ hiển thị khi nhận diện
+
+    def _attributes(self, root) -> None:
+        for el in root.iter():
+            if not isinstance(el.tag, str):
+                continue
+            for k, v in el.attrib.items():
+                if v and (_local(k) in _TEXT_ATTRS or (el.tag in _VAL_TAGS and k == f"{{{W}}}val")):
+                    self._unit([_Seg(el, k, v)])
+
+    def _relationships(self, root) -> None:
+        for r in root:
+            if r.get("TargetMode") != "External":
+                continue
+            if r.get("Type") == HYPERLINK_REL:
+                target = r.get("Target", "")
+                self._unit([_Seg(r, "Target", unquote(target))])
+            else:  # đường dẫn mẫu, hình liên kết ngoài: có thể chứa tên người dùng trong đường dẫn máy
+                r.set("Target", "about:blank")
+
+    def _properties(self) -> None:
+        pkg = self.pkg
+        if "docProps/core.xml" in pkg.raw:
+            for el in pkg.tree("docProps/core.xml"):
+                name = _local(el.tag)
+                if name in _CORE_BLANK:
+                    el.text = ""
+                elif name in _CORE_MASK and el.text:
+                    self._unit([_Seg(el, None, el.text)])
+        if "docProps/app.xml" in pkg.raw:
+            for el in pkg.tree("docProps/app.xml").iter():
+                name = _local(el.tag)
+                if name in _APP_BLANK:
+                    el.text = ""
+                elif name == "lpstr" and el.text:
+                    self._unit([_Seg(el, None, el.text)])
+
+    # --- Chữ toàn tài liệu và áp dụng thay thế ---
+
+    def build_text(self) -> str:
+        parts, pos = [], 0
+        self.segs: list[_Seg] = []
+        for i, unit in enumerate(self.units):
+            if i:
+                parts.append("\n")
+                pos += 1
+            for p in unit:
+                if isinstance(p, _Seg):
+                    p.text = unicodedata.normalize("NFC", p.text)
+            if not unicodedata.is_normalized("NFC", "".join(p.text if isinstance(p, _Seg) else p for p in unit)):
+                # Dấu thanh tách sang run khác: gộp chữ của đơn vị vào nút đầu (mất định dạng riêng từng run)
+                segs = [p for p in unit if isinstance(p, _Seg)]
+                merged = unicodedata.normalize("NFC", "".join(s.text for s in segs))
+                for s in segs:
+                    s.text = merged if s is segs[0] else ""
+                    self._write(s, s.text)
+                unit[:] = segs
+            for p in unit:
+                text = p.text if isinstance(p, _Seg) else p
+                if isinstance(p, _Seg):
+                    p.start = pos
+                    self.segs.append(p)
+                parts.append(text)
+                pos += len(text)
+        self.text = "".join(parts)
+        return self.text
+
+    def apply(self, entities: list[Entity], mode: Mode) -> None:
+        plan, _ = plan_replacements(self.text, entities, mode)
+        starts = [s.start for s in self.segs]
+        for e, code in plan:
+            i = max(bisect_right(starts, e.start) - 1, 0)
+            placed = False
+            while i < len(self.segs) and self.segs[i].start < e.end:
+                s = self.segs[i]
+                lo, hi = max(e.start, s.start) - s.start, min(e.end, s.start + len(s.text)) - s.start
+                if lo < hi:
+                    s.edits.append((lo, hi, "" if placed else code))
+                    placed = True
+                i += 1
+            if not placed:
+                raise ValueError(f"Không đặt được mã cho thực thể {e.type} tại {e.start}")
+        for s in self.segs:
+            if s.edits:
+                t = s.text
+                for lo, hi, rep in sorted(s.edits, reverse=True):
+                    t = t[:lo] + rep + t[hi:]
+                self._write(s, t)
+
+    @staticmethod
+    def _write(s: _Seg, value: str) -> None:
+        if s.attr is not None:
+            s.el.set(s.attr, value)
+            return
+        s.el.text = value
+        if s.el.tag == f"{{{W}}}t" or s.el.tag == _INSTR:
+            s.el.set(f"{{{XML_NS}}}space", "preserve")
+
+
+def read_docx(data: bytes) -> tuple[str, list[str]]:
+    """Chữ của tài liệu (đã chấp nhận thay đổi được theo dõi) và cảnh báo, để quét, tô sáng trước khi xuất.
+
+    Vị trí thực thể tính trên chữ này khớp với mask_docx của cùng tệp (người dùng bỏ chọn rồi xuất).
+    """
+    doc = _Doc(data)
+    return doc.build_text(), doc.warnings
+
+
+def docx_text(data: bytes) -> str:
+    return read_docx(data)[0]
+
+
+def mask_docx(data: bytes, find: Callable[[str], list[Entity]], mode: Mode = Mode.REVERSIBLE) -> DocxResult:
+    """Che tệp .docx.
+
+    find nhận chữ toàn tài liệu (như docx_text trả về, đã chuẩn hóa NFC) và trả thực thể cần che:
+    thường là lambda t: detect(t, policy, model), hoặc danh sách người dùng đã duyệt trên bản xem trước.
+    Báo DocxRejected nếu tệp không che an toàn được, ValueError nếu thực thể không khớp chữ.
+    """
+    doc = _Doc(data)
+    text = doc.build_text()
+    entities = find(text)
+    doc.apply(entities, mode)
+    return DocxResult(doc.pkg.save(), text, list(entities), doc.warnings)
