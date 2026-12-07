@@ -35,7 +35,7 @@ Phiên bản lấy từ `constraints.txt` và [tai-nguyen.md](tai-nguyen.md).
 | `python-multipart` | 0.0.34 | Q5.3 = b | Biểu mẫu đăng nhập OAuth2 | **Đang dùng** |
 | Chuỗi HMAC-SHA256, khóa dẫn xuất từ KEK bằng HKDF | thư viện chuẩn `hmac`, `hashlib` | M3 = b | Nhật ký kiểm toán chống sửa | **Đang dùng** (làm sớm hơn CK09) |
 | Chỉ nghe 127.0.0.1 | | Q5.2 | API và CSDL tới khi có TLS | **Đang dùng** |
-| Tắt khôi phục mặc định (`VIGUARD_ENABLE_RESTORE`) | | H2 = a | Không giữ giá trị gốc sau khi che | **Che–xuất, chưa làm** (việc kế tiếp) |
+| Tắt khôi phục mặc định (`VIGUARD_ENABLE_RESTORE`) | | H2 = a | Không giữ giá trị gốc sau khi che | **Đang dùng** (07/12) |
 | Caddy, TLS 1.3, CA nội bộ | | M6 = a | HTTPS khi nhiều máy trong LAN dùng chung (CK17) | **Che–xuất, chưa làm** (Beta; cần khi demo nhiều máy) |
 | Phân quyền 3 vai trò | | CK01 | Staff, PolicyAdmin, SysAdmin | **Che–xuất, chưa làm** (Beta) |
 | AES-256-GCM + AAD (`cryptography`) | 50.0.2 | M1 = a | Mã hóa bảng ánh xạ (CK05) | **Giai đoạn LLM**. Thư viện đã ghim nhưng chưa code nào dùng |
@@ -49,7 +49,7 @@ Phiên bản lấy từ `constraints.txt` và [tai-nguyen.md](tai-nguyen.md).
 | Regex (thư viện chuẩn `re`) + kiểm tra hợp lệ tự viết | | Q2, Q3, Q4 | CCCD (mã tỉnh), SĐT, email, MST, STK, số thẻ (VL07) | **Đang dùng**. `python-stdnum` chỉ dùng để đối chiếu thuật toán MST, không phải phụ thuộc |
 | Chuẩn hóa Unicode NFC | thư viện chuẩn `unicodedata` | Q1 | Tránh lệch vị trí, lọt dữ liệu | **Đang dùng** |
 | GLiNER `gliner_multi-v2.1` (+ tokenizer `mdeberta-v3-base`) | gliner 0.2.30, torch 2.15.0, transformers 5.22.2 | Q10 = a | Họ tên, địa chỉ, tổ chức, nhãn tùy biến (VL09); chạy ngoại tuyến `HF_HUB_OFFLINE=1` | **Đang dùng** |
-| Mã theo loại có đánh số `[HO_TEN_1]` | | H1 = a | Dạng bản che | **Đang dùng** (chế độ `reversible` của engine; chỉ cần thôi lưu bảng ánh xạ theo H2) |
+| Mã theo loại có đánh số `[HO_TEN_1]` | | H1 = a | Dạng bản che | **Đang dùng** (chế độ `reversible` của engine; backend không lưu bảng ánh xạ theo H2) |
 | Chính sách theo phòng ban, mã nhãn từ tên | | Q6 = c, Q7 = b | Nhãn bí mật tùy biến (VL13) | **Đang dùng** (phần lõi) |
 | RE2 (`google-re2`) | | D1, đề xuất a | Regex do quản trị viên nhập, chống ReDoS | **Chờ chốt** D1 |
 | Từ khóa + biến thể không dấu, so khớp nhiều từ khóa cùng lúc (Aho-Corasick) | Chưa chọn thư viện | D2, đề xuất g | Danh sách ví dụ của nhãn | **Chờ chốt** D2 |
@@ -72,14 +72,14 @@ Phiên bản lấy từ `constraints.txt` và [tai-nguyen.md](tai-nguyen.md).
 | Vite + React + TypeScript + Tailwind, react-router | 8.4.1, 19.3.1, 7.0.2, 4.3.5, 7.18.7 | Kế hoạch (VL06) | Đăng nhập, quét, chính sách, so sánh bản gốc và bản che (VL06, VL11, VL16, VL17) | **Che–xuất, chưa làm** (TV3) |
 | recharts | 3.11.3 | Kế hoạch (CK14) | Dashboard thống kê kiểm toán | **Che–xuất, chưa làm** (GĐ5) |
 | Docker Compose: db + api | Docker 29.9.3 | Kế hoạch | Chạy hệ thống | **Đang dùng** (bản khung) |
-| Docker Compose đủ db + api + web, ngoại tuyến, mô hình nằm sẵn | | Kế hoạch (VL18) | Demo không cần Internet | **Che–xuất, chưa làm** (Claude, việc tiếp theo) |
+| Docker Compose db + api, ngoại tuyến, mô hình gắn chỉ đọc; torch bản CPU | image 2 GB | Kế hoạch (VL18) | Demo không cần Internet | **Đang dùng** (07/12); service web chờ VL06 |
 | Git hook pre-commit, GitGuardian | | Quy trình nhóm | Bắt buộc ghi nhật ký; chặn chuỗi bí mật | **Đang dùng** |
 
 ## 6. Giai đoạn LLM (làm sau phần che–xuất)
 
 | Công nghệ | Chốt ở | Dùng cho | Trạng thái |
 |---|---|---|---|
-| Khôi phục giá trị gốc (`restore()` trong engine, `/api/restore`) | Q14, H2 = a | Thay mã giả trong câu trả lời của AI bằng giá trị thật | **Giai đoạn LLM**. Code đã có, sẽ tắt mặc định |
+| Khôi phục giá trị gốc (`restore()` trong engine, `/api/restore`) | Q14, H2 = a | Thay mã giả trong câu trả lời của AI bằng giá trị thật | **Giai đoạn LLM**. Code đã có, tắt mặc định (H2) |
 | Bảng ánh xạ mã hóa trong PostgreSQL (`Encrypted_Mappings`) | Q8 → CK05, M1, M2 | Lưu phiên khôi phục an toàn | **Giai đoạn LLM** |
 | Tiện ích Chrome, Manifest V3 | CK08 | Che khi dán vào ChatGPT/Gemini, khôi phục câu trả lời | **Giai đoạn LLM** (nêu là hướng phát triển ở hồ sơ Vòng Loại) |
 | LLM Gateway tương thích OpenAI (`/v1/chat/completions`) | CK11 | Ứng dụng nội bộ chỉ đổi `base_url` | **Giai đoạn LLM** |

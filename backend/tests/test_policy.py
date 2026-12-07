@@ -86,8 +86,7 @@ def test_new_rule_applies_on_next_scan(as_admin, model, audit_log):
 
     anon = client.post("/api/anonymize", json={"text": TEXT}).json()
     assert "[MA_DU_AN_MAT_1]" in anon["text"] and "PRJ-ALPHA" not in anon["text"]
-    back = client.post("/api/restore", json={"session_id": anon["session_id"], "text": anon["text"]}).json()
-    assert back["text"] == TEXT and back["unresolved"] == []
+    assert anon["session_id"] is None  # hướng A: che một chiều, không giữ giá trị gốc (H2)
 
     create = next(r for r in audit_log.records if r.action == "policy_rule_create")
     assert create.decision == r.json()["rule_id"]

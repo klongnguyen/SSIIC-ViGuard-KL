@@ -7,12 +7,16 @@ Mặc định mỗi test chạy như đã đăng nhập (tài khoản Staff gi�
 
 from __future__ import annotations
 
+import os
 import secrets
 import uuid
 
 import pytest
 
-from app import auth
+# Test chạy với cấu hình mặc định (khôi phục tắt, H2) dù máy đang đặt biến này; test nào cần thì dùng restore_on
+os.environ.pop("VIGUARD_ENABLE_RESTORE", None)
+
+from app import auth, main
 from app.audit import AuditRecord, get_audit_sink
 from app.auth import CurrentUser, UserRecord, current_user, get_user_store
 from app.main import app
@@ -105,6 +109,19 @@ def policies() -> MemoryPolicies:
 @pytest.fixture
 def audit_log() -> MemoryAudit:
     return MemoryAudit()
+
+
+@pytest.fixture
+def restore_on(monkeypatch):
+    """Bật khôi phục như khi đặt VIGUARD_ENABLE_RESTORE=true (CK08), trả app về trạng thái tắt sau test."""
+    routes = list(app.router.routes)
+    monkeypatch.setattr(main, "RESTORE_ENABLED", True)
+    app.include_router(main.restore_router)
+    app.openapi_schema = None
+    yield
+    app.router.routes[:] = routes
+    app.openapi_schema = None
+    main._SESSIONS.clear()
 
 
 @pytest.fixture(autouse=True)

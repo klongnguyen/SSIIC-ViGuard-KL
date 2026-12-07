@@ -5,6 +5,80 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 07/12/2026: VL18 phần db + api: chạy toàn hệ thống bằng Docker, không cần mạng
+
+| | |
+|---|---|
+| Nhánh | `feat/VL18-docker` (tách từ `feat/VL13-chinh-sach`, vì cần H2) |
+| File | `deploy/docker-compose.yml`, `deploy/api.Dockerfile`, `deploy/api-entrypoint.sh` (mới), `deploy/tao_bi_mat.py` (mới), `deploy/README.md` (mới), `.dockerignore` (mới), `.gitattributes` (mới), `README.md`, `docs/ke-hoach-trien-khai.md`, `docs/cong-nghe-theo-giai-doan.md` |
+
+**Làm gì:**
+- Image api cài torch **bản CPU** (bản mặc định trên PyPI kéo theo thư viện CUDA vài GB) và engine có GLiNER, theo `constraints.txt`. Image 2 GB.
+- Mô hình **gắn chỉ đọc** từ `ViGuard-tai-nguyen/mo-hinh` thay vì đóng gói vào image như kế hoạch ghi: image nhỏ hơn, tệp mô hình không bị phát tán cùng image. Đổi đường dẫn bằng `VIGUARD_MODEL_DIR`.
+- Khởi động tự chạy `alembic upgrade head` rồi uvicorn 1 worker. Healthcheck cho cả db và api; api chờ db sẵn sàng.
+- `tao_bi_mat.py` sinh `deploy/.env` (mật khẩu CSDL, `JWT_SECRET`) và `deploy/secrets/viguard_kek`, quyền 600, không ghi đè tệp đã có, không in bí mật.
+
+**Bảo mật:**
+- Phát hiện: repo **không có `.dockerignore`**, nên khi build, Docker nhận cả thư mục repo, gồm `.venv` và tệp `.env`, khóa nếu có. Thêm `.dockerignore` dạng danh sách cho phép (chỉ `constraints.txt`, `engine/`, `backend/`, script khởi động).
+- CSDL **không mở cổng nào ra máy chủ** (trước đây mở `127.0.0.1:5432`); dữ liệu ở volume có tên thay vì thư mục gắn.
+- Container api: người dùng không phải root, `no-new-privileges`, bỏ mọi capability, hệ thống tệp chỉ đọc (chỉ `/tmp` ghi được); `HF_HUB_OFFLINE=1`, tắt telemetry; `VIGUARD_ENABLE_RESTORE=false`.
+- `.gitattributes` giữ LF cho `*.sh`: clone trên Windows (`core.autocrlf=true`) sẽ đổi sang CRLF và làm script khởi động hỏng trong container Linux.
+
+**Kiểm chứng (chạy thật trên Docker Desktop 29.9.3):**
+- `docker compose up`: api "healthy" sau khoảng 30 giây; `/health` trả `model: gliner_multi-v2.1`, `db: ok`.
+- Đủ luồng qua API: tạo tài khoản bằng `app.cli`, đăng nhập, quét (GLiNER bắt HO_TEN, TO_CHUC; regex bắt CCCD, SĐT), thêm nhãn "Mã dự án mật" rồi quét lại thì bắt được (tiêu chí VL13), che trả `session_id` null, `/api/restore` trả 404 và không có trong OpenAPI, không có vé thì 401.
+- Nhật ký trong PostgreSQL chỉ có số lượng; tìm CCCD, SĐT, tên, mã dự án trong nhật ký: 0 dòng.
+- **Không mạng:** container `--network none --read-only` nạp mô hình và che đúng: "ông [HO_TEN_1] (CCCD [CCCD_1], SĐT [SDT_1]) và [TO_CHUC_1]".
+- Xóa CSDL kiểm thử sau khi thử (`docker compose down -v`).
+
+**Ghi nhận, chưa xử lý:** transformers 5.22.2 cảnh báo tokenizer `mdeberta-v3-base` "incorrect regex pattern" (gợi ý `fix_mistral_regex=True`). Kết quả che vẫn đúng; cần TV1 kiểm tra cảnh báo này có ảnh hưởng Recall không khi đo VL19.
+
+**Còn lại của VL18:** service web khi có VL06 (phục vụ bản build tĩnh, chuyển `/api` tới api cùng nguồn).
+
+---
+
+## 07/12/2026: Q15 = c (lai), g1: tài liệu xử lý trên máy trạm, máy chủ quản trị chỉ giữ chính sách và nhật ký
+
+| | |
+|---|---|
+| Nhánh | `feat/VL13-chinh-sach` |
+| File | `docs/phuong-an-nen-tang.md` (mới), `docs/ke-hoach-trien-khai.md` |
+
+- Trưởng nhóm nghiêng về ứng dụng chạy trên máy vì mục tiêu bảo vệ thông tin doanh nghiệp. Tài liệu tách hai câu hỏi: nội dung được xử lý ở đâu (quyết định bảo mật) và giao diện hiển thị bằng gì.
+- Bốn phương án: a web tập trung nội bộ (hiện tại), b ứng dụng độc lập, c lai (máy trạm xử lý tài liệu, máy chủ quản trị chỉ giữ chính sách và nhật ký số lượng), d nhận diện trong trình duyệt (không khả thi với GLiNER). Năm cách làm giao diện g1–g5.
+- Đề xuất c theo hai bước: Vòng Loại chạy cùng một máy như demo hiện tại; Beta tách máy chủ quản trị, đóng gói tệp cài đặt có ký số.
+- **Trưởng nhóm chốt Q15 c, g1 (07/12).** Chưa đổi code.
+
+---
+
+## 07/12/2026: H2 = a, tắt khôi phục mặc định: che xong không giữ giá trị gốc
+
+| | |
+|---|---|
+| Nhánh | `feat/VL13-chinh-sach` |
+| File | `backend/app/main.py`, `backend/tests/conftest.py`, `backend/tests/test_api.py`, `test_auth.py`, `test_policy.py`, `test_gd1.py`, `.env.example`, `docs/openapi.yaml`, `docs/phuong-an-huong-a.md`, `docs/cong-nghe-theo-giai-doan.md` |
+
+**Lỗi gì:** `/api/anonymize` mặc định chế độ `reversible`, mỗi lần che giữ giá trị gốc (họ tên, CCCD, SĐT...) trong RAM 24 giờ để phục vụ `/api/restore`.
+
+**Vì sao sai:** theo Q14 (hướng A) Vòng Loại không khôi phục, nên việc giữ này không phục vụ ai nhưng vẫn là chỗ có thể lộ dữ liệu (lỗi trong backend, bản dump bộ nhớ, máy chủ bị chiếm).
+
+**Sửa:**
+- Biến `VIGUARD_ENABLE_RESTORE`, đọc một lần khi khởi động, **mặc định tắt**. Nhận true/false, 1/0, yes/no, on/off; giá trị khác (ví dụ gõ sai "ture") thì backend dừng khởi động, không lặng lẽ thành bật hay tắt.
+- Khi tắt: `/api/restore` không được đăng ký (gọi vào nhận 404, không có trong `/openapi.json`); `/api/anonymize` không lưu phiên, `session_id` và `expires_at` luôn null. Bản che vẫn dùng mã theo loại có đánh số `[HO_TEN_1]` (H1 = a); bảng ánh xạ chỉ tồn tại trong lúc xử lý một yêu cầu.
+- Khi bật (để dành CK08): hoạt động như cũ, backend ghi cảnh báo vào log lúc khởi động.
+- `/api/restore` chuyển vào `restore_router`, chỉ gắn vào app khi bật.
+- Thông báo 422 khi gửi `action_mode = redact` cho nhãn đổi thành "mọi nhãn che như nhau (H3)" thay vì "chờ chốt D4".
+- `.env.example` thêm `VIGUARD_ENABLE_RESTORE=false`; ghi chú `MAPPING_TTL_HOURS` chưa được code đọc (TTL đặt cứng 24 giờ, để CK05).
+
+**Test:**
+- Mới: mặc định không có phiên nào được lưu, `/api/restore` trả 404 và không có trong OpenAPI, bản che có `[EMAIL_1]`; đọc biến đúng với 7 giá trị; gõ sai thì dừng khởi động.
+- Fixture `restore_on` trong `conftest.py` bật khôi phục cho các test cũ của luồng khôi phục (giữ cho CK08) rồi trả app về trạng thái tắt. `conftest.py` xóa biến `VIGUARD_ENABLE_RESTORE` trước khi nạp app, để test luôn chạy với cấu hình mặc định.
+- Test vé hết hạn chuyển từ `/api/restore` sang `/api/scan`; tiêu chí nghiệm thu VL13 kiểm tra thêm `session_id` là null.
+- Kiểm tra tay: khởi động với biến trống thì không có route, với `true` thì có, với `ture` thì báo lỗi.
+- Kết quả: engine 47 qua; backend 62 qua, 3 bỏ qua khi không có PostgreSQL; **65 qua với PostgreSQL 16 thật** (`docker run postgres:16`, `TEST_DATABASE_URL`).
+
+---
+
 ## 07/12/2026: Chốt H1 a, H2 a, H3 a; thêm bảng công nghệ theo giai đoạn
 
 | | |

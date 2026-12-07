@@ -1,8 +1,10 @@
 """ViGuard backend (module M4) – bản khung.
 
 Các endpoint bám theo docs/openapi.yaml để giao diện (M7) và tiện ích (M8)
-tích hợp được ngay. Bảng ánh xạ hiện lưu tạm trong bộ nhớ; các việc còn lại:
-  - VL05: PostgreSQL (lược đồ và kết nối ở app/db.py, app/models.py; Vòng Loại vẫn giữ ánh xạ trong RAM, Q8)
+tích hợp được ngay. Theo Q14 (hướng A) và H2 = a (docs/phuong-an-huong-a.md), Vòng Loại che một chiều:
+khôi phục tắt mặc định (VIGUARD_ENABLE_RESTORE), khi tắt thì không có /api/restore và không lưu bảng ánh xạ.
+Các việc còn lại:
+  - VL05: PostgreSQL (lược đồ và kết nối ở app/db.py, app/models.py)
   - VL13 (phần lõi đã làm, app/policy.py): chính sách theo phòng ban; CK13: phiên bản, bản nháp
   - VL15 (đã làm, app/auth.py, app/audit.py): đăng nhập JWT, mọi API cần vé, mỗi thao tác một dòng nhật ký
   - CK01, CK05, CK09: phân quyền đầy đủ và refresh token, mã hóa phong bì, giao diện kiểm tra chuỗi băm
@@ -19,7 +21,7 @@ from datetime import datetime, timedelta, timezone
 from functools import partial
 from typing import Any, AsyncIterator, Literal
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
@@ -78,8 +80,28 @@ async def validation_error(request: Request, exc: RequestValidationError) -> JSO
     detail = [{"type": e.get("type"), "loc": list(e.get("loc", ())), "msg": e.get("msg")} for e in exc.errors()]
     return JSONResponse(status_code=422, content={"detail": detail})
 
+_TRUE, _FALSE = {"1", "true", "yes", "on"}, {"", "0", "false", "no", "off"}
+
+
+def restore_enabled_from_env() -> bool:
+    """Đọc VIGUARD_ENABLE_RESTORE (H2 = a). Mặc định tắt: Vòng Loại không khôi phục (Q14).
+
+    Giá trị không nhận ra thì dừng khởi động: gõ sai (ví dụ "ture") không được lặng lẽ thành bật hay tắt.
+    """
+    raw = os.environ.get("VIGUARD_ENABLE_RESTORE", "").strip().lower()
+    if raw in _TRUE:
+        return True
+    if raw in _FALSE:
+        return False
+    raise RuntimeError("VIGUARD_ENABLE_RESTORE chỉ nhận true/false (hoặc 1/0, yes/no, on/off)")
+
+
+# Đọc một lần khi khởi động. Tắt: /api/restore không được đăng ký, /api/anonymize không lưu giá trị gốc;
+# bảng ánh xạ chỉ tồn tại trong lúc xử lý một yêu cầu. Bật lại khi làm tiện ích Chrome (CK08).
+RESTORE_ENABLED = restore_enabled_from_env()
+
 TTL = timedelta(hours=24)
-# phiên -> (bảng ánh xạ, hạn dùng, user_id chủ phiên). Chỉ chủ phiên được khôi phục.
+# Chỉ dùng khi RESTORE_ENABLED. phiên -> (bảng ánh xạ, hạn dùng, user_id chủ phiên); chỉ chủ phiên được khôi phục.
 # TODO(CK05): thay bằng bảng Encrypted_Mappings, mã hóa AES-256-GCM theo khóa phiên
 _SESSIONS: dict[str, tuple[dict[str, str], datetime, uuid.UUID]] = {}
 
@@ -283,7 +305,7 @@ async def anonymize_text(
     except ValueError as exc:  # vị trí lệch hoặc chồng lấn: từ chối thay vì để lọt dữ liệu
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     session_id = expires_at = None
-    if req.mode == "reversible":
+    if RESTORE_ENABLED and req.mode == "reversible":  # tắt (mặc định): bỏ result.mapping, không giữ giá trị gốc
         session_id = str(uuid.uuid4())
         expires_at = datetime.now(timezone.utc) + TTL
         _SESSIONS[session_id] = (result.mapping, expires_at, user.user_id)
@@ -294,7 +316,10 @@ async def anonymize_text(
     )
 
 
-@app.post("/api/restore", response_model=RestoreResponse)
+restore_router = APIRouter()
+
+
+@restore_router.post("/api/restore", response_model=RestoreResponse)
 def restore_text(
     req: RestoreRequest, user: CurrentUser = Depends(current_user), sink: AuditSink = Depends(get_audit_sink)
 ) -> RestoreResponse:
@@ -309,6 +334,11 @@ def restore_text(
     return RestoreResponse(text=result.text, unresolved=result.unresolved)
 
 
+if RESTORE_ENABLED:
+    log.warning("VIGUARD_ENABLE_RESTORE bật: /api/anonymize giữ giá trị gốc trong RAM %s để khôi phục", TTL)
+    app.include_router(restore_router)
+
+
 # --- Chính sách (VL13) ---
 
 def _rule_out(r: policy.RuleRecord) -> RuleOut:
@@ -316,11 +346,12 @@ def _rule_out(r: policy.RuleRecord) -> RuleOut:
 
 
 def _not_yet_supported(rule_type: str | None, action_mode: str | None) -> None:
-    """Từ chối thay vì nhận rồi bỏ qua: chờ chốt D1, D4 ở docs/phuong-an-vl13.md."""
+    """Từ chối thay vì nhận rồi bỏ qua: regex chờ chốt D1 (docs/phuong-an-vl13.md); chế độ theo nhãn
+    không dùng ở Vòng Loại vì mọi nhãn che như nhau (H3 = a, docs/phuong-an-huong-a.md)."""
     if rule_type == "regex":
         raise HTTPException(status_code=422, detail="Nhãn dạng regex chưa được hỗ trợ (chờ chốt D1)")
     if action_mode == "redact":
-        raise HTTPException(status_code=422, detail="Chế độ che xóa theo nhãn chưa được hỗ trợ (chờ chốt D4)")
+        raise HTTPException(status_code=422, detail="Chế độ xử lý theo nhãn không dùng ở Vòng Loại: mọi nhãn che như nhau (H3)")
 
 
 @app.get("/api/policies/{dept_id}/rules", response_model=list[RuleOut])

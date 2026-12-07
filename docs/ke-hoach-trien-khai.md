@@ -69,6 +69,7 @@ Q4–Q10 và các thuật toán mã hóa M1–M7 được chốt ngày 05/12/202
 | Q11 | Phiên bản thư viện không ghim: FastAPI 0.165 lỗi khi xử lý request, Docker build sẽ dính | Ghim `fastapi==0.115.14`; Dockerfile cài theo `requirements.txt` | VL10, VL18 | Đã làm; trưởng nhóm tự xác nhận (C6, 06/12) |
 | Q12 | Thông tin đăng ký và công khai repo | Gom họ tên, MSSV, lớp, khoa, trường, email, SĐT của 3 người và thông tin GVHD trước 07/12. Hồ sơ cần liên kết mã nguồn; repo đang công khai, nhóm quyết định giữ hay chuyển riêng tư | VL08 | |
 | Q14 | Hướng sản phẩm: có khôi phục giá trị gốc không? | Xem [phuong-an-huong-a.md](phuong-an-huong-a.md) | VL12, VL17, CK05, CK08, CK11 | Chốt **A** (07/12): che một chiều, xuất bản che, không khôi phục; tiện ích Chrome và khôi phục để Chung kết. H1 a, H2 a, H3 a (07/12). Làm xong che và xuất tài liệu rồi mới tới giai đoạn LLM |
+| Q15 | Web tập trung hay ứng dụng trên máy? | c: lai, máy trạm xử lý tài liệu, máy chủ quản trị chỉ giữ chính sách và nhật ký số lượng; xem [phuong-an-nen-tang.md](phuong-an-nen-tang.md) | VL06, VL18, CK17 | Chốt **c, g1** (07/12): Vòng Loại chạy cùng một máy, giao diện trong trình duyệt; tách máy chủ quản trị và tệp cài đặt ở Beta |
 
 ## GĐ2. MVP (09/12 – 10/12)
 
@@ -81,7 +82,7 @@ Q4–Q10 và các thuật toán mã hóa M1–M7 được chốt ngày 05/12/202
 | VL15 | Đăng nhập JWT, nhật ký thao tác cơ bản | TV2 (Claude làm, TV2 duyệt; C8 = a) | 10/12 | Không có token thì bị từ chối; mỗi lần quét ghi một dòng nhật ký | Xong 06/12, chờ TV2 duyệt (thêm chuỗi HMAC của M3 sớm hơn CK09) |
 | VL16 | Màn hình quản trị chính sách: thêm, sửa, bật/tắt nhãn | TV3 | 10/12 | Ảnh chụp màn hình | Chưa làm |
 | VL17 | Màn hình so sánh: văn bản gốc (tô sáng) và bản đã che, nút sao chép/tải về (Q14) | TV3 | 10/12 | Ảnh chụp màn hình với một hợp đồng mẫu | Chưa làm |
-| VL18 | Docker Compose đủ db + api + web, chạy ngoại tuyến, mô hình nằm sẵn trong image | TV2 (Claude làm, TV2 duyệt; C8 = a) | 10/12 | Tắt Wi-Fi, `docker compose up` trên máy demo vẫn chạy hết luồng | Chưa làm |
+| VL18 | Docker Compose đủ db + api + web, chạy ngoại tuyến, mô hình gắn chỉ đọc (không đóng gói vào image) | TV2 (Claude làm, TV2 duyệt; C8 = a) | 10/12 | Tắt Wi-Fi, `docker compose up` trên máy demo vẫn chạy hết luồng | db + api xong 07/12 (`deploy/README.md`), chạy thử đủ luồng và chạy không mạng; service web chờ VL06 |
 
 **Điều kiện sang GĐ3:** MVP chạy ngoại tuyến trên máy demo. Nếu trễ, cắt theo Bảng 6.3: chỉ giữ văn bản + .docx, bỏ mã hóa và phân quyền đầy đủ.
 
