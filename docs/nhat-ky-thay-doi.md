@@ -5,6 +5,34 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 07/12/2026: VL14 che tệp .docx, phần backend của VL12 (`/api/files/scan`, `/api/files`)
+
+| | |
+|---|---|
+| Nhánh | `feat/VL14-docx` (tách từ `feat/VL18-docker`) |
+| File | `engine/viguard_engine/docx_mask.py` (mới), `engine/viguard_engine/anonymize.py`, `engine/viguard_engine/__init__.py`, `engine/pyproject.toml`, `engine/tests/test_docx.py` (mới), `backend/app/main.py`, `backend/requirements.txt`, `backend/tests/test_files.py` (mới), `constraints.txt`, `docs/openapi.yaml`, `docs/ke-hoach-trien-khai.md`, `docs/cong-nghe-theo-giai-doan.md` |
+
+Trưởng nhóm nhận toàn bộ việc giai đoạn đầu (07/12); VL14 chuyển từ TV1 sang trưởng nhóm (Claude làm).
+
+- **Đọc thẳng XML bằng `lxml` thay vì python-docx:** python-docx chỉ thấy thân bài và bảng. Chữ trong hộp chữ, chú thích, bình luận, phần đã xóa của thay đổi được theo dõi, liên kết, chữ thay thế của hình, siêu dữ liệu nằm ngoài tầm nó, xuất ra sẽ lộ.
+- **Che:** đoạn văn ở thân bài, bảng, hộp chữ, đầu/chân trang, chú thích, bình luận; mã trường (`HYPERLINK "mailto:..."`), địa chỉ liên kết ngoài, chữ thay thế (`descr`, `alt` của VML), watermark, biến tài liệu, tiêu đề tệp, customXml. Cùng một giá trị nhận cùng một mã trên toàn tệp (tách `plan_replacements` khỏi `anonymize` để dùng chung). Thực thể vắt qua nhiều run: mã đặt vào run đầu (giữ định dạng), phần còn lại xóa khỏi các run sau. Dấu thanh bị tách sang run khác: gộp chữ đoạn đó rồi chuẩn hóa NFC.
+- **Xóa hẳn:** phần đã xóa của thay đổi được theo dõi (chấp nhận mọi thay đổi), tên tác giả, người sửa cuối, công ty, người quản lý, thuộc tính tùy biến, ảnh thu nhỏ trang đầu, đường dẫn mẫu và liên kết ngoài khác (có thể chứa tên người dùng máy).
+- **Từ chối thay vì xuất bản che thiếu:** macro (.docm), đối tượng nhúng, biểu đồ, SmartArt, ActiveX, khối dựng sẵn, phần lạ; XML có DOCTYPE/ENTITY (chặn XXE, bom thực thể); tên tệp trong gói có `..` hoặc đường dẫn tuyệt đối; bom zip (tối đa 1000 phần, 50 MB mỗi phần, 200 MB tổng, đếm theo số byte thực đọc chứ không tin kích thước khai báo). Tài liệu có hình thì cảnh báo (không đọc chữ trong hình).
+- **API:** `POST /api/files/scan` trả chữ, thực thể, cảnh báo; `POST /api/files` trả tệp đã che (tùy chọn `entities` là danh sách người dùng đã duyệt, để bỏ chọn chỗ bắt dư). Tệp tối đa `VIGUARD_MAX_UPLOAD_MB` (20 MB), kiểm tra `Content-Length` trước khi đọc thân; tệp giữ trong RAM (đổi `MultiPartParser.spool_max_size`, mặc định Starlette ghi phần trên 1 MB ra tệp tạm trên đĩa); tên tệp trả về cố định, không lặp tên gốc; `Cache-Control: no-store`; nhật ký `file_scan`, `file_anonymize` chỉ có số lượng.
+
+**Lỗi tìm thấy khi kiểm chứng bằng Word thật:** tệp do Word tạo có hộp chữ ghi chữ thay thế ở hai nơi, `wp:docPr/@descr` và `v:shape/@alt` (bản VML dự phòng). Bản đầu chỉ che `descr`, tên người còn trong `alt`. Đã thêm `alt` và đưa vào test.
+
+**Kiểm chứng:**
+- `engine/tests/test_docx.py` (22 test): run bị tách, mã thống nhất giữa thân bài, đầu trang, chú thích, mọi chỗ ẩn, thay đổi được theo dõi, ảnh thu nhỏ, NFD, dấu thanh tách run, thực thể vắt qua hai đoạn, từ chối các loại tệp, XXE, bom zip; mỗi test dò mọi phần của gói xem còn giá trị gốc (cả dạng NFD và mã hóa URL) không.
+- `backend/tests/test_files.py` (11 test).
+- Kết quả: engine 90 qua, 1 bỏ qua; backend 90 qua.
+- Thủ công:
+  - Word tạo tài liệu có bình luận, thay đổi được theo dõi, chú thích, hộp chữ, liên kết, đầu trang; ViGuard che xong không còn giá trị gốc nào trong gói, Word mở lại bình thường.
+  - Báo cáo đề xuất .docx của nhóm (31 trang) che xong Word mở được.
+  - Trong Docker với GLiNER thật: GLiNER tự bắt tên người, che 13 thực thể trong 0,36 giây, nhật ký chỉ có số lượng.
+
+---
+
 ## 07/12/2026: VL13 theo D1 a, D2 g, D3 c; sửa lỗi regex email chạy theo bình phương độ dài
 
 | | |

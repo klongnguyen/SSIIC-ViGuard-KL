@@ -14,6 +14,7 @@ Các việc còn lại:
 from __future__ import annotations
 
 import dataclasses
+import json
 import logging
 import os
 import uuid
@@ -21,6 +22,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from functools import partial
 from typing import Any, AsyncIterator, Literal
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -28,10 +30,12 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from fastapi.security import OAuth2PasswordRequestForm
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, TypeAdapter, ValidationError
+from starlette.datastructures import UploadFile
+from starlette.formparsers import MultiPartParser
 
 from viguard_engine import Entity as EngineEntity
-from viguard_engine import EntitySource, Mode, anonymize, detect, normalize, restore
+from viguard_engine import DocxRejected, EntitySource, Mode, anonymize, detect, mask_docx, normalize, read_docx, restore
 
 from . import auth, db, policy
 from .audit import AuditSink, counts_by_type, get_audit_sink, new_record
@@ -70,6 +74,7 @@ app.add_middleware(
     allow_origins=["http://localhost:5173"],  # Vite dev server của web/
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Content-Disposition", "X-ViGuard-So-Thuc-The", "X-ViGuard-Canh-Bao"],
 )
 
 
@@ -336,6 +341,102 @@ async def anonymize_text(
     return AnonymizeResponse(
         session_id=session_id, text=result.text, entities=[_to_api(e) for e in entities], expires_at=expires_at
     )
+
+
+# --- Tệp .docx (VL14, VL12): che trên máy, không lưu tệp, không ghi tệp tạm ra đĩa ---
+
+DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+MAX_UPLOAD_BYTES = int(os.environ.get("VIGUARD_MAX_UPLOAD_MB", "20")) * 1024 * 1024
+# Mặc định Starlette ghi phần tải lên lớn hơn 1 MB ra tệp tạm trên đĩa: bản gốc chưa che có thể còn
+# phục hồi được trên đĩa dù tệp tạm đã xóa. Giữ trong RAM (giới hạn bởi MAX_UPLOAD_BYTES, kiểm tra trước).
+MultiPartParser.spool_max_size = MAX_UPLOAD_BYTES + 1
+_ENTITY_LIST = TypeAdapter(list[Entity])
+
+
+class FileScanResponse(ScanResponse):
+    warnings: list[str] = Field(default_factory=list, description="Ví dụ: tài liệu có hình (không đọc chữ trong hình)")
+
+
+async def _docx_form(request: Request) -> tuple[bytes, dict[str, str]]:
+    """Đọc biểu mẫu multipart: trường file (.docx) và các trường chữ. Kiểm tra kích thước trước khi đọc thân."""
+    try:
+        length = int(request.headers["content-length"])
+    except (KeyError, ValueError):
+        raise HTTPException(status_code=411, detail="Cần header Content-Length") from None
+    if length > MAX_UPLOAD_BYTES + (1 << 20):
+        raise HTTPException(status_code=413, detail=f"Tệp tối đa {MAX_UPLOAD_BYTES >> 20} MB")
+    form = await request.form(max_files=1, max_fields=4, max_part_size=4 << 20)
+    try:
+        upload = form.get("file")
+        if not isinstance(upload, UploadFile):
+            raise HTTPException(status_code=422, detail="Thiếu trường file")
+        data = await upload.read(MAX_UPLOAD_BYTES + 1)
+        fields = {k: v for k, v in form.items() if isinstance(v, str)}
+    finally:
+        await form.close()
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail=f"Tệp tối đa {MAX_UPLOAD_BYTES >> 20} MB")
+    if not data.startswith(b"PK"):
+        raise HTTPException(status_code=415, detail="Vòng Loại chỉ nhận tệp .docx")
+    return data, fields
+
+
+@app.post("/api/files/scan", response_model=FileScanResponse, responses={411: {}, 413: {}, 415: {}, 422: {}})
+async def scan_file(
+    request: Request, user: CurrentUser = Depends(current_user), sink: AuditSink = Depends(get_audit_sink),
+    store: PolicyStore = Depends(get_policy_store),
+) -> FileScanResponse:
+    """Quét tệp .docx: trả chữ của tài liệu và thực thể để tô sáng. Vị trí khớp với /api/files của cùng tệp."""
+    data, fields = await _docx_form(request)
+    rules, decision = await _rules(user, fields.get("policy_id"), store)
+    try:
+        text, warnings = await run_in_threadpool(read_docx, data)
+    except DocxRejected as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from None
+    found = await _detect(text, rules)
+    await run_in_threadpool(sink.write, new_record("file_scan", user.user_id, user.dept_id, counts_by_type(found), decision))
+    return FileScanResponse(text=text, entities=[_to_api(e) for e in found], warnings=warnings)
+
+
+@app.post("/api/files", response_class=Response,
+          responses={200: {"content": {DOCX_MIME: {}}, "description": "Tệp .docx đã che"},
+                     411: {}, 413: {}, 415: {}, 422: {}})
+async def anonymize_file(
+    request: Request, user: CurrentUser = Depends(current_user), sink: AuditSink = Depends(get_audit_sink),
+    store: PolicyStore = Depends(get_policy_store),
+) -> Response:
+    """Che tệp .docx, trả tệp đã che. Không lưu tệp gốc hay giá trị gốc (Q14, H2).
+
+    Trường mode: reversible (mã giữ chỗ, mặc định) hoặc redact. Trường entities (JSON, tùy chọn): danh sách
+    người dùng đã duyệt trên kết quả /api/files/scan; bỏ trống thì hệ thống tự quét theo chính sách.
+    Tên tệp trả về cố định, không lặp lại tên tệp gốc (tên tệp có thể chứa tên người).
+    """
+    data, fields = await _docx_form(request)
+    mode = fields.get("mode", "reversible")
+    if mode not in ("reversible", "redact"):
+        raise HTTPException(status_code=422, detail="mode phải là reversible hoặc redact")
+    if "entities" in fields:
+        try:
+            reviewed = [_to_engine(e) for e in _ENTITY_LIST.validate_json(fields["entities"])]
+        except ValidationError:
+            raise HTTPException(status_code=422, detail="Trường entities không hợp lệ") from None
+        find = lambda _text: reviewed  # noqa: E731
+    else:
+        rules, _ = await _rules(user, fields.get("policy_id"), store)
+        pol, model = policy.engine_policy(rules), getattr(app.state, "model", None)
+        find = lambda text: detect(text, pol, model)  # noqa: E731
+    try:
+        result = await run_in_threadpool(mask_docx, data, find, Mode(mode))
+    except ValueError as exc:  # DocxRejected, hoặc thực thể đã duyệt không khớp chữ của tệp
+        raise HTTPException(status_code=422, detail=str(exc)) from None
+    await run_in_threadpool(sink.write, new_record("file_anonymize", user.user_id, user.dept_id,
+                                                   counts_by_type(result.entities), mode))
+    return Response(result.content, media_type=DOCX_MIME, headers={
+        "Content-Disposition": 'attachment; filename="tai-lieu-da-che.docx"',
+        "Cache-Control": "no-store",
+        "X-ViGuard-So-Thuc-The": str(len(result.entities)),
+        "X-ViGuard-Canh-Bao": quote(json.dumps(result.warnings, ensure_ascii=False)),
+    })
 
 
 restore_router = APIRouter()

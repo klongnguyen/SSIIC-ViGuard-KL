@@ -75,10 +75,50 @@ paths:
           description: Phiên không tồn tại, đã hết hạn (TTL) hoặc thuộc người dùng khác (cùng một lỗi)
         "401": { $ref: "#/components/responses/Unauthorized" }
 
+  /api/files/scan:
+    post:
+      summary: Quét tệp .docx, trả chữ của tài liệu và thực thể để tô sáng (VL14, VL12)
+      description: |
+        Chữ gồm thân bài, bảng, hộp chữ, đầu/chân trang, chú thích, bình luận, chữ thay thế của hình, địa chỉ
+        liên kết, tiêu đề tệp (thay đổi được theo dõi đã được chấp nhận). Vị trí thực thể khớp với /api/files
+        của cùng tệp: giao diện cho người dùng bỏ chọn rồi gửi danh sách còn lại vào /api/files.
+        Tệp giữ trong RAM, không lưu, không ghi tệp tạm. Tối đa VIGUARD_MAX_UPLOAD_MB (mặc định 20 MB).
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                policy_id: { type: string, description: "Chỉ PolicyAdmin, chính sách phòng mình (Q6 = c)" }
+      responses:
+        "200":
+          description: Chữ, thực thể, cảnh báo
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - { $ref: "#/components/schemas/ScanResponse" }
+                  - type: object
+                    properties:
+                      warnings: { type: array, items: { type: string } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { description: policy_id không thuộc phòng mình }
+        "411": { description: Thiếu Content-Length }
+        "413": { description: Tệp quá lớn }
+        "415": { description: Không phải tệp .docx }
+        "422": { description: "Tệp không che an toàn được: macro, đối tượng nhúng, biểu đồ, SmartArt, ActiveX, phần lạ, XML có DOCTYPE, zip hỏng hoặc quá lớn khi giải nén" }
+
   /api/files:
     post:
-      x-status: planned
-      summary: Ẩn danh hoặc che xóa tệp .docx, .xlsx, .pdf
+      summary: Che tệp .docx, trả tệp đã che (VL14, VL12; .xlsx ở CK02, .pdf ở CK06)
+      description: |
+        Che cả những chỗ dễ sót: thực thể vắt qua nhiều run, bảng, hộp chữ, đầu/chân trang, chú thích,
+        bình luận, mã trường, địa chỉ liên kết, chữ thay thế của hình, watermark, customXml, tiêu đề tệp.
+        Xóa hẳn: phần đã xóa của thay đổi được theo dõi, tên tác giả và người sửa, công ty, thuộc tính tùy biến,
+        ảnh thu nhỏ. Không đọc chữ trong hình: có hình thì trả cảnh báo. Không lưu tệp gốc hay giá trị gốc.
       requestBody:
         required: true
         content:
@@ -89,12 +129,25 @@ paths:
               properties:
                 file: { type: string, format: binary }
                 mode: { $ref: "#/components/schemas/Mode" }
+                policy_id: { type: string, description: "Chỉ PolicyAdmin, chính sách phòng mình (Q6 = c)" }
+                entities:
+                  type: string
+                  description: "JSON: danh sách Entity người dùng đã duyệt trên kết quả /api/files/scan; bỏ trống để tự quét"
       responses:
         "200":
-          description: Tệp đã che. Header X-ViGuard-Session chỉ có khi bật khôi phục (CK08)
+          description: |
+            Tệp đã che. Tên tệp cố định tai-lieu-da-che.docx (không lặp tên gốc, vì tên tệp có thể chứa tên người);
+            giao diện tự đặt tên khi lưu. Header X-ViGuard-So-Thuc-The (số thực thể đã che),
+            X-ViGuard-Canh-Bao (mảng JSON đã mã hóa URL). Cache-Control no-store.
           content:
-            application/octet-stream:
+            application/vnd.openxmlformats-officedocument.wordprocessingml.document:
               schema: { type: string, format: binary }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { description: policy_id không thuộc phòng mình }
+        "411": { description: Thiếu Content-Length }
+        "413": { description: Tệp quá lớn }
+        "415": { description: Không phải tệp .docx }
+        "422": { description: "Như /api/files/scan; thêm: mode sai, entities không hợp lệ hoặc không khớp chữ của tệp" }
 
   /api/policies/{dept_id}/rules:
     description: |

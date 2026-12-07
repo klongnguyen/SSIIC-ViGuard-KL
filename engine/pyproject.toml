@@ -15,7 +15,7 @@ ner = ["gliner", "onnxruntime"]
 # Nhãn regex của quản trị viên chạy bằng RE2, chống ReDoS (VL13, D1 = a)
 rules = ["google-re2"]
 # Bật khi xử lý tệp Office (việc VL14, CK02, CK06)
-files = ["python-docx", "openpyxl", "pymupdf"]
+files = ["lxml", "openpyxl", "pymupdf"]  # .docx đọc thẳng bằng lxml (VL14); python-docx chỉ dùng trong test
 dev = ["pytest"]
 
 [tool.setuptools.packages.find]

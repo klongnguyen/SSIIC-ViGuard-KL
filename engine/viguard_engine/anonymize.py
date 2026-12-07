@@ -30,34 +30,50 @@ def _key(e: Entity) -> tuple[str, str]:
     return e.type, " ".join(e.text.split()).casefold()
 
 
-def anonymize(text: str, entities: list[Entity], mode: Mode = Mode.REVERSIBLE) -> AnonymizeResult:
-    """Thay thực thể bằng mã giữ chỗ. Cùng một giá trị luôn nhận cùng một mã.
+def plan_replacements(text: str, entities: list[Entity],
+                      mode: Mode = Mode.REVERSIBLE) -> tuple[list[tuple[Entity, str]], dict[str, str]]:
+    """Gán mã giữ chỗ cho từng thực thể (theo vị trí tăng dần). Cùng một giá trị luôn nhận cùng một mã.
 
-    text được chuẩn hóa NFC giống detect(), nên vị trí từ detect() luôn khớp.
-    Báo ValueError nếu một thực thể không khớp văn bản hoặc hai thực thể chồng lấn:
-    bỏ qua lặng lẽ sẽ để lọt một phần dữ liệu gốc ra ngoài.
+    text phải đã chuẩn hóa NFC. Báo ValueError nếu một thực thể không khớp văn bản hoặc hai thực thể
+    chồng lấn: bỏ qua lặng lẽ sẽ để lọt một phần dữ liệu gốc ra ngoài.
+    Dùng chung cho văn bản (anonymize) và tài liệu (docx_mask), để cách đánh số giống nhau.
     """
-    text = normalize(text)
     codes: dict[tuple[str, str], str] = {}
     counters: dict[str, int] = defaultdict(int)
     mapping: dict[str, str] = {}
-    parts: list[str] = []
+    plan: list[tuple[Entity, str]] = []
     cursor = 0
     for e in sorted(entities, key=lambda x: x.start):
         if e.start < cursor:
             raise ValueError(f"Thực thể chồng lấn tại vị trí {e.start}")
-        if e.end > len(text) or text[e.start:e.end] != normalize(e.text):
+        if e.start < 0 or e.end > len(text) or e.end <= e.start or text[e.start:e.end] != normalize(e.text):
             raise ValueError(f"Thực thể {e.type} tại {e.start}..{e.end} không khớp văn bản đã chuẩn hóa NFC")
-        parts.append(text[cursor:e.start])
         if mode is Mode.REDACT:
-            parts.append(_REDACTED)
+            plan.append((e, _REDACTED))
         else:
             k = _key(e)
             if k not in codes:
                 counters[e.type] += 1
                 codes[k] = f"[{e.type}_{counters[e.type]}]"
                 mapping[codes[k]] = e.text
-            parts.append(codes[k])
+            plan.append((e, codes[k]))
+        cursor = e.end
+    return plan, mapping
+
+
+def anonymize(text: str, entities: list[Entity], mode: Mode = Mode.REVERSIBLE) -> AnonymizeResult:
+    """Thay thực thể bằng mã giữ chỗ. Cùng một giá trị luôn nhận cùng một mã.
+
+    text được chuẩn hóa NFC giống detect(), nên vị trí từ detect() luôn khớp.
+    Báo ValueError nếu một thực thể không khớp văn bản hoặc hai thực thể chồng lấn.
+    """
+    text = normalize(text)
+    plan, mapping = plan_replacements(text, entities, mode)
+    parts: list[str] = []
+    cursor = 0
+    for e, code in plan:
+        parts.append(text[cursor:e.start])
+        parts.append(code)
         cursor = e.end
     parts.append(text[cursor:])
     return AnonymizeResult("".join(parts), mapping if mode is Mode.REVERSIBLE else {}, list(entities))

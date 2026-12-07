@@ -61,7 +61,8 @@ Phiên bản lấy từ `constraints.txt` và [tai-nguyen.md](tai-nguyen.md).
 
 | Công nghệ | Phiên bản | Chốt ở | Dùng cho | Trạng thái |
 |---|---|---|---|---|
-| `python-docx` | 1.2.0 | Kế hoạch (VL14) | Che và xuất .docx, giữ bố cục | **Che–xuất, chưa làm** (Vòng Loại, TV1) |
+| `lxml` (BSD-3) | 6.2.1 | VL14 | Đọc, ghi thẳng XML của .docx (thấy cả hộp chữ, chú thích, bình luận, thay đổi được theo dõi, siêu dữ liệu mà python-docx không thấy); parser không nạp DTD, không giải thực thể | **Đang dùng** |
+| `python-docx` | 1.2.0 | Kế hoạch (VL14) | Thay bằng lxml; chỉ dùng trong test để mở lại tệp đã che | Chỉ dùng trong test |
 | `openpyxl` | 3.1.5 | Kế hoạch (CK02) | Che .xlsx, bỏ qua ô công thức | **Che–xuất, chưa làm** (Beta) |
 | PyMuPDF | 2.2 (**AGPL-3.0**) | Kế hoạch (CK06) | Che xóa vĩnh viễn PDF có lớp chữ | **Che–xuất, chưa làm** (Beta); phải xử lý giấy phép trước khi thương mại hóa |
 
