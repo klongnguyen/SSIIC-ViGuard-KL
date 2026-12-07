@@ -14,6 +14,8 @@ import unicodedata
 from dataclasses import dataclass
 from typing import Any, Callable
 
+from .address import detect_labeled_addresses
+from .org import detect_company_names
 from .custom import detect_keywords, detect_regex_rules
 from .entities import Entity, EntitySource
 from . import validators as v
@@ -206,7 +208,9 @@ def detect(text: str, policy: dict[str, Any] | None = None, model: Any | None = 
     """
     text = normalize(text)
     policy = policy or {}
-    entities = _detect_regex(text)
+    # Địa chỉ sau nhãn ("Địa chỉ:", "Address:") và tên doanh nghiệp có loại hình pháp lý: bắt bằng quy tắc,
+    # thắng các mảnh mô hình bắt được và không phụ thuộc điểm của mô hình
+    entities = _detect_regex(text) + detect_labeled_addresses(text) + detect_company_names(text)
     if policy.get("regex"):
         entities += detect_regex_rules(text, policy["regex"])
     if policy.get("keywords"):

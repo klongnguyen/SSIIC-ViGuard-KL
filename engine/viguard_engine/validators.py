@@ -18,7 +18,7 @@ _MST_WEIGHTS = (31, 29, 23, 19, 17, 13, 7, 5, 3)
 # Mã nơi đăng ký khai sinh (3 chữ số đầu của số CCCD) của 63 tỉnh, thành phố
 # trước đợt sắp xếp năm 2025, theo Thông tư 07/2016/TT-BCA (sửa đổi bởi Thông tư 59/2021/TT-BCA).
 # Số CCCD đã cấp giữ nguyên mã cũ sau khi sáp nhập tỉnh, nên danh sách này vẫn dùng được.
-# TODO(VL07): đối chiếu lại với phụ lục của Thông tư trước khi chốt.
+# Trưởng nhóm đã đối chiếu đủ 63 mã với phụ lục ngày 07/12/2026 (docs/doi-chieu-ma-tinh-cccd.md, quyết định Q2).
 CCCD_PROVINCE_CODES: frozenset[str] = frozenset(
     "001 002 004 006 008 010 011 012 014 015 017 019 020 022 024 025 026 027 030 031 "
     "033 034 035 036 037 038 040 042 044 045 046 048 049 051 052 054 056 058 060 062 "

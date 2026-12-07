@@ -30,7 +30,7 @@ Nguồn: Chương 4 (Bảng 4.1) và Chương 6 (Bảng 6.1, 6.2, 6.3) của bá
 | Mã | Việc | Phụ trách | Hạn | Tiêu chí xong | Trạng thái |
 |---|---|---|---|---|---|
 | VL01* | Chạy thử 4 mô hình (gliner_multi-v2.1, gliner_multi_pii-v1, GLiNER2 của AITeamUIT, NER của NlpHUST) trên tài liệu mẫu; thử cách đặt tên nhãn và ngưỡng 0,40–0,55 | TV1 | 06/12 | Bảng so sánh Recall/độ trễ, chọn được mô hình và ngưỡng cho từng nhãn | Chưa làm |
-| VL02 | Chốt ERD (7 bảng, Mục 3.5), `docs/openapi.yaml`, `engine/viguard_engine/entities.py` | Cả nhóm | 06/12 | PR được cả 3 người duyệt và gộp | Chưa làm |
+| VL02 | Chốt ERD (7 bảng, Mục 3.5), `docs/openapi.yaml`, `engine/viguard_engine/entities.py` | Trưởng nhóm duyệt (07/12) | 06/12 | Trưởng nhóm duyệt (đổi 07/12 theo phân công mới; TV1, TV2 góp ý nếu muốn) | **Xong (07/12)**: 7 bảng + migration 0001, 0002; openapi khớp API đang chạy. Giữ nguyên hai bảng khôi phục (`anonymization_sessions`, `encrypted_mappings`): Vòng Loại không ghi dữ liệu vào (H2), mở lại khi phát triển khôi phục (CK08) |
 | VL03 | Soạn 10 tài liệu mẫu (khoảng 150 thực thể) và tệp `.labels.json` | TV3 (TV1 gán nhãn chéo) | 10/12 | 10 cặp `.txt` + `.labels.json` trong `eval/data/` | Chưa làm |
 | VL04* | Chốt đề tài với giảng viên; ký phiếu duyệt nội bộ; lập lịch thi cuối kỳ của từng người | Trưởng nhóm | 06/12 | GV duyệt; lịch bận của 3 người có trong nhóm chat | Chưa làm |
 
@@ -57,7 +57,7 @@ Q4–Q10 và các thuật toán mã hóa M1–M7 được chốt ngày 05/12/202
 | # | Vấn đề | Đề xuất | Việc liên quan | Quyết định |
 |---|---|---|---|---|
 | Q1 | Văn bản dấu tổ hợp (NFD) làm lệch vị trí, lộ một phần dữ liệu ra ngoài | Backend chuẩn hóa NFC ngay khi nhận; `/api/scan` trả thêm `text` đã chuẩn hóa để giao diện tô sáng đúng; `anonymize` từ chối thực thể lệch hoặc chồng lấn (HTTP 422) | VL02, VL06, VL11 | Đã làm; trưởng nhóm tự xác nhận (C6, 06/12) |
-| Q2 | Mọi dãy 12 số đều bị nhận là CCCD | Kiểm tra mã tỉnh (63 mã), chữ số thế kỷ 0–3, năm sinh không ở tương lai. **Cần đối chiếu danh sách mã tỉnh với phụ lục Thông tư 07/2016/TT-BCA** | VL07 | Đã làm; trưởng nhóm tự xác nhận (C6, 06/12) |
+| Q2 | Mọi dãy 12 số đều bị nhận là CCCD | Kiểm tra mã tỉnh (63 mã), chữ số thế kỷ 0–3, năm sinh không ở tương lai. **Cần đối chiếu danh sách mã tỉnh với phụ lục Thông tư 07/2016/TT-BCA** | VL07 | **Xong (07/12)**: trưởng nhóm đối chiếu đủ 63 mã tỉnh, khớp phụ lục (`docs/doi-chieu-ma-tinh-cccd.md`) |
 | Q3 | Hai loại regex trùng một đoạn (9% số di động cũng đúng chữ số kiểm tra MST) | Loại có từ khóa ngữ cảnh trong 30 ký tự phía trước thắng; nếu không có thì EMAIL > CCCD > SO_THE > SDT > MST | VL07 | Đã làm; trưởng nhóm tự xác nhận (C6, 06/12) |
 | Q4 | CCCD viết cách (`079 203 001 234`), CMND cũ 9 số, số điện thoại bàn (02x) có trong phạm vi không? | Nhận CCCD viết cách theo nhóm 3 số; CMND 9 số chỉ nhận khi có từ khóa "CMND"; số bàn để sau Vòng Loại | VL07 | Chốt **b** (05/12): CCCD viết cách nhóm 3 hoặc 4 số; CMND 9 số chỉ khi có từ khóa; thêm thuật toán bổ sung. Số bàn để sau |
 | Q5 | `/api/auth/login` chưa có đặc tả, VL06 cần ngay | Gửi JSON `{username, password}`, nhận `{access_token, expires_in, user: {id, username, role, dept_id}}`; web giữ token trong bộ nhớ; refresh token để sang CK01 | VL02, VL06, VL15 | Chốt 06/12 theo đề xuất: mật khẩu qua TLS + Argon2id (Passkey tùy chọn ở CK); chỉ nghe 127.0.0.1 tới khi có TLS (CK17); biểu mẫu OAuth2; token giữ trong bộ nhớ; 9 biện pháp bắt buộc ở mục Q5 của phuong-an-quyet-dinh.md |
