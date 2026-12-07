@@ -5,6 +5,17 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 07/12/2026: Chốt VL02, hướng dẫn đối chiếu mã tỉnh CCCD (Q2)
+
+| | |
+|---|---|
+| Nhánh | `fix/to-chuc-dia-chi` |
+| File | `docs/ke-hoach-trien-khai.md`, `docs/doi-chieu-ma-tinh-cccd.md` (mới) |
+
+- **VL02:** trưởng nhóm là người duyệt (đổi từ "cả 3 người duyệt" theo phân công 07/12); đánh dấu xong.
+- **Hai bảng khôi phục** (`anonymization_sessions`, `encrypted_mappings`): giữ nguyên trong lược đồ. Vòng Loại không ghi dữ liệu vào (H2); khi phát triển khôi phục (CK08) sẽ dùng lại.
+- **Q2:** thêm bảng 63 mã tỉnh kèm tên tỉnh và các bước đối chiếu với phụ lục Thông tư 07/2016/TT-BCA (hoặc văn bản thay thế còn hiệu lực). Chưa sửa mã: chờ trưởng nhóm báo kết quả.
+
 ## 07/12/2026: Sửa bắt nhầm tổ chức, bắt sót địa chỉ và tên công ty
 
 | | |
