@@ -5,6 +5,41 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 07/12/2026: Giao diện web (VL06, VL11, VL16, VL17) và service web trong Docker (VL18)
+
+| | |
+|---|---|
+| Nhánh | `feat/VL06-web` (tách từ `dev`) |
+| File | `web/` (mới: `package.json`, `package-lock.json`, `vite.config.ts`, `src/`, `e2e/demo.mjs`), `deploy/web.Dockerfile`, `deploy/nginx.conf` (mới), `deploy/docker-compose.yml`, `deploy/README.md`, `.dockerignore`, `scripts/kiem_thu.sh`, `.github/workflows/kiem-thu.yml`, `docs/ke-hoach-trien-khai.md` |
+
+- **Giao diện** (Vite 8, React 19, TypeScript, Tailwind 4, phiên bản ghim cố định):
+  - Đăng nhập.
+  - Che tài liệu theo ba bước: nhập hoặc tải .docx → xem lại (tô sáng theo loại, bấm để bỏ chọn, bôi đen để tự che chỗ bị sót, danh sách gộp theo giá trị) → bản đã che (so sánh hai cột, sao chép, tải .txt, tải .docx).
+  - Chính sách phòng cho PolicyAdmin (bản nháp, thêm/sửa/xóa/bật tắt nhãn, cảnh báo tự kiểm, quét thử, áp dụng, bỏ nháp).
+- **Bảo mật phía trình duyệt:**
+  - Vé chỉ giữ trong bộ nhớ trang, hết hạn tự đăng xuất; đăng xuất thì nội dung trong trang bị xóa.
+  - Không HTML nội tuyến, không style nội tuyến (chạy được dưới CSP chặt).
+  - Tên tệp tải về không lặp tên gốc.
+  - Vùng tự đánh dấu chạm một phần thực thể có sẵn thì nuốt trọn thực thể đó.
+- **Docker:**
+  - Service `web` (nginx không root, chỉ đọc) ở `127.0.0.1:8080`, chuyển `/api` tới api.
+  - CSP `default-src 'self'`, chặn nhúng khung, `no-referrer`.
+  - Thân yêu cầu và phản hồi giữ trong RAM (`client_body_buffer_size 21m`, `proxy_max_temp_file_size 0`): nginx mặc định ghi phần trên 16 KB ra tệp tạm, tức bản gốc chưa che sẽ nằm trên đĩa.
+- `kiem_thu.sh` chạy thêm `tsc` và vitest của web nếu đã `npm ci`; GitHub Actions cài Node 22 và chạy cùng.
+
+**Lỗi tìm thấy khi chạy kịch bản trên trình duyệt thật:** trang Chính sách hiện nút "tạo bản nháp" trong lúc chưa tải xong, nên người dùng có thể bấm khi đã có bản nháp. Đã thêm trạng thái "Đang tải".
+
+**Kiểm chứng:**
+- vitest 6 test (`src/entities.test.ts`); `tsc --noEmit` sạch.
+- `web/e2e/demo.mjs` chạy trên Edge thật với cả cụm Docker (GLiNER thật), không có phản hồi lỗi hay lỗi JavaScript; chạy lặp hai lần liên tiếp đều qua. Kịch bản gồm:
+  - quản trị viên tạo nháp, thêm nhãn "Tên dự án mật", quét thử bắt được "phuong hoang" không dấu, áp dụng;
+  - nhân viên dán hợp đồng mẫu: AI bắt họ tên, tổ chức, địa chỉ; nhãn phòng bắt "Phượng Hoàng"; tự che số hợp đồng;
+  - nhân viên tải tệp .docx do Word tạo: tệp tải về không còn giá trị gốc nào.
+- Ảnh từng bước lưu ngoài repo ở `ViGuard-tai-nguyen/anh-demo/`.
+- Cả cụm chưa thử tắt Wi-Fi (để VL21).
+
+---
+
 ## 07/12/2026: VL14 che tệp .docx, phần backend của VL12 (`/api/files/scan`, `/api/files`)
 
 | | |

@@ -5,6 +5,8 @@
 !engine/
 !backend/
 !deploy/api-entrypoint.sh
+!deploy/nginx.conf
+!web/
 
 # Trong các thư mục được phép, vẫn bỏ rác và bí mật
 **/__pycache__
@@ -17,3 +19,5 @@
 **/kek*
 backend/tests
 engine/tests
+web/node_modules
+web/dist

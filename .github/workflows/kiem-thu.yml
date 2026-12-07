@@ -38,7 +38,15 @@ jobs:
       - name: Cài thư viện
         working-directory: backend
         run: pip install -r requirements.txt -c ../constraints.txt
-      - name: Chạy kiểm thử (engine, backend, PostgreSQL)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Cài thư viện web
+        working-directory: web
+        run: npm ci --no-audit --no-fund
+      - name: Chạy kiểm thử (engine, backend, PostgreSQL, web)
         env:
           TEST_DATABASE_URL: postgresql://viguard@localhost:5432/viguard_test
         run: sh scripts/kiem_thu.sh
