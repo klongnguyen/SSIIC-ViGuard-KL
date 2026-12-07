@@ -152,8 +152,7 @@ def test_api_rejects_missing_or_forged_token(header):
 def test_api_rejects_expired_token_and_wrong_issuer():
     past = datetime.now(timezone.utc) - timedelta(hours=1)
     for token in (_token(iat=past - timedelta(minutes=30), exp=past), _token(iss="ke-khac")):
-        r = client.post("/api/restore", json={"session_id": "x", "text": "x"},
-                        headers={"Authorization": f"Bearer {token}"})
+        r = client.post("/api/scan", json={"text": "x"}, headers={"Authorization": f"Bearer {token}"})
         assert r.status_code == 401
 
 
@@ -166,7 +165,7 @@ def test_weak_or_missing_secret_refuses_to_issue_tokens(users, monkeypatch):
 
 # --- Phiên ẩn danh và nhật ký ---
 
-def test_restore_by_another_user_looks_like_missing_session(monkeypatch):
+def test_restore_by_another_user_looks_like_missing_session(monkeypatch, restore_on):
     anon = client.post("/api/anonymize", json={"text": "email an@congty.vn"}).json()
     other = replace(STAFF, user_id=uuid.UUID(int=2))
     app.dependency_overrides[auth.current_user] = lambda: other
@@ -174,7 +173,7 @@ def test_restore_by_another_user_looks_like_missing_session(monkeypatch):
     assert r.status_code == 410 and r.json()["detail"] == "Phiên không tồn tại hoặc đã hết hạn"
 
 
-def test_audit_rows_hold_counts_never_values(audit_log):
+def test_audit_rows_hold_counts_never_values(audit_log, restore_on):
     text = "Email an@congty.vn, SĐT 0912345678, email b@x.vn"
     client.post("/api/scan", json={"text": text})
     anon = client.post("/api/anonymize", json={"text": text}).json()

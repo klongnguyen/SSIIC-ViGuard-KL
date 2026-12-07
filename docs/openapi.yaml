@@ -10,8 +10,8 @@ info:
     và /health. Thiếu vé, vé sai chữ ký hay hết hạn: 401. Mỗi lần gọi ghi một dòng nhật ký kiểm toán
     (chỉ số lượng thực thể theo loại, không có giá trị gốc).
     Hướng sản phẩm (Q14, docs/phuong-an-huong-a.md): Vòng Loại che một chiều, không khôi phục.
-    Đích cần đạt theo H2 = a đã chốt 07/12 (code backend chưa đổi): không lưu giá trị gốc sau khi trả bản che,
-    không có session_id, /api/restore không dùng ở Vòng Loại.
+    H2 = a (đã làm 07/12): biến VIGUARD_ENABLE_RESTORE mặc định tắt. Khi tắt, backend không lưu giá trị gốc
+    sau khi trả bản che, session_id và expires_at luôn null, /api/restore không được đăng ký (404).
 servers:
   - url: http://localhost:8000
 
@@ -58,8 +58,8 @@ paths:
       x-status: ck08
       summary: Khôi phục giá trị gốc trong phản hồi của LLM (chỉ dùng cho CK08, CK11)
       description: |
-        Theo Q14 không dùng ở Vòng Loại. Code hiện có; theo H2 = a (chốt 07/12): tắt mặc định bằng
-        VIGUARD_ENABLE_RESTORE, khi tắt thì không đăng ký route này.
+        Theo Q14 không dùng ở Vòng Loại. Chỉ có khi đặt VIGUARD_ENABLE_RESTORE=true (H2 = a);
+        mặc định route này không được đăng ký, gọi vào nhận 404.
       requestBody:
         required: true
         content:
@@ -239,7 +239,7 @@ components:
       enum: [reversible, redact]
       description: |
         reversible: mã theo loại có đánh số ([HO_TEN_1]); redact: nhãn chung [DA_CHE].
-        Theo Q14, Vòng Loại không giữ giá trị gốc ở cả hai chế độ (sau khi chốt H1, H2);
+        Theo Q14, Vòng Loại không giữ giá trị gốc ở cả hai chế độ (H2 đã làm);
         tên reversible giữ lại cho CK08.
 
     Entity:
@@ -291,7 +291,7 @@ components:
     AnonymizeResponse:
       type: object
       properties:
-        session_id: { type: [string, "null"], description: "Null với chế độ redact. Theo Q14 luôn null ở Vòng Loại (sau H2)" }
+        session_id: { type: [string, "null"], description: "Null khi khôi phục tắt (mặc định, H2) hoặc chế độ redact" }
         text: { type: string }
         entities:
           type: array

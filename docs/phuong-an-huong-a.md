@@ -11,7 +11,7 @@ Trưởng nhóm chốt ngày 07/12/2026: **ViGuard ở Vòng Loại theo hướn
 
 **H1 a, H2 a, H3 a: chốt 07/12/2026** theo đề xuất. **Thứ tự làm:** hoàn thành phần che và xuất tài liệu trước (văn bản, .docx, chính sách, giao diện, Docker ngoại tuyến), rồi mới tới giai đoạn LLM (tiện ích Chrome, Gateway, khôi phục, mã hóa bảng ánh xạ). Công nghệ theo từng giai đoạn: [cong-nghe-theo-giai-doan.md](cong-nghe-theo-giai-doan.md).
 
-**Code chưa đổi** tại thời điểm chốt; sửa engine và backend theo H2 là việc kế tiếp.
+**H2 đã làm (07/12/2026):** `VIGUARD_ENABLE_RESTORE` mặc định tắt; khi tắt, `/api/restore` không được đăng ký và `/api/anonymize` không lưu giá trị gốc. Xem nhật ký thay đổi.
 
 ## So sánh hai hướng
 

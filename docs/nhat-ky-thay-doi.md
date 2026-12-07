@@ -5,6 +5,48 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 07/12/2026: Q15 = c (lai), g1: tài liệu xử lý trên máy trạm, máy chủ quản trị chỉ giữ chính sách và nhật ký
+
+| | |
+|---|---|
+| Nhánh | `feat/VL13-chinh-sach` |
+| File | `docs/phuong-an-nen-tang.md` (mới), `docs/ke-hoach-trien-khai.md` |
+
+- Trưởng nhóm nghiêng về ứng dụng chạy trên máy vì mục tiêu bảo vệ thông tin doanh nghiệp. Tài liệu tách hai câu hỏi: nội dung được xử lý ở đâu (quyết định bảo mật) và giao diện hiển thị bằng gì.
+- Bốn phương án: a web tập trung nội bộ (hiện tại), b ứng dụng độc lập, c lai (máy trạm xử lý tài liệu, máy chủ quản trị chỉ giữ chính sách và nhật ký số lượng), d nhận diện trong trình duyệt (không khả thi với GLiNER). Năm cách làm giao diện g1–g5.
+- Đề xuất c theo hai bước: Vòng Loại chạy cùng một máy như demo hiện tại; Beta tách máy chủ quản trị, đóng gói tệp cài đặt có ký số.
+- **Trưởng nhóm chốt Q15 c, g1 (07/12).** Chưa đổi code.
+
+---
+
+## 07/12/2026: H2 = a, tắt khôi phục mặc định: che xong không giữ giá trị gốc
+
+| | |
+|---|---|
+| Nhánh | `feat/VL13-chinh-sach` |
+| File | `backend/app/main.py`, `backend/tests/conftest.py`, `backend/tests/test_api.py`, `test_auth.py`, `test_policy.py`, `test_gd1.py`, `.env.example`, `docs/openapi.yaml`, `docs/phuong-an-huong-a.md`, `docs/cong-nghe-theo-giai-doan.md` |
+
+**Lỗi gì:** `/api/anonymize` mặc định chế độ `reversible`, mỗi lần che giữ giá trị gốc (họ tên, CCCD, SĐT...) trong RAM 24 giờ để phục vụ `/api/restore`.
+
+**Vì sao sai:** theo Q14 (hướng A) Vòng Loại không khôi phục, nên việc giữ này không phục vụ ai nhưng vẫn là chỗ có thể lộ dữ liệu (lỗi trong backend, bản dump bộ nhớ, máy chủ bị chiếm).
+
+**Sửa:**
+- Biến `VIGUARD_ENABLE_RESTORE`, đọc một lần khi khởi động, **mặc định tắt**. Nhận true/false, 1/0, yes/no, on/off; giá trị khác (ví dụ gõ sai "ture") thì backend dừng khởi động, không lặng lẽ thành bật hay tắt.
+- Khi tắt: `/api/restore` không được đăng ký (gọi vào nhận 404, không có trong `/openapi.json`); `/api/anonymize` không lưu phiên, `session_id` và `expires_at` luôn null. Bản che vẫn dùng mã theo loại có đánh số `[HO_TEN_1]` (H1 = a); bảng ánh xạ chỉ tồn tại trong lúc xử lý một yêu cầu.
+- Khi bật (để dành CK08): hoạt động như cũ, backend ghi cảnh báo vào log lúc khởi động.
+- `/api/restore` chuyển vào `restore_router`, chỉ gắn vào app khi bật.
+- Thông báo 422 khi gửi `action_mode = redact` cho nhãn đổi thành "mọi nhãn che như nhau (H3)" thay vì "chờ chốt D4".
+- `.env.example` thêm `VIGUARD_ENABLE_RESTORE=false`; ghi chú `MAPPING_TTL_HOURS` chưa được code đọc (TTL đặt cứng 24 giờ, để CK05).
+
+**Test:**
+- Mới: mặc định không có phiên nào được lưu, `/api/restore` trả 404 và không có trong OpenAPI, bản che có `[EMAIL_1]`; đọc biến đúng với 7 giá trị; gõ sai thì dừng khởi động.
+- Fixture `restore_on` trong `conftest.py` bật khôi phục cho các test cũ của luồng khôi phục (giữ cho CK08) rồi trả app về trạng thái tắt. `conftest.py` xóa biến `VIGUARD_ENABLE_RESTORE` trước khi nạp app, để test luôn chạy với cấu hình mặc định.
+- Test vé hết hạn chuyển từ `/api/restore` sang `/api/scan`; tiêu chí nghiệm thu VL13 kiểm tra thêm `session_id` là null.
+- Kiểm tra tay: khởi động với biến trống thì không có route, với `true` thì có, với `ture` thì báo lỗi.
+- Kết quả: engine 47 qua; backend 62 qua, 3 bỏ qua khi không có PostgreSQL; **65 qua với PostgreSQL 16 thật** (`docker run postgres:16`, `TEST_DATABASE_URL`).
+
+---
+
 ## 07/12/2026: Chốt H1 a, H2 a, H3 a; thêm bảng công nghệ theo giai đoạn
 
 | | |
