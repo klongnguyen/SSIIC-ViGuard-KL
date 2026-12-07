@@ -10,6 +10,8 @@ psycopg[binary]==3.3.9
 argon2-cffi==25.1.0
 pyjwt==2.15.1
 python-multipart==0.0.34
+# Nhãn regex của quản trị viên chạy bằng RE2 (VL13, D1 = a)
+google-re2==1.1.20251105
 # Engine cài từ thư mục cùng repo. Muốn bật GLiNER (VL09) thì cài thêm:
 #   pip install -e "../engine[ner]" -c ../constraints.txt
 # rồi đặt VIGUARD_GLINER_PATH, HF_HUB_CACHE, HF_HUB_OFFLINE=1 (docs/tai-nguyen.md)

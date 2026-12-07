@@ -12,6 +12,8 @@ dependencies = []
 [project.optional-dependencies]
 # Bật khi tích hợp mô hình (việc VL09)
 ner = ["gliner", "onnxruntime"]
+# Nhãn regex của quản trị viên chạy bằng RE2, chống ReDoS (VL13, D1 = a)
+rules = ["google-re2"]
 # Bật khi xử lý tệp Office (việc VL14, CK02, CK06)
 files = ["python-docx", "openpyxl", "pymupdf"]
 dev = ["pytest"]

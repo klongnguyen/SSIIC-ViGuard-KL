@@ -1,7 +1,8 @@
-"""VL13: chính sách theo phòng ban (Q6 = c, Q7 = b)."""
+"""VL13: chính sách theo phòng ban (Q6 = c, Q7 = b, D1 = a, D2 = g, D3 = c, H3 = a)."""
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import uuid
 from dataclasses import replace
@@ -16,8 +17,10 @@ from conftest import STAFF
 
 client = TestClient(app)
 DEPT = STAFF.dept_id
+BASE = f"/api/policies/{DEPT}"
 ADMIN = replace(STAFF, user_id=uuid.UUID(int=9), username="quantri", role="PolicyAdmin")
 TEXT = "Hợp đồng thuộc mã dự án mật PRJ-ALPHA-26, liên hệ SĐT 0912345678"
+needs_re2 = pytest.mark.skipif(importlib.util.find_spec("re2") is None, reason="chưa cài google-re2")
 
 
 class ProjectModel:
@@ -51,7 +54,20 @@ def model():
 
 
 def add_rule(**body):
-    return client.post(f"/api/policies/{DEPT}/rules", json={"label_vi": "Mã dự án mật", "label_en": "project code"} | body)
+    """Thêm nhãn vào bản nháp (D3 = c)."""
+    return client.post(f"{BASE}/draft/rules", json={"label_vi": "Mã dự án mật", "label_en": "project code"} | body)
+
+
+def apply():
+    return client.post(f"{BASE}/draft/apply")
+
+
+def scan(text=TEXT, **body):
+    return client.post("/api/scan", json={"text": text} | body).json()["entities"]
+
+
+def as_staff():
+    app.dependency_overrides[current_user] = lambda: STAFF
 
 
 # --- Mã nhãn (Q7) ---
@@ -72,52 +88,154 @@ def test_make_code_needs_a_letter(bad):
         policy.make_code(bad)
 
 
-# --- Tiêu chí nghiệm thu: thêm nhãn rồi quét lại thì bắt được ngay ---
+# --- Tiêu chí nghiệm thu: thêm nhãn, quét thử bản nháp, áp dụng, rồi quét lại thì bắt được (D3 = c) ---
 
-def test_new_rule_applies_on_next_scan(as_admin, model, audit_log):
-    before = client.post("/api/scan", json={"text": TEXT}).json()["entities"]
-    assert [e["type"] for e in before] == ["SDT"]
+def test_new_rule_applies_after_trial_and_apply(as_admin, model, audit_log):
+    assert [e["type"] for e in scan()] == ["SDT"]
 
     r = add_rule()
     assert r.status_code == 201 and r.json()["code"] == "MA_DU_AN_MAT"
+    assert any("chưa có ví dụ" in w for w in r.json()["warnings"])
+    draft_pid = r.json()["policy_id"]
 
-    after = client.post("/api/scan", json={"text": TEXT}).json()["entities"]
-    assert [(e["type"], e["text"]) for e in after] == [("MA_DU_AN_MAT", "PRJ-ALPHA-26"), ("SDT", "0912345678")]
+    as_staff()  # chưa áp dụng: nhân viên vẫn dùng bản đang bật
+    assert [e["type"] for e in scan()] == ["SDT"]
 
+    app.dependency_overrides[current_user] = lambda: ADMIN  # quản trị viên quét thử bản nháp
+    assert [e["type"] for e in scan(policy_id=draft_pid)] == ["MA_DU_AN_MAT", "SDT"]
+
+    v = apply()
+    assert v.status_code == 200 and v.json() == {"policy_id": draft_pid, "version": 1}
+    assert client.get(f"{BASE}/draft").status_code == 404
+
+    as_staff()
+    assert [(e["type"], e["text"]) for e in scan()] == [("MA_DU_AN_MAT", "PRJ-ALPHA-26"), ("SDT", "0912345678")]
     anon = client.post("/api/anonymize", json={"text": TEXT}).json()
     assert "[MA_DU_AN_MAT_1]" in anon["text"] and "PRJ-ALPHA" not in anon["text"]
     assert anon["session_id"] is None  # hướng A: che một chiều, không giữ giá trị gốc (H2)
 
-    create = next(r for r in audit_log.records if r.action == "policy_rule_create")
+    actions = [x.action for x in audit_log.records]
+    assert "policy_rule_create" in actions and "policy_draft_apply" in actions
+    create = next(x for x in audit_log.records if x.action == "policy_rule_create")
     assert create.decision == r.json()["rule_id"]
     assert "dự án" not in repr(audit_log.records) and "PRJ" not in repr(audit_log.records)
 
 
-def test_disabled_rule_stops_applying(as_admin, model):
-    rule = add_rule().json()
-    r = client.patch(f"/api/policies/{DEPT}/rules/{rule['rule_id']}", json={"is_enabled": False})
+def test_edit_after_apply_goes_through_new_draft(as_admin, model, policies):
+    add_rule()
+    first = apply().json()
+    d = client.post(f"{BASE}/draft")
+    assert d.status_code == 201 and d.json()["version"] == 2
+    (copied,) = d.json()["rules"]  # bản nháp mới chép nhãn của bản đang bật
+    assert copied["code"] == "MA_DU_AN_MAT" and copied["policy_id"] == d.json()["policy_id"]
+    assert client.post(f"{BASE}/draft").status_code == 200  # đã có bản nháp: trả lại bản đó
+
+    r = client.patch(f"{BASE}/draft/rules/{copied['rule_id']}", json={"is_enabled": False})
     assert r.status_code == 200 and r.json()["is_enabled"] is False
-    assert [e["type"] for e in client.post("/api/scan", json={"text": TEXT}).json()["entities"]] == ["SDT"]
+    assert [e["type"] for e in scan()] == ["MA_DU_AN_MAT", "SDT"]  # chưa áp dụng: vẫn bắt
+    assert apply().json()["version"] == 2
+    assert [e["type"] for e in scan()] == ["SDT"]
+    # Bản cũ giữ lại để truy vết, không còn bật
+    assert [x.code for x in policies.policy_rules(uuid.UUID(first["policy_id"]))] == ["MA_DU_AN_MAT"]
+    assert policies.policy_dept(uuid.UUID(first["policy_id"])) == DEPT
+
+
+def test_discard_draft_keeps_active_policy(as_admin, model):
+    add_rule()
+    apply()
+    rule_id = client.post(f"{BASE}/draft").json()["rules"][0]["rule_id"]
+    assert client.delete(f"{BASE}/draft/rules/{rule_id}").status_code == 204
+    assert client.delete(f"{BASE}/draft/rules/{rule_id}").status_code == 404
+    assert client.delete(f"{BASE}/draft").status_code == 204
+    assert client.get(f"{BASE}/draft").status_code == 404
+    assert apply().status_code == 404 and client.delete(f"{BASE}/draft").status_code == 404
+    assert [r["code"] for r in client.get(f"{BASE}/rules").json()] == ["MA_DU_AN_MAT"]
+    assert [e["type"] for e in scan()] == ["MA_DU_AN_MAT", "SDT"]
 
 
 def test_label_vi_is_prompt_when_no_english_label(as_admin, model):
-    client.post(f"/api/policies/{DEPT}/rules", json={"label_vi": "Mã dự án mật"})
-    client.post("/api/scan", json={"text": TEXT})
+    client.post(f"{BASE}/draft/rules", json={"label_vi": "Mã dự án mật"})
+    apply()
+    scan()
     assert "Mã dự án mật" in model.seen[-1]
+
+
+# --- D2 = g: ví dụ là từ khóa, khớp cả không dấu, tự kiểm tra khi lưu ---
+
+def test_example_entered_once_is_caught_without_accents_and_without_model(as_admin):
+    r = add_rule(label_vi="Tên dự án", label_en=None, examples=["Phượng Hoàng", "  Phượng   Hoàng ", "Bạch Long"])
+    assert r.status_code == 201 and r.json()["examples"] == ["Phượng Hoàng", "Bạch Long"]  # bỏ trùng, khoảng trắng
+    assert r.json()["warnings"] == []
+    apply()
+    for text in ("Kế hoạch Phượng Hoàng quý 3", "ke hoach phuong hoang quy 3", "KẾ HOẠCH PHƯỢNG HOÀNG"):
+        assert [e["type"] for e in scan(text)] == ["TEN_DU_AN"], text
+    assert scan("Hoàng Phượng đi học") == []
+
+
+def test_match_unaccented_off_requires_accents(as_admin):
+    add_rule(label_vi="Tên dự án", examples=["Hòa Bình"], match_unaccented=False)
+    apply()
+    assert [e["text"] for e in scan("dự án Hòa Bình")] == ["Hòa Bình"]
+    assert scan("du an hoa binh") == []
+
+
+def test_short_unaccented_example_warns(as_admin):
+    r = add_rule(label_vi="Tên dự án", examples=["Hoa", "Phượng Hoàng"])
+    assert r.status_code == 201
+    assert any("Hoa" in w and "không dấu" in w for w in r.json()["warnings"])
+    off = client.patch(f"{BASE}/draft/rules/{r.json()['rule_id']}", json={"match_unaccented": False})
+    assert off.status_code == 200 and not any("không dấu" in w for w in off.json()["warnings"])
+
+
+@pytest.mark.parametrize("examples", [["x" * 201], ["!!!"], [f"Dự án {i}" for i in range(policy.MAX_EXAMPLES + 1)]])
+def test_bad_examples_rejected(as_admin, examples):
+    assert add_rule(examples=examples).status_code == 422
+
+
+# --- D1 = a: regex chạy bằng RE2 ---
+
+@needs_re2
+def test_regex_rule_catches_codes_not_listed_yet(as_admin):
+    r = add_rule(label_vi="Mã dự án", label_en=None, rule_type="regex", regex_pattern=r"PH-\d{4}-\d{3}")
+    assert r.status_code == 201 and r.json()["warnings"] == []
+    apply()
+    assert [(e["type"], e["text"]) for e in scan("Dự án PH-2026-017 và PH-2027-001")] == \
+        [("MA_DU_AN", "PH-2026-017"), ("MA_DU_AN", "PH-2027-001")]
+
+
+@needs_re2
+def test_regex_example_not_matching_pattern_warns(as_admin):
+    r = add_rule(label_vi="Mã dự án", rule_type="regex", regex_pattern=r"PH-\d{4}-\d{3}", examples=["PH-26-1"])
+    assert r.status_code == 201 and any("không khớp mẫu" in w for w in r.json()["warnings"])
+
+
+@needs_re2
+@pytest.mark.parametrize("pattern", [r"(?<=PH-)\d{3,}", r"(\w+)\s\1", r"\d*", "(", "x" * 501])
+def test_bad_regex_rejected_without_echoing_pattern(as_admin, pattern):
+    r = add_rule(label_vi="Mã dự án", rule_type="regex", regex_pattern=pattern)
+    assert r.status_code == 422
+    assert pattern not in r.text or len(pattern) < 3
+
+
+@needs_re2
+def test_redos_pattern_is_harmless(as_admin):
+    assert add_rule(label_vi="Mẫu xấu", rule_type="regex", regex_pattern=r"(a+)+$").status_code == 201
+    apply()
+    assert client.post("/api/scan", json={"text": "a" * 50_000 + "!"}).status_code == 200
 
 
 # --- Chính sách đi theo phòng ban trong vé (Q6) ---
 
-def test_staff_gets_own_department_policy_only(as_admin, model, policies):
+def test_staff_gets_own_department_policy_only(as_admin, model):
     add_rule()
-    other = replace(STAFF, dept_id=uuid.UUID(int=200))
-    app.dependency_overrides[current_user] = lambda: other
-    assert [e["type"] for e in client.post("/api/scan", json={"text": TEXT}).json()["entities"]] == ["SDT"]
-    app.dependency_overrides[current_user] = lambda: STAFF
-    assert len(client.post("/api/scan", json={"text": TEXT}).json()["entities"]) == 2
+    apply()
+    app.dependency_overrides[current_user] = lambda: replace(STAFF, dept_id=uuid.UUID(int=200))
+    assert [e["type"] for e in scan()] == ["SDT"]
+    as_staff()
+    assert len(scan()) == 2
 
 
-def test_policy_id_only_for_policy_admin_of_same_department(as_admin, model, policies, audit_log):
+def test_policy_id_only_for_policy_admin_of_same_department(as_admin, model, audit_log):
     pid = add_rule().json()["policy_id"]
     r = client.post("/api/scan", json={"text": TEXT, "policy_id": pid})
     assert r.status_code == 200 and audit_log.records[-1].decision == "thu_chinh_sach"
@@ -134,8 +252,15 @@ def test_policy_id_only_for_policy_admin_of_same_department(as_admin, model, pol
 @pytest.mark.parametrize("who", [STAFF, replace(ADMIN, dept_id=uuid.UUID(int=200)), replace(ADMIN, role="SysAdmin")])
 def test_only_policy_admin_of_department_manages_rules(who):
     app.dependency_overrides[current_user] = lambda: who
-    assert client.get(f"/api/policies/{DEPT}/rules").status_code == 403
+    rid = uuid.uuid4()
+    assert client.get(f"{BASE}/rules").status_code == 403
+    assert client.get(f"{BASE}/draft").status_code == 403
+    assert client.post(f"{BASE}/draft").status_code == 403
     assert add_rule().status_code == 403
+    assert client.patch(f"{BASE}/draft/rules/{rid}", json={"is_enabled": False}).status_code == 403
+    assert client.delete(f"{BASE}/draft/rules/{rid}").status_code == 403
+    assert apply().status_code == 403
+    assert client.delete(f"{BASE}/draft").status_code == 403
 
 
 def test_rule_validation(as_admin):
@@ -144,16 +269,33 @@ def test_rule_validation(as_admin):
     assert add_rule(label_vi="Họ tên", code="HO_TEN").status_code == 422   # trùng loại có sẵn
     assert add_rule(code="ma thuong").status_code == 422
     assert add_rule(label_vi="Khác", threshold=1.5).status_code == 422
-    assert add_rule(label_vi="Mẫu", rule_type="regex", regex_pattern=r"PRJ-\d+").status_code == 422  # chờ D1
-    assert add_rule(label_vi="Lương", action_mode="redact").status_code == 422                       # chờ D4
-    assert [r["code"] for r in client.get(f"/api/policies/{DEPT}/rules").json()] == ["MA_DU_AN_MAT"]
+    assert add_rule(label_vi="Lương", action_mode="redact").status_code == 422           # H3 = a
+    assert add_rule(label_vi="Mẫu", rule_type="regex").status_code == 422                # regex thiếu mẫu
+    assert add_rule(label_vi="Mẫu", regex_pattern=r"PRJ-\d+").status_code == 422         # mẫu cho nhãn mô hình
+    assert [r["code"] for r in client.get(f"{BASE}/draft").json()["rules"]] == ["MA_DU_AN_MAT"]
+    assert client.get(f"{BASE}/rules").json() == []  # chưa áp dụng
 
 
-def test_update_rule_of_other_department_is_not_found(as_admin, policies):
+def test_update_validation(as_admin):
+    rule = add_rule().json()
+    url = f"{BASE}/draft/rules/{rule['rule_id']}"
+    assert client.patch(url, json={"label_vi": None}).status_code == 422
+    assert client.patch(url, json={"action_mode": "redact"}).status_code == 422
+    assert client.patch(url, json={"rule_type": "regex"}).status_code == 422  # thiếu mẫu
+    assert client.get(f"{BASE}/draft").json()["rules"][0]["rule_type"] == "model"
+
+
+def test_rule_of_other_department_is_not_found(as_admin, policies):
     other = policies.create_rule(uuid.UUID(int=200), ADMIN.user_id, {"code": "KHAC", "label_vi": "Khác"})
-    r = client.patch(f"/api/policies/{DEPT}/rules/{other.rule_id}", json={"is_enabled": False})
-    assert r.status_code == 404
-    assert client.patch(f"/api/policies/{DEPT}/rules/{other.rule_id}", json={"label_vi": None}).status_code == 422
+    add_rule()
+    assert client.patch(f"{BASE}/draft/rules/{other.rule_id}", json={"is_enabled": False}).status_code == 404
+    assert client.delete(f"{BASE}/draft/rules/{other.rule_id}").status_code == 404
+
+
+def test_rule_limit(as_admin):
+    for i in range(policy.MAX_RULES):
+        assert add_rule(label_vi=f"Nhãn {chr(65 + i // 26)}{chr(65 + i % 26)}").status_code == 201
+    assert add_rule(label_vi="Quá giới hạn").status_code == 422
 
 
 # --- PostgreSQL thật ---
@@ -162,10 +304,11 @@ def test_update_rule_of_other_department_is_not_found(as_admin, policies):
 def test_policy_store_on_real_postgres(monkeypatch):
     from alembic import command
     from alembic.config import Config
+    from sqlalchemy.exc import IntegrityError
     from sqlalchemy.orm import Session
 
     from app import db
-    from app.models import Department, User
+    from app.models import Department, Policy, User
 
     monkeypatch.setenv("DATABASE_URL", os.environ["TEST_DATABASE_URL"])
     monkeypatch.setattr(db, "_engine", None)
@@ -182,14 +325,47 @@ def test_policy_store_on_real_postgres(monkeypatch):
             s.add(admin)
             s.flush()
             store = policy.DbPolicyStore(s)
-            r = store.create_rule(dept.dept_id, admin.user_id, {"code": "MA_DU_AN", "label_vi": "Mã dự án"})
+            d, created = store.ensure_draft(dept.dept_id, admin.user_id)
+            assert created and d.version == 1 and store.ensure_draft(dept.dept_id, admin.user_id) == (d, False)
+            r = store.create_rule(dept.dept_id, admin.user_id,
+                                  {"code": "MA_DU_AN", "label_vi": "Mã dự án", "examples": ["Phượng Hoàng"]})
             with pytest.raises(policy.DuplicateCode):
                 store.create_rule(dept.dept_id, admin.user_id, {"code": "MA_DU_AN", "label_vi": "Trùng"})
-            store.create_rule(dept.dept_id, admin.user_id, {"code": "DON_GIA", "label_vi": "Đơn giá"})
-            assert [x.code for x in store.active_rules(dept.dept_id)] == ["DON_GIA", "MA_DU_AN"]
-            assert store.policy_dept(r.policy_id) == dept.dept_id
+            store.create_rule(dept.dept_id, admin.user_id, {"code": "DON_GIA", "label_vi": "Đơn giá",
+                                                            "match_unaccented": False})
+            assert store.active_rules(dept.dept_id) == []  # chưa áp dụng
+            assert [x.code for x in store.policy_rules(d.policy_id)] == ["DON_GIA", "MA_DU_AN"]
+            assert store.policy_dept(d.policy_id) == dept.dept_id
             assert store.update_rule(dept.dept_id, r.rule_id, {"is_enabled": False}).is_enabled is False
             assert store.update_rule(uuid.uuid4(), r.rule_id, {"is_enabled": True}) is None
+
+            assert store.apply_draft(dept.dept_id) == d and store.get_draft(dept.dept_id) is None
+            active = store.active_rules(dept.dept_id)
+            assert [(x.code, x.match_unaccented, x.examples) for x in active] == \
+                [("DON_GIA", False, []), ("MA_DU_AN", True, ["Phượng Hoàng"])]
+            assert store.draft_rule(dept.dept_id, r.rule_id) is None  # nhãn đã áp dụng không sửa trực tiếp
+
+            d2, _ = store.ensure_draft(dept.dept_id, admin.user_id)
+            assert d2.version == 2 and len(store.policy_rules(d2.policy_id)) == 2
+            gone = store.policy_rules(d2.policy_id)[0]
+            assert store.delete_rule(dept.dept_id, gone.rule_id)
+            assert store.apply_draft(dept.dept_id) == d2
+            assert [x.code for x in store.active_rules(dept.dept_id)] == ["MA_DU_AN"]
+            assert len(store.policy_rules(d.policy_id)) == 2  # bản cũ giữ lại
+
+            store.ensure_draft(dept.dept_id, admin.user_id)
+            assert store.discard_draft(dept.dept_id) and not store.discard_draft(dept.dept_id)
+            assert [x.code for x in store.active_rules(dept.dept_id)] == ["MA_DU_AN"]
+
+            # Ràng buộc CSDL: không thể vừa nháp vừa đang bật, không thể có hai bản nháp
+            for bad in (Policy(dept_id=dept.dept_id, version=9, is_active=True, is_draft=True),):
+                with pytest.raises(IntegrityError), s.begin_nested():
+                    s.add(bad)
+                    s.flush()
+            store.ensure_draft(dept.dept_id, admin.user_id)
+            with pytest.raises(IntegrityError), s.begin_nested():
+                s.add(Policy(dept_id=dept.dept_id, version=10, is_active=False, is_draft=True))
+                s.flush()
     finally:
         db.get_engine().dispose()
         command.downgrade(cfg, "base")

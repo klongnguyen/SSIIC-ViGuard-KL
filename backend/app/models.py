@@ -95,12 +95,18 @@ class Policy(Base):
         UniqueConstraint("dept_id", "version"),
         # Mỗi phòng ban chỉ có một chính sách đang bật
         Index("ix_policies_mot_ban_dang_bat", "dept_id", unique=True, postgresql_where=text("is_active")),
+        # D3 = c: mỗi phòng ban tối đa một bản nháp; bản nháp không thể đồng thời đang bật
+        Index("ix_policies_mot_ban_nhap", "dept_id", unique=True, postgresql_where=text("is_draft")),
+        CheckConstraint("NOT (is_draft AND is_active)", name="nhap_khong_dang_bat"),
     )
 
     policy_id: Mapped[uuid.UUID] = _uuid_pk()
     dept_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("departments.dept_id"))
     version: Mapped[int] = mapped_column(Integer, server_default="1")
     is_active: Mapped[bool] = mapped_column(server_default=text("false"))
+    # Bản nháp (D3 = c): quản trị viên sửa và quét thử ở đây, bấm "Áp dụng" mới thành bản đang bật.
+    # Không nháp, không đang bật: phiên bản cũ, giữ lại để truy vết.
+    is_draft: Mapped[bool] = mapped_column(server_default=text("false"))
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.user_id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = _created_at()
 
@@ -127,6 +133,8 @@ class PolicyRule(Base):
     action_mode: Mapped[str] = mapped_column(String(12), server_default="reversible")
     is_enabled: Mapped[bool] = mapped_column(server_default=text("true"))
     examples: Mapped[list[str]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
+    # D2 = g: ví dụ khớp cả dạng bỏ dấu ("phuong hoang" bằng "Phượng Hoàng")
+    match_unaccented: Mapped[bool] = mapped_column(server_default=text("true"))
 
 
 class AnonymizationSession(Base):

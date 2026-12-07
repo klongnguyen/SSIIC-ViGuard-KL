@@ -77,7 +77,7 @@ Q4–Q10 và các thuật toán mã hóa M1–M7 được chốt ngày 05/12/202
 |---|---|---|---|---|---|
 | VL11 | Màn hình quét: dán văn bản/tải .docx, tô sáng theo loại, bỏ chọn thực thể bắt dư | TV3 | 10/12 | Ảnh chụp màn hình với tài liệu mẫu | Chưa làm |
 | VL12* | Tích hợp đầu cuối engine ↔ backend ↔ web: quét → che → xuất (sao chép, tải tệp) (Q14) | TV2 + TV1 | 10/12 | Chạy hết luồng trên 3 tài liệu mẫu, không lỗi | Chưa làm |
-| VL13 | Chính sách: thêm/sửa nhãn bí mật, quét lại áp dụng ngay | TV2 (Claude làm, TV2 duyệt; C8 = a) | 10/12 | Thêm nhãn "Mã dự án mật" rồi quét lại thì nhãn mới được bắt | Phần lõi xong 06/12 (đạt tiêu chí khi có GLiNER); chờ chốt D1–D3 ở `phuong-an-vl13.md` (D4 thay bằng H3 ở `phuong-an-huong-a.md`) |
+| VL13 | Chính sách: thêm/sửa nhãn bí mật, quét lại áp dụng ngay | TV2 (Claude làm, TV2 duyệt; C8 = a) | 10/12 | Thêm nhãn "Mã dự án mật" rồi quét lại thì nhãn mới được bắt | Backend xong 07/12 theo D1 a (RE2), D2 g (từ khóa, không dấu), D3 c (bản nháp → quét thử → áp dụng); đạt tiêu chí cả khi không có GLiNER (nhờ ví dụ). Còn màn hình quản trị ở VL06 |
 | VL14 | Xử lý .docx: đoạn văn, bảng, đầu/chân trang, gộp run bị tách | TV1 | 10/12 | Tệp xuất ra giữ bố cục; thực thể vắt qua nhiều run vẫn được thay | Chưa làm |
 | VL15 | Đăng nhập JWT, nhật ký thao tác cơ bản | TV2 (Claude làm, TV2 duyệt; C8 = a) | 10/12 | Không có token thì bị từ chối; mỗi lần quét ghi một dòng nhật ký | Xong 06/12, chờ TV2 duyệt (thêm chuỗi HMAC của M3 sớm hơn CK09) |
 | VL16 | Màn hình quản trị chính sách: thêm, sửa, bật/tắt nhãn | TV3 | 10/12 | Ảnh chụp màn hình | Chưa làm |

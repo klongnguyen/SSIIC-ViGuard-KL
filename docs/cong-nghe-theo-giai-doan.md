@@ -50,9 +50,9 @@ Phiên bản lấy từ `constraints.txt` và [tai-nguyen.md](tai-nguyen.md).
 | Chuẩn hóa Unicode NFC | thư viện chuẩn `unicodedata` | Q1 | Tránh lệch vị trí, lọt dữ liệu | **Đang dùng** |
 | GLiNER `gliner_multi-v2.1` (+ tokenizer `mdeberta-v3-base`) | gliner 0.2.30, torch 2.15.0, transformers 5.22.2 | Q10 = a | Họ tên, địa chỉ, tổ chức, nhãn tùy biến (VL09); chạy ngoại tuyến `HF_HUB_OFFLINE=1` | **Đang dùng** |
 | Mã theo loại có đánh số `[HO_TEN_1]` | | H1 = a | Dạng bản che | **Đang dùng** (chế độ `reversible` của engine; backend không lưu bảng ánh xạ theo H2) |
-| Chính sách theo phòng ban, mã nhãn từ tên | | Q6 = c, Q7 = b | Nhãn bí mật tùy biến (VL13) | **Đang dùng** (phần lõi) |
-| RE2 (`google-re2`) | | D1, đề xuất a | Regex do quản trị viên nhập, chống ReDoS | **Chờ chốt** D1 |
-| Từ khóa + biến thể không dấu, so khớp nhiều từ khóa cùng lúc (Aho-Corasick) | Chưa chọn thư viện | D2, đề xuất g | Danh sách ví dụ của nhãn | **Chờ chốt** D2 |
+| Chính sách theo phòng ban, mã nhãn từ tên, bản nháp rồi áp dụng | | Q6 = c, Q7 = b, D3 = c | Nhãn bí mật tùy biến (VL13) | **Đang dùng** |
+| RE2 (`google-re2` 1.1.20251105, BSD-3) | | D1 = a | Regex do quản trị viên nhập, chống ReDoS | **Đang dùng** |
+| Từ khóa + biến thể không dấu, tra bảng băm theo cụm từ | Tự viết, không thêm thư viện (thay Aho-Corasick) | D2 = g | Danh sách ví dụ của nhãn | **Đang dùng** |
 | NER của underthesea + luật, từ điển họ, danh mục hành chính 2025 | | Q13, đề xuất a + b | Tăng Recall họ tên, địa chỉ (CK07) | **Chờ chốt** Q13 (C5, trước 13/12) |
 | ONNX Runtime, GLiNER INT8 | 1.32.0 | Kế hoạch (CK15) | Giảm độ trễ | **Che–xuất, chưa làm** (Beta) |
 | Dữ liệu giả hợp lý (`faker`) | 40.69.0 | Kế hoạch (CK12) | Phần dữ liệu giả cho bản che | **Che–xuất, chưa làm** (GĐ5). Phần "khôi phục bền vững" của CK12 thuộc giai đoạn LLM |
