@@ -98,13 +98,17 @@ paths:
 
   /api/policies/{dept_id}/rules:
     description: |
-      Việc VL13. Chỉ PolicyAdmin của đúng phòng ban (dept_id trong vé) được dùng; người khác nhận 403.
-      Sửa xong áp dụng ngay ở lần quét sau. Mỗi lần thêm, sửa ghi nhật ký kiểm toán (chỉ rule_id).
-      Chưa hỗ trợ, trả 422: rule_type regex (chờ chốt D1), action_mode khác mặc định (H3 = a: mọi nhãn che như nhau, thay D4), xem docs/phuong-an-vl13.md và docs/phuong-an-huong-a.md.
+      Việc VL13. Chỉ PolicyAdmin của đúng phòng ban (dept_id trong vé) được dùng mọi endpoint /api/policies;
+      người khác nhận 403. D3 = c: mọi chỉnh sửa diễn ra trên bản nháp. Nhân viên vẫn dùng bản đang bật tới khi
+      quản trị viên quét thử bản nháp (gửi policy_id của bản nháp vào /api/scan) và gọi /draft/apply.
+      Bản cũ giữ lại để truy vết. Mỗi thao tác ghi nhật ký kiểm toán (chỉ rule_id, policy_id, không có tên nhãn hay ví dụ).
+      D1 = a: nhãn regex chạy bằng RE2 (thời gian tuyến tính, không có lookaround, tham chiếu ngược).
+      D2 = g: ví dụ là từ khóa luôn bắt, khớp cả dạng bỏ dấu khi match_unaccented bật; khi lưu, hệ thống tự kiểm
+      tra nhãn và trả warnings. H3 = a: action_mode khác reversible trả 422.
     parameters:
       - { name: dept_id, in: path, required: true, schema: { type: string, format: uuid } }
     get:
-      summary: Danh sách nhãn của chính sách đang bật
+      summary: Danh sách nhãn của chính sách đang bật (nhân viên đang dùng)
       responses:
         "200":
           description: Danh sách nhãn, sắp theo mã
@@ -114,8 +118,46 @@ paths:
                 type: array
                 items: { $ref: "#/components/schemas/PolicyRule" }
         "403": { description: Không có quyền với chính sách này }
+
+  /api/policies/{dept_id}/draft:
+    parameters:
+      - { name: dept_id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      summary: Xem bản nháp
+      responses:
+        "200":
+          description: Bản nháp
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PolicyDraft" }
+        "403": { description: Không có quyền với chính sách này }
+        "404": { description: Phòng ban chưa có bản nháp }
     post:
-      summary: Thêm nhãn bí mật tùy biến (không cần huấn luyện lại)
+      summary: Tạo bản nháp chép toàn bộ nhãn của bản đang bật
+      responses:
+        "201":
+          description: Đã tạo bản nháp
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PolicyDraft" }
+        "200":
+          description: Phòng ban đã có bản nháp, trả lại bản đó
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PolicyDraft" }
+        "403": { description: Không có quyền với chính sách này }
+    delete:
+      summary: Bỏ bản nháp (bản đang bật không đổi)
+      responses:
+        "204": { description: Đã bỏ }
+        "403": { description: Không có quyền với chính sách này }
+        "404": { description: Phòng ban chưa có bản nháp }
+
+  /api/policies/{dept_id}/draft/rules:
+    parameters:
+      - { name: dept_id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      summary: Thêm nhãn bí mật tùy biến vào bản nháp (tự tạo bản nháp nếu chưa có)
       requestBody:
         required: true
         content:
@@ -123,20 +165,24 @@ paths:
             schema: { $ref: "#/components/schemas/PolicyRuleIn" }
       responses:
         "201":
-          description: Đã tạo; phòng ban chưa có chính sách thì tạo chính sách đang bật
+          description: Đã thêm vào bản nháp, kèm cảnh báo tự kiểm tra
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/PolicyRule" }
+              schema: { $ref: "#/components/schemas/PolicyRuleSaved" }
         "403": { description: Không có quyền với chính sách này }
-        "409": { description: Phòng ban đã có nhãn cùng mã }
-        "422": { description: Mã không hợp lệ, trùng loại có sẵn, quá 50 nhãn, hoặc lựa chọn chưa hỗ trợ }
+        "409": { description: Bản nháp đã có nhãn cùng mã }
+        "422":
+          description: |
+            Mã không hợp lệ hoặc trùng loại có sẵn; quá 50 nhãn; ví dụ quá 200 ký tự, không có chữ hay số, quá 2000 ví dụ;
+            mẫu regex sai, dùng cú pháp RE2 không hỗ trợ hoặc khớp chuỗi rỗng (thông báo lỗi không nhắc lại mẫu);
+            regex_pattern cho nhãn loại model; action_mode khác reversible (H3)
 
-  /api/policies/{dept_id}/rules/{rule_id}:
+  /api/policies/{dept_id}/draft/rules/{rule_id}:
+    parameters:
+      - { name: dept_id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: rule_id, in: path, required: true, schema: { type: string, format: uuid } }
     patch:
-      summary: Sửa nhãn (tên, ngưỡng, ví dụ, bật/tắt). Mã nhãn không sửa được
-      parameters:
-        - { name: dept_id, in: path, required: true, schema: { type: string, format: uuid } }
-        - { name: rule_id, in: path, required: true, schema: { type: string, format: uuid } }
+      summary: Sửa nhãn trong bản nháp. Mã nhãn không sửa được
       requestBody:
         required: true
         content:
@@ -146,18 +192,46 @@ paths:
               properties:
                 label_vi: { type: string, minLength: 1, maxLength: 200 }
                 label_en: { type: [string, "null"], maxLength: 200 }
+                rule_type: { type: string, enum: [model, regex] }
+                regex_pattern: { type: [string, "null"], maxLength: 500 }
                 threshold: { type: [number, "null"], exclusiveMinimum: 0, maximum: 1 }
-                examples: { type: array, maxItems: 50, items: { type: string } }
+                examples: { type: array, maxItems: 2000, items: { type: string, maxLength: 200 } }
+                match_unaccented: { type: boolean }
                 action_mode: { $ref: "#/components/schemas/Mode" }
                 is_enabled: { type: boolean }
       responses:
         "200":
-          description: Nhãn sau khi sửa
+          description: Nhãn sau khi sửa, kèm cảnh báo tự kiểm tra
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/PolicyRule" }
+              schema: { $ref: "#/components/schemas/PolicyRuleSaved" }
         "403": { description: Không có quyền với chính sách này }
-        "404": { description: Không tìm thấy nhãn trong chính sách của phòng ban này }
+        "404": { description: Không tìm thấy nhãn trong bản nháp của phòng ban này }
+        "422": { description: Như khi thêm nhãn }
+    delete:
+      summary: Xóa nhãn khỏi bản nháp
+      responses:
+        "204": { description: Đã xóa }
+        "403": { description: Không có quyền với chính sách này }
+        "404": { description: Không tìm thấy nhãn trong bản nháp của phòng ban này }
+
+  /api/policies/{dept_id}/draft/apply:
+    parameters:
+      - { name: dept_id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      summary: Áp dụng bản nháp; nhân viên dùng bản mới từ lần quét kế tiếp
+      responses:
+        "200":
+          description: Phiên bản vừa bật
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  policy_id: { type: string, format: uuid }
+                  version: { type: integer }
+        "403": { description: Không có quyền với chính sách này }
+        "404": { description: Phòng ban chưa có bản nháp }
 
   /api/auth/login:
     post:
@@ -325,9 +399,10 @@ components:
         label_en: { type: [string, "null"], maxLength: 200, description: "Tên nhãn cho GLiNER; bỏ trống thì dùng label_vi", examples: ["project code"] }
         code: { type: [string, "null"], pattern: "^[A-Z][A-Z0-9_]*$", maxLength: 40, description: "Bỏ trống để sinh từ label_vi: bỏ dấu, viết hoa, giữ chữ số (Q7)" }
         rule_type: { type: string, enum: [model, regex], default: model }
-        regex_pattern: { type: [string, "null"], maxLength: 500 }
+        regex_pattern: { type: [string, "null"], maxLength: 500, description: "Bắt buộc khi rule_type là regex; cú pháp RE2 (D1 = a)", examples: ["PH-\\d{4}-\\d{3}"] }
         threshold: { type: [number, "null"], exclusiveMinimum: 0, maximum: 1, description: "Bỏ trống: 0.5" }
-        examples: { type: array, maxItems: 50, items: { type: string } }
+        examples: { type: array, maxItems: 2000, items: { type: string, maxLength: 200 }, description: "Từ khóa luôn bắt (D2 = g), nhập hàng loạt; bỏ trùng và khoảng trắng thừa khi lưu" }
+        match_unaccented: { type: boolean, default: true, description: "Khớp cả dạng bỏ dấu của ví dụ: nhập Phượng Hoàng thì bắt cả phuong hoang" }
         action_mode: { $ref: "#/components/schemas/Mode" }
         is_enabled: { type: boolean, default: true }
 
@@ -335,8 +410,29 @@ components:
       allOf:
         - { $ref: "#/components/schemas/PolicyRuleIn" }
         - type: object
-          required: [rule_id, policy_id, code, rule_type, action_mode, is_enabled, examples]
+          required: [rule_id, policy_id, code, rule_type, action_mode, is_enabled, examples, match_unaccented]
           properties:
             rule_id: { type: string, format: uuid }
             policy_id: { type: string, format: uuid }
             code: { type: string }
+
+    PolicyRuleSaved:
+      allOf:
+        - { $ref: "#/components/schemas/PolicyRule" }
+        - type: object
+          properties:
+            warnings:
+              type: array
+              items: { type: string }
+              description: |
+                Kết quả tự kiểm tra khi lưu (D2 = g), vẫn lưu: nhãn mô hình chưa có ví dụ, ví dụ ngắn dễ bắt nhầm
+                khi khớp không dấu, ví dụ không khớp mẫu regex, nhãn không tự bắt được ví dụ của mình
+
+    PolicyDraft:
+      type: object
+      properties:
+        policy_id: { type: string, format: uuid, description: "Gửi làm policy_id của /api/scan để quét thử bản nháp" }
+        version: { type: integer }
+        rules:
+          type: array
+          items: { $ref: "#/components/schemas/PolicyRule" }

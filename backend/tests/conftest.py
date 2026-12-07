@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 import secrets
 import uuid
+from dataclasses import replace
 
 import pytest
 
@@ -20,7 +21,7 @@ from app import auth, main
 from app.audit import AuditRecord, get_audit_sink
 from app.auth import CurrentUser, UserRecord, current_user, get_user_store
 from app.main import app
-from app.policy import DuplicateCode, RuleRecord, get_policy_store
+from app.policy import MAX_RULES, DraftInfo, DuplicateCode, RuleRecord, get_policy_store
 
 # Sinh ngẫu nhiên mỗi lần chạy: repo không chứa chuỗi bí mật nào, kể cả của test
 TEST_SECRET = secrets.token_urlsafe(48)
@@ -48,40 +49,87 @@ class MemoryUsers:
 
 
 class MemoryPolicies:
-    """Mỗi phòng ban một chính sách đang bật, tạo khi thêm nhãn đầu tiên."""
+    """Giống DbPolicyStore: mỗi phòng một bản đang bật, tối đa một bản nháp (D3 = c), bản cũ giữ lại."""
 
     def __init__(self) -> None:
-        self.policies: dict[uuid.UUID, uuid.UUID] = {}  # policy_id -> dept_id
+        self.policies: dict[uuid.UUID, dict] = {}  # policy_id -> {dept, version, active, draft}
         self.rules: dict[uuid.UUID, RuleRecord] = {}
 
-    def _pid(self, dept_id: uuid.UUID) -> uuid.UUID | None:
-        return next((p for p, d in self.policies.items() if d == dept_id), None)
+    def _find(self, dept_id, *, draft: bool):
+        key = "draft" if draft else "active"
+        return next((p for p, v in self.policies.items() if v["dept"] == dept_id and v[key]), None)
 
     def active_rules(self, dept_id):
-        pid = self._pid(dept_id)
+        pid = self._find(dept_id, draft=False)
         return self.policy_rules(pid) if pid else []
 
     def policy_dept(self, policy_id):
-        return self.policies.get(policy_id)
+        p = self.policies.get(policy_id)
+        return p["dept"] if p else None
 
     def policy_rules(self, policy_id):
         return sorted((r for r in self.rules.values() if r.policy_id == policy_id), key=lambda r: r.code)
 
+    def get_draft(self, dept_id):
+        pid = self._find(dept_id, draft=True)
+        return DraftInfo(pid, self.policies[pid]["version"]) if pid else None
+
+    def ensure_draft(self, dept_id, created_by):
+        if (d := self.get_draft(dept_id)) is not None:
+            return d, False
+        version = max((v["version"] for v in self.policies.values() if v["dept"] == dept_id), default=0) + 1
+        pid = uuid.uuid4()
+        self.policies[pid] = {"dept": dept_id, "version": version, "active": False, "draft": True}
+        for r in self.active_rules(dept_id):
+            copy = replace(r, rule_id=uuid.uuid4(), policy_id=pid)
+            self.rules[copy.rule_id] = copy
+        return DraftInfo(pid, version), True
+
     def create_rule(self, dept_id, created_by, data):
-        pid = self._pid(dept_id) or uuid.uuid4()
-        self.policies[pid] = dept_id
-        if any(r.code == data["code"] for r in self.policy_rules(pid)):
+        d, _ = self.ensure_draft(dept_id, created_by)
+        rules = self.policy_rules(d.policy_id)
+        if len(rules) >= MAX_RULES:
+            raise ValueError(f"Mỗi phòng ban tối đa {MAX_RULES} nhãn")
+        if any(r.code == data["code"] for r in rules):
             raise DuplicateCode(data["code"])
-        r = RuleRecord(uuid.uuid4(), pid, **data)
+        r = RuleRecord(uuid.uuid4(), d.policy_id, **data)
         self.rules[r.rule_id] = r
         return r
 
-    def update_rule(self, dept_id, rule_id, changes):
+    def draft_rule(self, dept_id, rule_id):
+        d = self.get_draft(dept_id)
         r = self.rules.get(rule_id)
-        if r is None or r.policy_id != self._pid(dept_id):
+        return r if d and r and r.policy_id == d.policy_id else None
+
+    def update_rule(self, dept_id, rule_id, changes):
+        r = self.draft_rule(dept_id, rule_id)
+        if r is None:
             return None
-        self.rules[rule_id] = r = RuleRecord(**(r.__dict__ | changes))
+        self.rules[rule_id] = r = replace(r, **changes)
         return r
+
+    def delete_rule(self, dept_id, rule_id):
+        if self.draft_rule(dept_id, rule_id) is None:
+            return False
+        del self.rules[rule_id]
+        return True
+
+    def apply_draft(self, dept_id):
+        d = self.get_draft(dept_id)
+        if d is None:
+            return None
+        if (old := self._find(dept_id, draft=False)) is not None:
+            self.policies[old]["active"] = False
+        self.policies[d.policy_id].update(active=True, draft=False)
+        return d
+
+    def discard_draft(self, dept_id):
+        d = self.get_draft(dept_id)
+        if d is None:
+            return False
+        del self.policies[d.policy_id]
+        self.rules = {k: r for k, r in self.rules.items() if r.policy_id != d.policy_id}
+        return True
 
 
 class MemoryAudit:

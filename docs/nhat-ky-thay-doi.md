@@ -5,6 +5,27 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 07/12/2026: VL13 theo D1 a, D2 g, D3 c; sửa lỗi regex email chạy theo bình phương độ dài
+
+| | |
+|---|---|
+| Nhánh | `feat/VL13-chinh-sach` |
+| File | `engine/viguard_engine/custom.py` (mới), `engine/viguard_engine/detect.py`, `engine/viguard_engine/__init__.py`, `engine/pyproject.toml`, `engine/tests/test_custom.py` (mới), `backend/app/policy.py`, `backend/app/main.py`, `backend/app/models.py`, `backend/alembic/versions/0002_ban_nhap_chinh_sach_va_khop_khong_dau.py` (mới), `backend/requirements.txt`, `constraints.txt`, `backend/tests/conftest.py`, `backend/tests/test_policy.py`, `docs/openapi.yaml`, `docs/phuong-an-vl13.md`, `docs/ke-hoach-trien-khai.md`, `docs/cong-nghe-theo-giai-doan.md` |
+
+**Trưởng nhóm chốt D1 a, D2 g, D3 c (07/12).**
+
+- **D1 a, regex bằng RE2:** thêm `google-re2==1.1.20251105` (BSD-3, extra `rules` của engine). `compile_regex` biên dịch với `log_errors=False` (mặc định RE2 in nguyên mẫu sai ra log, mẫu có thể chứa bí mật) và `max_mem` 8 MB; từ chối mẫu sai, lookaround, tham chiếu ngược, mẫu khớp chuỗi rỗng, mẫu quá 500 ký tự; thông báo lỗi không nhắc lại mẫu. Thiếu thư viện thì báo lỗi, không lặng lẽ bỏ nhãn.
+- **D2 g, từ khóa:** mỗi ví dụ là từ khóa luôn bắt (nguồn `dictionary`), không cần mô hình. So khớp nguyên từ, không phân biệt hoa thường, dấu cách, gạch nối, chấm coi như nhau; `match_unaccented` (mặc định bật, cột mới) khớp cả dạng bỏ dấu, "đ" xử lý riêng. Tra bằng bảng băm theo cụm tối đa 12 từ, thay Aho-Corasick, không thêm thư viện. Tối đa 2000 ví dụ, mỗi ví dụ 200 ký tự, tự bỏ trùng. Khi lưu trả `warnings` (tự kiểm nhãn).
+- **D3 c, bản nháp:** endpoint mới `GET/POST/DELETE /api/policies/{dept_id}/draft`, `POST /draft/rules`, `PATCH/DELETE /draft/rules/{rule_id}`, `POST /draft/apply`; bỏ `POST /rules` và `PATCH /rules/{rule_id}` cũ (chưa có giao diện nào gọi). Nhân viên chỉ thấy thay đổi sau khi áp dụng; bản cũ giữ lại. Migration `0002`: cột `policies.is_draft`, chỉ mục duy nhất một bản nháp mỗi phòng, ràng buộc bản nháp không thể đang bật, cột `policy_rules.match_unaccented`. Nhật ký kiểm toán thêm `policy_draft_create`, `policy_rule_delete`, `policy_draft_apply`, `policy_draft_discard` (chỉ id và số nhãn).
+- `action_mode` khác `reversible` vẫn trả 422 (H3 = a).
+
+**Lỗi có sẵn phát hiện khi làm D1:** regex `EMAIL` trong `detect.py` (`[\w.+-]+@...`) thử lại từ mọi vị trí bắt đầu trong một chuỗi dài không có "@", nên thời gian tăng theo bình phương độ dài: 50.000 chữ "a" mất khoảng 9,5 giây. Một văn bản dài vài trăm KB gửi vào `/api/scan` có thể làm treo backend (chỉ 1 worker, Q8).
+**Sửa:** thêm `(?<![\w.+-])` để chỉ bắt đầu khớp ở đầu một cụm; 100.000 ký tự còn khoảng 0,03 giây. Email bình thường vẫn bắt đúng.
+
+**Kiểm chứng:** `engine/tests/test_custom.py` (regex, ReDoS, mẫu xấu, không dấu, nguyên từ, 2000 từ khóa, regex có sẵn với chuỗi dài, email); `backend/tests/test_policy.py` viết lại cho luồng bản nháp (quét thử, áp dụng, bỏ nháp, xóa nhãn, regex, không dấu, cảnh báo, phân quyền 403 cho mọi endpoint, giới hạn 50 nhãn) và test PostgreSQL thật cho `DbPolicyStore` cùng ràng buộc của migration `0002`. Kết quả: engine 68 qua, 1 bỏ qua; backend 79 qua, 82 qua với PostgreSQL 16 thật.
+
+---
+
 ## 07/12/2026: VL18 phần db + api: chạy toàn hệ thống bằng Docker, không cần mạng
 
 | | |

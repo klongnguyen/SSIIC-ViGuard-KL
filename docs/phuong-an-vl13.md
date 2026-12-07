@@ -1,9 +1,9 @@
-# Phương án cần chốt cho VL13: chính sách theo phòng ban (06/12/2026)
+# Phương án VL13: chính sách theo phòng ban (06/12/2026, đã chốt 07/12/2026)
 
 VL13: quản trị viên thêm hoặc sửa nhãn bí mật của phòng ban, nhân viên quét lại thì nhãn mới được áp dụng ngay.
 Tiêu chí nghiệm thu: thêm nhãn "Mã dự án mật" rồi quét lại thì nhãn mới được bắt.
 
-Hạn VL13: 10/12. Chốt 4 điểm dưới đây trước **08/12** để kịp làm và test.
+Hạn VL13: 10/12. **Đã chốt 07/12/2026: D1 a, D2 g, D3 c; D4 thay bằng H3 (= a). Đã làm xong phần backend, xem mục "Đã làm theo lựa chọn".**
 
 **Biểu mẫu chọn phương án:** https://claude.ai/artifact/LgKE76nV8qLWCHiik1gWKG (trang riêng tư của trưởng nhóm; chọn xong bấm sao chép câu trả lời).
 Số ngày công là ước lượng của Claude cho backend và test, chưa tính giao diện.
@@ -16,18 +16,25 @@ Số ngày công là ước lượng của Claude cho backend và test, chưa t�
 - Mã nhãn sinh từ tên tiếng Việt, giữ chữ số ("Mã dự án 2026" → `MA_DU_AN_2026`); trùng mã thì từ chối (Q7 = b). Không cho đặt trùng mã loại có sẵn (`HO_TEN`, `CCCD`...), để quản trị viên không vô tình làm yếu nhận diện mặc định.
 - Nhãn loại "mô hình" chuyển cho GLiNER bằng tên tiếng Anh nếu có, không thì tên tiếng Việt.
 
-Tới khi chốt, API **từ chối** những gì chưa làm (nhãn loại regex, chế độ che xóa theo nhãn) thay vì nhận rồi lặng lẽ bỏ qua: quản trị viên tưởng đã bật che xóa mà hệ thống không làm là lỗ hổng.
+API **từ chối** những gì không làm (chế độ che theo nhãn, H3) thay vì nhận rồi lặng lẽ bỏ qua: quản trị viên tưởng đã bật mà hệ thống không làm là lỗ hổng.
+
+## Đã làm theo lựa chọn (07/12/2026)
+
+- **D1 a:** nhãn loại regex chạy bằng `google-re2` (BSD-3), mẫu biên dịch thử ngay khi lưu. Từ chối mẫu sai, lookaround, tham chiếu ngược, mẫu khớp chuỗi rỗng, mẫu dài quá 500 ký tự; thông báo lỗi không nhắc lại mẫu (mẫu có thể chứa một phần bí mật), RE2 không ghi mẫu ra log. Mẫu `(a+)+$` chạy trên 50.000 ký tự vẫn xong ngay.
+- **D2 g:** mỗi ví dụ là một từ khóa luôn bắt, không cần mô hình. So khớp nguyên từ, không phân biệt hoa thường, coi dấu cách, gạch nối, chấm là như nhau; bật `match_unaccented` (mặc định) thì khớp cả dạng bỏ dấu. Tối đa 2000 ví dụ mỗi nhãn, mỗi ví dụ 200 ký tự, tự bỏ trùng và khoảng trắng thừa. Tra bằng bảng băm theo cụm từ (thay cho Aho-Corasick, không thêm thư viện): 2000 từ khóa trên văn bản 8.000 từ dưới 2 giây. Khi lưu trả `warnings`: nhãn mô hình chưa có ví dụ, ví dụ ngắn dễ bắt nhầm khi khớp không dấu, ví dụ không khớp mẫu regex, nhãn không tự bắt được ví dụ của mình.
+- **D3 c:** mọi chỉnh sửa diễn ra trên bản nháp (`/api/policies/{dept_id}/draft...`). Quản trị viên quét thử bằng `policy_id` của bản nháp, rồi `POST /draft/apply`; nhân viên chỉ thấy thay đổi sau bước này. Bản cũ giữ lại để truy vết. CSDL bảo đảm mỗi phòng tối đa một bản nháp và một bản đang bật, bản nháp không thể đang bật (migration `0002`).
+- Khi làm D1 phát hiện **lỗi có sẵn**: regex email của engine chạy theo bình phương độ dài văn bản (50.000 ký tự mất khoảng 9,5 giây, có thể bị lợi dụng làm treo máy chủ). Đã sửa, xem nhật ký thay đổi 07/12.
 
 ## Tóm tắt
 
-| Điểm | Câu hỏi | Đề xuất | Công đề xuất |
+| Điểm | Câu hỏi | Đã chốt | Công ước lượng |
 |---|---|---|---|
 | D1 | Chạy regex do quản trị viên nhập bằng gì? | **a**: thư viện RE2 | 0,5 ngày |
 | D2 | Trường "ví dụ" của nhãn dùng để làm gì? | **g**: từ khóa luôn bắt, tự sinh biến thể không dấu, nhập hàng loạt, tự kiểm nhãn | 1,25 ngày |
-| D3 | Sửa tại chỗ hay có phiên bản? | **a**: sửa tại chỗ, ghi nhật ký; phiên bản để CK13 | 0 (đã làm) |
+| D3 | Sửa tại chỗ hay có phiên bản? | **c**: bản nháp → quét thử → áp dụng | 1,5 ngày |
 | D4 | Nhãn "che xóa" xử lý thế nào? | **Thay bằng H3** (hướng A, Q14) | xem `phuong-an-huong-a.md` |
 
-Tổng D1–D3 theo đề xuất khoảng 1,75 ngày (D2 = g), cộng 0,5 ngày cho H1–H3 của hướng A, tổng 2,25 ngày. Còn thời gian cho VL18 trước hạn 10/12 nhưng khá sát.
+Tổng D1 a, D2 g, D3 c khoảng 3,25 ngày theo ước lượng; thực tế đã làm xong backend và test ngày 07/12. Giao diện quản trị (VL06) còn phải làm màn hình bản nháp, quét thử, áp dụng.
 
 ---
 
@@ -82,7 +89,7 @@ Lược đồ đã có `version` và `is_active`. Lưu ý: nếu sửa tại ch�
 | c | Bản nháp rồi áp dụng: sửa trên nháp, quét thử bằng `policy_id`, bấm "Áp dụng" thì nháp thành bản đang bật | Đúng tinh thần Q6 = c; demo thuyết phục | Thêm API và màn hình | 1,5 |
 | d | Sửa tại chỗ, thêm bảng lịch sử thay đổi (chỉ trường không bí mật) | Xem được ai đổi gì | Cần migration; vẫn không có quét thử thật | 0,5 |
 
-**Đề xuất: a** cho Vòng Loại; bản nháp (c) cho CK13.
+Đề xuất ban đầu là a. **Đã chốt: c** (07/12/2026), để quét thử của Q6 = c có ý nghĩa thật.
 
 ## D4. Nhãn đặt chế độ "che xóa" (`action_mode = redact`)
 
@@ -102,4 +109,4 @@ Mỗi nhãn có chế độ hai chiều hoặc che xóa. Engine hiện chỉ có
 
 ---
 
-**Cách trả lời:** dùng biểu mẫu ở đầu tài liệu, hoặc ghi "D1 a, D2 g, D3 a" cùng "H1 a, H2 a, H3 a" (hoặc phương án khác).
+**Kết quả:** trưởng nhóm chốt "D1 a, D2 g, D3 c" và "H1 a, H2 a, H3 a" ngày 07/12/2026.
