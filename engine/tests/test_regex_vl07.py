@@ -104,3 +104,15 @@ def test_restore_custom_code_with_digits():
     back = restore("Dự án [MA_DU_AN_2026_1] và [MA_DU_AN_2026_2]", {"[MA_DU_AN_2026_1]": "DA-2026-X9"})
     assert back.text == "Dự án DA-2026-X9 và [MA_DU_AN_2026_2]"
     assert back.unresolved == ["[MA_DU_AN_2026_2]"]
+
+
+def test_province_codes_match_reviewed_table():
+    """Danh sách mã tỉnh trong mã nguồn phải trùng bảng trưởng nhóm đã đối chiếu (Q2, 07/12/2026)."""
+    import re
+    from pathlib import Path
+
+    from viguard_engine.validators import CCCD_PROVINCE_CODES
+
+    table = (Path(__file__).resolve().parents[2] / "docs" / "doi-chieu-ma-tinh-cccd.md").read_text(encoding="utf-8")
+    reviewed = set(re.findall(r"^\|\s*(\d{3})\s*\|", table, re.MULTILINE))
+    assert reviewed == set(CCCD_PROVINCE_CODES)

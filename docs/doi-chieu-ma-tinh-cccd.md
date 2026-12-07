@@ -13,6 +13,7 @@ Nếu danh sách **thừa** một mã, chỉ có thêm vài dãy số bị che n
 ## Các bước
 
 1. Mở văn bản gốc ở nguồn chính thức:
+
    - Cơ sở dữ liệu quốc gia về văn bản pháp luật: https://vbpl.vn
    - hoặc Công báo Chính phủ: https://congbao.chinhphu.vn
 
@@ -28,76 +29,76 @@ Nếu danh sách **thừa** một mã, chỉ có thêm vài dãy số bị che n
 
 Tên tỉnh trong bảng là tên trước đợt sắp xếp năm 2025, giống như trong phụ lục. Số CCCD đã cấp giữ nguyên mã cũ.
 
-| Mã | Tỉnh, thành phố | Kết quả |
-|---|---|---|
-| 001 | Hà Nội | |
-| 002 | Hà Giang | |
-| 004 | Cao Bằng | |
-| 006 | Bắc Kạn | |
-| 008 | Tuyên Quang | |
-| 010 | Lào Cai | |
-| 011 | Điện Biên | |
-| 012 | Lai Châu | |
-| 014 | Sơn La | |
-| 015 | Yên Bái | |
-| 017 | Hòa Bình | |
-| 019 | Thái Nguyên | |
-| 020 | Lạng Sơn | |
-| 022 | Quảng Ninh | |
-| 024 | Bắc Giang | |
-| 025 | Phú Thọ | |
-| 026 | Vĩnh Phúc | |
-| 027 | Bắc Ninh | |
-| 030 | Hải Dương | |
-| 031 | Hải Phòng | |
-| 033 | Hưng Yên | |
-| 034 | Thái Bình | |
-| 035 | Hà Nam | |
-| 036 | Nam Định | |
-| 037 | Ninh Bình | |
-| 038 | Thanh Hóa | |
-| 040 | Nghệ An | |
-| 042 | Hà Tĩnh | |
-| 044 | Quảng Bình | |
-| 045 | Quảng Trị | |
-| 046 | Thừa Thiên Huế | |
-| 048 | Đà Nẵng | |
-| 049 | Quảng Nam | |
-| 051 | Quảng Ngãi | |
-| 052 | Bình Định | |
-| 054 | Phú Yên | |
-| 056 | Khánh Hòa | |
-| 058 | Ninh Thuận | |
-| 060 | Bình Thuận | |
-| 062 | Kon Tum | |
-| 064 | Gia Lai | |
-| 066 | Đắk Lắk | |
-| 067 | Đắk Nông | |
-| 068 | Lâm Đồng | |
-| 070 | Bình Phước | |
-| 072 | Tây Ninh | |
-| 074 | Bình Dương | |
-| 075 | Đồng Nai | |
-| 077 | Bà Rịa - Vũng Tàu | |
-| 079 | TP. Hồ Chí Minh | |
-| 080 | Long An | |
-| 082 | Tiền Giang | |
-| 083 | Bến Tre | |
-| 084 | Trà Vinh | |
-| 086 | Vĩnh Long | |
-| 087 | Đồng Tháp | |
-| 089 | An Giang | |
-| 091 | Kiên Giang | |
-| 092 | Cần Thơ | |
-| 093 | Hậu Giang | |
-| 094 | Sóc Trăng | |
-| 095 | Bạc Liêu | |
-| 096 | Cà Mau | |
+| Mã | Tỉnh, thành phố    | Kết quả |
+| --- | --------------------- | --------- |
+| 001 | Hà Nội              | oke       |
+| 002 | Hà Giang             | oke       |
+| 004 | Cao Bằng             | oke       |
+| 006 | Bắc Kạn             | oke       |
+| 008 | Tuyên Quang          | oke       |
+| 010 | Lào Cai              | oke       |
+| 011 | Điện Biên          | oke       |
+| 012 | Lai Châu             | oke       |
+| 014 | Sơn La               | oke       |
+| 015 | Yên Bái             | oke       |
+| 017 | Hòa Bình            | oke       |
+| 019 | Thái Nguyên         | oke       |
+| 020 | Lạng Sơn            | oke       |
+| 022 | Quảng Ninh           | oke       |
+| 024 | Bắc Giang            | oke       |
+| 025 | Phú Thọ             | oke       |
+| 026 | Vĩnh Phúc           | oke       |
+| 027 | Bắc Ninh             | oke       |
+| 030 | Hải Dương          | oke       |
+| 031 | Hải Phòng           | oke       |
+| 033 | Hưng Yên            | oke       |
+| 034 | Thái Bình           | oke       |
+| 035 | Hà Nam               | oke       |
+| 036 | Nam Định            | oke       |
+| 037 | Ninh Bình            | oke       |
+| 038 | Thanh Hóa            | oke       |
+| 040 | Nghệ An              | oke       |
+| 042 | Hà Tĩnh             | oke       |
+| 044 | Quảng Bình          | oke       |
+| 045 | Quảng Trị           | oke       |
+| 046 | Thừa Thiên Huế     | oke       |
+| 048 | Đà Nẵng            | oke       |
+| 049 | Quảng Nam            | oke       |
+| 051 | Quảng Ngãi          | oke       |
+| 052 | Bình Định          | oke       |
+| 054 | Phú Yên             | oke       |
+| 056 | Khánh Hòa           | oke       |
+| 058 | Ninh Thuận           | oke       |
+| 060 | Bình Thuận          | oke       |
+| 062 | Kon Tum               | oke       |
+| 064 | Gia Lai               | oke       |
+| 066 | Đắk Lắk            | oke       |
+| 067 | Đắk Nông           | oke       |
+| 068 | Lâm Đồng           | oke       |
+| 070 | Bình Phước         | oke       |
+| 072 | Tây Ninh             | oke       |
+| 074 | Bình Dương         | oke       |
+| 075 | Đồng Nai            | oke       |
+| 077 | Bà Rịa - Vũng Tàu | oke       |
+| 079 | TP. Hồ Chí Minh     | oke       |
+| 080 | Long An               | oke       |
+| 082 | Tiền Giang           | oke       |
+| 083 | Bến Tre              | oke       |
+| 084 | Trà Vinh             | oke       |
+| 086 | Vĩnh Long            | oke       |
+| 087 | Đồng Tháp          | oke       |
+| 089 | An Giang              | oke       |
+| 091 | Kiên Giang           | oke       |
+| 092 | Cần Thơ             | oke       |
+| 093 | Hậu Giang            | oke       |
+| 094 | Sóc Trăng           | oke       |
+| 095 | Bạc Liêu            | oke       |
+| 096 | Cà Mau               | oke       |
+
+**Kết quả (07/12/2026):** trưởng nhóm xác nhận cả 63 mã khớp phụ lục.
 
 Mã thiếu (có trong phụ lục hoặc văn bản mới nhưng không có trong bảng):
 
--
+- Không có.
 
 Văn bản đã đối chiếu (số hiệu, ngày, đường dẫn):
-
--

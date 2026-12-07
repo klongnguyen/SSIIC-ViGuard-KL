@@ -5,6 +5,16 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 07/12/2026: Đóng Q2: mã tỉnh CCCD đã đối chiếu
+
+| | |
+|---|---|
+| Nhánh | `fix/to-chuc-dia-chi` |
+| File | `engine/viguard_engine/validators.py`, `engine/tests/test_regex_vl07.py`, `docs/doi-chieu-ma-tinh-cccd.md`, `docs/ke-hoach-trien-khai.md` |
+
+- Trưởng nhóm đối chiếu đủ 63 mã tỉnh với phụ lục: khớp hết, không thiếu mã nào. Bỏ dòng TODO trong `validators.py`.
+- Test mới `test_province_codes_match_reviewed_table`: danh sách trong mã nguồn phải trùng bảng đã đối chiếu, để không ai sửa một bên mà quên bên kia.
+
 ## 07/12/2026: Chốt VL02, hướng dẫn đối chiếu mã tỉnh CCCD (Q2)
 
 | | |
