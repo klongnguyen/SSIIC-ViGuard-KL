@@ -1,38 +1,83 @@
-# Bản khung – hoàn thiện ở việc VL18 (Vòng Loại) và CK17 (Chung kết).
-# Chạy: docker compose --env-file ../.env up --build
+# ViGuard chạy trên một máy, không cần mạng (VL18; Q15 = c, g1: máy trạm và máy chủ quản trị cùng một máy).
+#
+# Lần đầu (cần mạng để tải image và thư viện):
+#   cd deploy
+#   python tao_bi_mat.py          # tạo deploy/.env và deploy/secrets/viguard_kek, không ghi đè nếu đã có
+#   docker compose build
+# Từ đó về sau, tắt mạng vẫn chạy được:
+#   docker compose up -d
+#   docker compose exec api python -m app.cli tao-tai-khoan --ten <ten> --vai-tro PolicyAdmin --phong-ban "<phong>" --sinh-mat-khau
+# Mở http://127.0.0.1:8000/docs (giao diện web thêm vào khi có VL06).
+#
+# TODO(VL18, khi có web/ từ VL06): service web phục vụ bản build tĩnh và chuyển /api tới api (cùng nguồn, không cần CORS).
+# TODO(CK17, Beta): tách máy chủ quản trị; Caddy TLS khi máy khác trong LAN kết nối.
+
+name: viguard
 
 services:
   db:
     image: postgres:16
+    restart: unless-stopped
     environment:
       POSTGRES_DB: viguard
       POSTGRES_USER: viguard
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Cần đặt POSTGRES_PASSWORD trong .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Cần đặt POSTGRES_PASSWORD trong deploy/.env (chạy tao_bi_mat.py)}
     volumes:
-      - ./data/postgres:/var/lib/postgresql/data
-    # Chỉ mở cho chính máy này (quyết định Q5.2, lỗi L2): chưa có TLS thì không cho máy khác truy cập.
-    # Mở ra mạng LAN chỉ sau khi có Caddy TLS (CK17); CSDL không bao giờ cần mở ra ngoài.
-    ports:
-      - "127.0.0.1:5432:5432"
+      - pgdata:/var/lib/postgresql/data
+    # Không mở cổng ra máy chủ: chỉ api trong mạng nội bộ của Docker kết nối được.
+    # Cần xem dữ liệu thì: docker compose exec db psql -U viguard viguard
+    networks: [noi_bo]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U viguard -d viguard"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
   api:
     build:
       context: ..
       dockerfile: deploy/api.Dockerfile
+    image: viguard-api:vl18
+    restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://viguard:${POSTGRES_PASSWORD}@db:5432/viguard
       VIGUARD_KEK_FILE: /run/secrets/viguard_kek
-      JWT_SECRET: ${JWT_SECRET:?Cần đặt JWT_SECRET (ít nhất 32 byte) trong .env}
+      JWT_SECRET: ${JWT_SECRET:?Cần đặt JWT_SECRET (ít nhất 32 byte) trong deploy/.env (chạy tao_bi_mat.py)}
+      # Hướng A (Q14, H2): không khôi phục, không giữ giá trị gốc sau khi che
+      VIGUARD_ENABLE_RESTORE: "false"
+      # Mô hình gắn chỉ đọc, chạy hoàn toàn không mạng (Q10)
+      VIGUARD_GLINER_PATH: /models/gliner_multi-v2.1
+      HF_HUB_CACHE: /models/hf-cache
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      HOME: /tmp
     secrets:
       - viguard_kek
-    depends_on:
-      - db
+    volumes:
+      # Thư mục mô hình ngoài repo (docs/tai-nguyen.md). Đổi bằng biến VIGUARD_MODEL_DIR trong deploy/.env
+      - ${VIGUARD_MODEL_DIR:-../../ViGuard-tai-nguyen/mo-hinh}:/models:ro
+    # Chỉ máy này truy cập được, tới khi có TLS (Q5.2, CK17)
     ports:
       - "127.0.0.1:8000:8000"
+    networks: [noi_bo]
+    depends_on:
+      db:
+        condition: service_healthy
+    # Giảm thiệt hại nếu tiến trình bị chiếm: không leo quyền, bỏ mọi capability, hệ thống tệp chỉ đọc
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs:
+      - /tmp
 
-  # TODO(VL18): service web (build từ web/)
-  # TODO(CK17): service caddy (HTTPS nội bộ), service ollama (LLM cục bộ dự phòng)
+networks:
+  noi_bo:
+
+volumes:
+  pgdata:
 
 secrets:
   viguard_kek:
-    file: ./secrets/viguard_kek   # Tạo bằng: openssl rand -hex 32 > deploy/secrets/viguard_kek
+    file: ./secrets/viguard_kek

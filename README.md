@@ -39,7 +39,7 @@ cd backend && pip install -r requirements.txt && uvicorn app.main:app --reload
 # Mở http://localhost:8000/docs để xem Swagger
 ```
 
-Hướng dẫn chạy toàn bộ hệ thống bằng Docker sẽ được bổ sung ở `deploy/` (việc VL18).
+Chạy toàn bộ hệ thống bằng Docker, không cần mạng: xem [`deploy/README.md`](deploy/README.md) (việc VL18).
 
 ## Mốc thời gian
 

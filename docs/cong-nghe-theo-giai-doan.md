@@ -72,7 +72,7 @@ Phiên bản lấy từ `constraints.txt` và [tai-nguyen.md](tai-nguyen.md).
 | Vite + React + TypeScript + Tailwind, react-router | 8.4.1, 19.3.1, 7.0.2, 4.3.5, 7.18.7 | Kế hoạch (VL06) | Đăng nhập, quét, chính sách, so sánh bản gốc và bản che (VL06, VL11, VL16, VL17) | **Che–xuất, chưa làm** (TV3) |
 | recharts | 3.11.3 | Kế hoạch (CK14) | Dashboard thống kê kiểm toán | **Che–xuất, chưa làm** (GĐ5) |
 | Docker Compose: db + api | Docker 29.9.3 | Kế hoạch | Chạy hệ thống | **Đang dùng** (bản khung) |
-| Docker Compose đủ db + api + web, ngoại tuyến, mô hình nằm sẵn | | Kế hoạch (VL18) | Demo không cần Internet | **Che–xuất, chưa làm** (Claude, việc tiếp theo) |
+| Docker Compose db + api, ngoại tuyến, mô hình gắn chỉ đọc; torch bản CPU | image 2 GB | Kế hoạch (VL18) | Demo không cần Internet | **Đang dùng** (07/12); service web chờ VL06 |
 | Git hook pre-commit, GitGuardian | | Quy trình nhóm | Bắt buộc ghi nhật ký; chặn chuỗi bí mật | **Đang dùng** |
 
 ## 6. Giai đoạn LLM (làm sau phần che–xuất)
