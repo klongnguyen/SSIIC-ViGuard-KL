@@ -1,0 +1,89 @@
+{
+ "document": "08_don_de_nghi.txt",
+ "entities": [
+  {
+   "start": 115,
+   "end": 143,
+   "type": "TO_CHUC",
+   "text": "Tổng Công ty Bảo hiểm Hòa An"
+  },
+  {
+   "start": 176,
+   "end": 192,
+   "type": "HO_TEN",
+   "text": "Bùi Thị Hồng Vân"
+  },
+  {
+   "start": 202,
+   "end": 211,
+   "type": "CMND",
+   "text": "190994750"
+  },
+  {
+   "start": 247,
+   "end": 259,
+   "type": "CCCD",
+   "text": "017202926569"
+  },
+  {
+   "start": 279,
+   "end": 352,
+   "type": "DIA_CHI",
+   "text": "Số 9, hẻm 112/4 đường Bùi Đình Túy, P. 12, Q. Bình Thạnh, TP. Hồ Chí Minh"
+  },
+  {
+   "start": 365,
+   "end": 375,
+   "type": "SDT",
+   "text": "0793039265"
+  },
+  {
+   "start": 496,
+   "end": 509,
+   "type": "HO_TEN",
+   "text": "Đào Minh Khôi"
+  },
+  {
+   "start": 530,
+   "end": 558,
+   "type": "TO_CHUC",
+   "text": "Bệnh viện Nhi đồng Thành phố"
+  },
+  {
+   "start": 771,
+   "end": 790,
+   "type": "SO_THE",
+   "text": "4832 6171 5243 6587"
+  },
+  {
+   "start": 810,
+   "end": 823,
+   "type": "STK",
+   "text": "2070338390179"
+  },
+  {
+   "start": 907,
+   "end": 919,
+   "type": "HO_TEN",
+   "text": "Đào Văn Kiên"
+  },
+  {
+   "start": 926,
+   "end": 938,
+   "type": "CCCD",
+   "text": "026189657812"
+  },
+  {
+   "start": 951,
+   "end": 963,
+   "type": "SDT",
+   "text": "0320 362 185"
+  },
+  {
+   "start": 1072,
+   "end": 1088,
+   "type": "HO_TEN",
+   "text": "Bùi Thị Hồng Vân"
+  }
+ ]
+}

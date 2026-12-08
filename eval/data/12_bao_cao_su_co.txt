@@ -1,0 +1,22 @@
+INCIDENT REPORT - IR-2026-0311
+Classification: Confidential
+
+Reported by: Daniel Nguyen, IT Security Analyst, Lotus Retail Vietnam Co., Ltd
+Contact: daniel.nguyen@lotusretail.vn, mobile +84 812 181 222
+Date: 26 November 2026
+
+1. Summary
+On 25 November 2026 at 22:40, a customer service employee, Ms Pham Thi Thu Trang, pasted a customer complaint into a public AI chatbot. The pasted text contained the full card number 5559 5484 8640 9149 and the delivery address of customer Mr Ho Quang Minh at 25 Nguyen Hue Street, Ben Nghe Ward, District 1, Ho Chi Minh City.
+
+2. Impact
+The customer's phone number 0865196614 and email hqminh.1979@gmail.com were also included. No evidence of misuse has been found so far. The card has been blocked by the issuing bank at the request of the customer.
+
+3. Actions taken
+- Account of the employee temporarily suspended pending review by Linh from the HR department.
+- Notified the Data Protection Officer, Mr Robert Tran.
+- Reported to the Department of Cyber Security and High-Tech Crime Prevention as required.
+
+4. Recommendation
+Deploy a data masking tool so that staff can remove personal data before using AI services. Vendor shortlist: SecureMask Asia Pte. Ltd. and an internal solution.
+
+Approved by: Charlotte Vo, Chief Operating Officer

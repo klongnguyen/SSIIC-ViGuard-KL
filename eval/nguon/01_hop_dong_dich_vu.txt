@@ -1,0 +1,44 @@
+CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+Độc lập - Tự do - Hạnh phúc
+
+HỢP ĐỒNG CUNG CẤP DỊCH VỤ BẢO TRÌ HỆ THỐNG
+Số: 47/2026/HĐDV-TM
+
+Căn cứ Bộ luật Dân sự năm 2015;
+Căn cứ Luật Thương mại năm 2005 và các văn bản hướng dẫn thi hành;
+Căn cứ nhu cầu và khả năng của hai bên.
+
+Hôm nay, ngày 15 tháng 10 năm 2026, tại văn phòng Bên A, chúng tôi gồm:
+
+BÊN A (BÊN SỬ DỤNG DỊCH VỤ): ⟦TO_CHUC|CÔNG TY CỔ PHẦN DƯỢC PHẨM KHANG THỊNH AN⟧
+Địa chỉ trụ sở: ⟦DIA_CHI|Số 18 đường Nguyễn Thị Minh Khai, phường Đa Kao, Quận 1, TP. Hồ Chí Minh⟧
+Mã số thuế: ⟦$MST#a⟧
+Đại diện: Ông ⟦HO_TEN|Phạm Quốc Bảo⟧ - Chức vụ: Tổng Giám đốc
+Điện thoại liên hệ: ⟦$SDT#a:cach⟧
+
+BÊN B (BÊN CUNG CẤP DỊCH VỤ): ⟦TO_CHUC|Công ty TNHH Giải pháp Công nghệ Thiên Mã⟧
+Địa chỉ: ⟦DIA_CHI|Tầng 7, tòa nhà Hòa Bình, 106 Hoàng Quốc Việt, phường Nghĩa Đô, quận Cầu Giấy, Hà Nội⟧
+Mã số thuế: ⟦$MST#b⟧
+Tài khoản số: ⟦$STK#b⟧ tại Ngân hàng TMCP Ngoại thương Việt Nam - Chi nhánh Thành Công
+Đại diện: Bà ⟦HO_TEN|Lương Thị Thu Hà⟧ - Chức vụ: Giám đốc
+
+Hai bên thống nhất ký kết hợp đồng với các điều khoản sau:
+
+Điều 1. Nội dung dịch vụ
+Bên B cung cấp dịch vụ bảo trì định kỳ hệ thống máy chủ và phần mềm quản lý kho cho Bên A tại nhà máy đặt ở ⟦DIA_CHI|Lô C2, Khu công nghiệp Tân Đông Hiệp B, phường Tân Đông Hiệp, TP. Dĩ An, tỉnh Bình Dương⟧.
+
+Điều 2. Giá trị hợp đồng và thanh toán
+Tổng giá trị hợp đồng là 480.000.000 đồng (Bốn trăm tám mươi triệu đồng), đã bao gồm thuế GTGT.
+Bên A thanh toán làm 2 đợt bằng chuyển khoản vào tài khoản của Bên B nêu trên. Mỗi đợt thanh toán kèm hóa đơn điện tử số 0001254 trở đi.
+
+Điều 3. Đầu mối liên hệ
+Đầu mối kỹ thuật của Bên A: anh ⟦HO_TEN|Trịnh Minh Tuấn⟧, email ⟦EMAIL|tuan.tm@khangthinhan-pharma.com.vn⟧, di động ⟦$SDT#c⟧.
+Đầu mối của Bên B: chị ⟦HO_TEN|Đỗ Ngọc Diệp⟧, email ⟦EMAIL|diep.dn@thienma-tech.vn⟧.
+Khi có sự cố khẩn, Bên A gọi tổng đài hỗ trợ 1900 6868 của Bên B; ⟦HO_TEN|Diệp⟧ chịu trách nhiệm điều phối kỹ thuật viên tới hiện trường trong vòng 4 giờ.
+
+Điều 4. Giải quyết tranh chấp
+Mọi tranh chấp phát sinh được giải quyết bằng thương lượng. Nếu không thương lượng được, hai bên đưa ra Tòa án nhân dân có thẩm quyền tại TP. Hồ Chí Minh để giải quyết.
+
+ĐẠI DIỆN BÊN A                          ĐẠI DIỆN BÊN B
+(đã ký)                                 (đã ký)
+⟦HO_TEN|Phạm Quốc Bảo⟧                           ⟦HO_TEN|Lương Thị Thu Hà⟧

@@ -1,0 +1,197 @@
+{
+ "document": "04_danh_sach_khach_hang.txt",
+ "entities": [
+  {
+   "start": 179,
+   "end": 195,
+   "type": "HO_TEN",
+   "text": "Trần Thị Mỹ Linh"
+  },
+  {
+   "start": 198,
+   "end": 208,
+   "type": "SDT",
+   "text": "0324669299"
+  },
+  {
+   "start": 211,
+   "end": 234,
+   "type": "EMAIL",
+   "text": "mylinh.tran87@gmail.com"
+  },
+  {
+   "start": 237,
+   "end": 292,
+   "type": "DIA_CHI",
+   "text": "52/7 Nguyễn Văn Đậu, Phường 11, Quận Bình Thạnh, TP.HCM"
+  },
+  {
+   "start": 330,
+   "end": 346,
+   "type": "HO_TEN",
+   "text": "Nguyễn Đức Thắng"
+  },
+  {
+   "start": 349,
+   "end": 361,
+   "type": "SDT",
+   "text": "0983 220 086"
+  },
+  {
+   "start": 364,
+   "end": 393,
+   "type": "EMAIL",
+   "text": "thang.nd@hoaphongsteel.com.vn"
+  },
+  {
+   "start": 396,
+   "end": 441,
+   "type": "DIA_CHI",
+   "text": "213 Lê Văn Việt, phường Hiệp Phú, TP. Thủ Đức"
+  },
+  {
+   "start": 453,
+   "end": 484,
+   "type": "TO_CHUC",
+   "text": "Công ty TNHH Thép Hòa Phong Nam"
+  },
+  {
+   "start": 489,
+   "end": 501,
+   "type": "HO_TEN",
+   "text": "Hồ Ngọc Châu"
+  },
+  {
+   "start": 504,
+   "end": 514,
+   "type": "SDT",
+   "text": "0896645066"
+  },
+  {
+   "start": 517,
+   "end": 542,
+   "type": "EMAIL",
+   "text": "chauho.design@outlook.com"
+  },
+  {
+   "start": 545,
+   "end": 628,
+   "type": "DIA_CHI",
+   "text": "Căn hộ B-12.05, chung cư Sông Xanh Riverside, Nguyễn Hữu Thọ, xã Phước Kiển, Nhà Bè"
+  },
+  {
+   "start": 635,
+   "end": 648,
+   "type": "HO_TEN",
+   "text": "Đặng Văn Khải"
+  },
+  {
+   "start": 651,
+   "end": 661,
+   "type": "SDT",
+   "text": "0906858353"
+  },
+  {
+   "start": 664,
+   "end": 689,
+   "type": "EMAIL",
+   "text": "khai.dang@minhlongfood.vn"
+  },
+  {
+   "start": 692,
+   "end": 742,
+   "type": "DIA_CHI",
+   "text": "KP Bình Đường 2, P. An Bình, TP. Dĩ An, Bình Dương"
+  },
+  {
+   "start": 767,
+   "end": 781,
+   "type": "HO_TEN",
+   "text": "Phan Thanh Tâm"
+  },
+  {
+   "start": 784,
+   "end": 796,
+   "type": "SDT",
+   "text": "0982 322 608"
+  },
+  {
+   "start": 799,
+   "end": 826,
+   "type": "EMAIL",
+   "text": "tampt@viettin-logistics.com"
+  },
+  {
+   "start": 829,
+   "end": 874,
+   "type": "DIA_CHI",
+   "text": "18A Cộng Hòa, Phường 4, Quận Tân Bình, TP.HCM"
+  },
+  {
+   "start": 885,
+   "end": 903,
+   "type": "TO_CHUC",
+   "text": "Việt Tín Logistics"
+  },
+  {
+   "start": 908,
+   "end": 918,
+   "type": "HO_TEN",
+   "text": "Lý Gia Huy"
+  },
+  {
+   "start": 921,
+   "end": 931,
+   "type": "SDT",
+   "text": "0327656815"
+  },
+  {
+   "start": 934,
+   "end": 953,
+   "type": "EMAIL",
+   "text": "giahuy.ly@yahoo.com"
+  },
+  {
+   "start": 956,
+   "end": 1001,
+   "type": "DIA_CHI",
+   "text": "99 Trần Hưng Đạo, phường Cầu Ông Lãnh, Quận 1"
+  },
+  {
+   "start": 1027,
+   "end": 1042,
+   "type": "HO_TEN",
+   "text": "Châu Kim Phượng"
+  },
+  {
+   "start": 1045,
+   "end": 1055,
+   "type": "SDT",
+   "text": "0862310839"
+  },
+  {
+   "start": 1058,
+   "end": 1084,
+   "type": "EMAIL",
+   "text": "phuongchau@kimphuongspa.vn"
+  },
+  {
+   "start": 1087,
+   "end": 1145,
+   "type": "DIA_CHI",
+   "text": "Số 4 đường 3/2, phường Xuân Khánh, quận Ninh Kiều, Cần Thơ"
+  },
+  {
+   "start": 1152,
+   "end": 1166,
+   "type": "TO_CHUC",
+   "text": "Kim Phượng Spa"
+  },
+  {
+   "start": 1229,
+   "end": 1249,
+   "type": "HO_TEN",
+   "text": "Vương Thị Hồng Nhung"
+  }
+ ]
+}

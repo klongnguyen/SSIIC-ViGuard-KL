@@ -1,3 +1,9 @@
 # Script chạy trong container Linux phải giữ LF, kể cả khi clone trên Windows (core.autocrlf=true):
 # CRLF làm dòng shebang hỏng ("/bin/sh^M: not found").
 *.sh text eol=lf
+
+# Dữ liệu đánh giá: vị trí đáp án tính theo ký tự, không được đổi kiểu xuống dòng khi checkout
+eval/data/*.txt text eol=lf
+eval/data/*.json text eol=lf
+eval/nguon/*.txt text eol=lf
+eval/data/*.docx binary

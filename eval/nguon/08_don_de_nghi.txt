@@ -1,0 +1,25 @@
+CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+Độc lập - Tự do - Hạnh phúc
+
+ĐƠN ĐỀ NGHỊ HOÀN TIỀN BẢO HIỂM SỨC KHỎE
+
+Kính gửi: ⟦TO_CHUC|Tổng Công ty Bảo hiểm Hòa An⟧ - Phòng Bồi thường
+
+Tôi tên là: ⟦HO_TEN|Bùi Thị Hồng Vân⟧
+Số CMND: ⟦$CMND#a⟧ (cấp năm 2010, đã đổi sang CCCD số ⟦$CCCD#a⟧)
+Địa chỉ liên lạc: ⟦DIA_CHI|Số 9, hẻm 112/4 đường Bùi Đình Túy, P. 12, Q. Bình Thạnh, TP. Hồ Chí Minh⟧
+Điện thoại: ⟦$SDT#a⟧
+Số hợp đồng bảo hiểm: HA-SK-2025-0048213
+
+Tôi đề nghị Quý Công ty hoàn trả chi phí điều trị nội trú của con tôi là cháu ⟦HO_TEN|Đào Minh Khôi⟧ (sinh năm 2017) tại ⟦TO_CHUC|Bệnh viện Nhi đồng Thành phố⟧ từ ngày 02/11/2026 đến ngày 06/11/2026, tổng chi phí 18.640.000 đồng.
+
+Hồ sơ gửi kèm: giấy ra viện, hóa đơn viện phí số 0045871, bảng kê chi tiết.
+
+Số tiền hoàn trả xin chuyển vào thẻ ghi nợ mang tên tôi, số thẻ ⟦$SO_THE#a⟧, hoặc tài khoản số ⟦$STK#a⟧ tại ngân hàng Sacombank.
+
+Người làm đơn được ủy quyền nhận kết quả: chồng tôi, ông ⟦HO_TEN|Đào Văn Kiên⟧, CCCD ⟦$CCCD#b⟧, điện thoại ⟦$SDT#b:cach⟧.
+
+Tôi cam đoan các thông tin trên là đúng sự thật.
+TP. Hồ Chí Minh, ngày 10 tháng 11 năm 2026
+Người làm đơn
+⟦HO_TEN|Bùi Thị Hồng Vân⟧

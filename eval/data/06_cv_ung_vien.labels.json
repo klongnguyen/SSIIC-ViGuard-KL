@@ -1,0 +1,101 @@
+{
+ "document": "06_cv_ung_vien.txt",
+ "entities": [
+  {
+   "start": 75,
+   "end": 93,
+   "type": "HO_TEN",
+   "text": "NGÔ THỊ THANH TRÚC"
+  },
+  {
+   "start": 148,
+   "end": 160,
+   "type": "CCCD",
+   "text": "010181454050"
+  },
+  {
+   "start": 232,
+   "end": 286,
+   "type": "DIA_CHI",
+   "text": "Thôn Phú Mỹ, xã Hòa Phong, huyện Hòa Vang, TP. Đà Nẵng"
+  },
+  {
+   "start": 303,
+   "end": 375,
+   "type": "DIA_CHI",
+   "text": "Phòng 304, số 27 ngõ 68 Cầu Giấy, phường Quan Hoa, quận Cầu Giấy, Hà Nội"
+  },
+  {
+   "start": 388,
+   "end": 398,
+   "type": "SDT",
+   "text": "0337163651"
+  },
+  {
+   "start": 415,
+   "end": 438,
+   "type": "EMAIL",
+   "text": "truc.ngo.data@gmail.com"
+  },
+  {
+   "start": 632,
+   "end": 663,
+   "type": "TO_CHUC",
+   "text": "Trường Đại học Kinh tế Quốc dân"
+  },
+  {
+   "start": 772,
+   "end": 806,
+   "type": "TO_CHUC",
+   "text": "Công ty Cổ phần Tài chính Tín Việt"
+  },
+  {
+   "start": 904,
+   "end": 916,
+   "type": "HO_TEN",
+   "text": "Hà Văn Quyết"
+  },
+  {
+   "start": 1014,
+   "end": 1035,
+   "type": "TO_CHUC",
+   "text": "FinData Solutions JSC"
+  },
+  {
+   "start": 1180,
+   "end": 1192,
+   "type": "HO_TEN",
+   "text": "Hà Văn Quyết"
+  },
+  {
+   "start": 1195,
+   "end": 1211,
+   "type": "TO_CHUC",
+   "text": "Tín Việt Finance"
+  },
+  {
+   "start": 1214,
+   "end": 1226,
+   "type": "SDT",
+   "text": "0905 242 316"
+  },
+  {
+   "start": 1230,
+   "end": 1241,
+   "type": "HO_TEN",
+   "text": "Tạ Thu Uyên"
+  },
+  {
+   "start": 1287,
+   "end": 1312,
+   "type": "EMAIL",
+   "text": "uyentt@neu-faculty.edu.vn"
+  },
+  {
+   "start": 1415,
+   "end": 1433,
+   "type": "HO_TEN",
+   "text": "Ngô Thị Thanh Trúc"
+  }
+ ]
+}

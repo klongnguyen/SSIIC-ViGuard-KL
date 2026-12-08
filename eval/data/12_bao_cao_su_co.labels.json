@@ -1,0 +1,89 @@
+{
+ "document": "12_bao_cao_su_co.txt",
+ "entities": [
+  {
+   "start": 74,
+   "end": 87,
+   "type": "HO_TEN",
+   "text": "Daniel Nguyen"
+  },
+  {
+   "start": 110,
+   "end": 139,
+   "type": "TO_CHUC",
+   "text": "Lotus Retail Vietnam Co., Ltd"
+  },
+  {
+   "start": 149,
+   "end": 177,
+   "type": "EMAIL",
+   "text": "daniel.nguyen@lotusretail.vn"
+  },
+  {
+   "start": 186,
+   "end": 201,
+   "type": "SDT",
+   "text": "+84 812 181 222"
+  },
+  {
+   "start": 299,
+   "end": 317,
+   "type": "HO_TEN",
+   "text": "Pham Thi Thu Trang"
+  },
+  {
+   "start": 420,
+   "end": 439,
+   "type": "SO_THE",
+   "text": "5559 5484 8640 9149"
+  },
+  {
+   "start": 480,
+   "end": 493,
+   "type": "HO_TEN",
+   "text": "Ho Quang Minh"
+  },
+  {
+   "start": 497,
+   "end": 562,
+   "type": "DIA_CHI",
+   "text": "25 Nguyen Hue Street, Ben Nghe Ward, District 1, Ho Chi Minh City"
+  },
+  {
+   "start": 603,
+   "end": 613,
+   "type": "SDT",
+   "text": "0865196614"
+  },
+  {
+   "start": 624,
+   "end": 645,
+   "type": "EMAIL",
+   "text": "hqminh.1979@gmail.com"
+  },
+  {
+   "start": 873,
+   "end": 877,
+   "type": "HO_TEN",
+   "text": "Linh"
+  },
+  {
+   "start": 945,
+   "end": 956,
+   "type": "HO_TEN",
+   "text": "Robert Tran"
+  },
+  {
+   "start": 1178,
+   "end": 1203,
+   "type": "TO_CHUC",
+   "text": "SecureMask Asia Pte. Ltd."
+  },
+  {
+   "start": 1244,
+   "end": 1256,
+   "type": "HO_TEN",
+   "text": "Charlotte Vo"
+  }
+ ]
+}

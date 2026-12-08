@@ -1,0 +1,14 @@
+[Nhật ký chat hỗ trợ khách hàng - kênh Zalo OA - ngày 18/11/2026]
+
+KH 09:12: alo shop oi, e dat don hom qua ma chua thay giao
+CSKH 09:13: Dạ em chào chị, chị cho em xin tên và sđt đặt hàng ạ
+KH 09:15: ⟦HO_TEN|nguyen thi kieu oanh⟧, sdt ⟦$SDT#a⟧ nha
+CSKH 09:16: Dạ em thấy đơn của chị rồi ạ. Đơn đang ở kho Tân Bình, chiều nay giao. Chị xác nhận giúp em địa chỉ nhận hàng nhé.
+KH 09:18: dc: ⟦DIA_CHI|47 Tran Quang Khai, P.Tan Dinh, Q1, TPHCM⟧. giao truoc 5h chieu giup e, sau 5h e ko o nha
+KH 09:19: neu ko ai nghe may thi goi chong e la anh ⟦HO_TEN|Tuan⟧ so ⟦$SDT#b⟧
+CSKH 09:21: Dạ vâng. Đơn có áp mã giảm giá, tổng thanh toán 1.249.000đ. Chị thanh toán khi nhận hàng hay chuyển khoản ạ?
+KH 09:22: ck dc ko shop? stk shop la gi
+CSKH 09:23: Dạ chị chuyển khoản vào STK ⟦$STK#shop⟧ Vietinbank, chủ tài khoản ⟦HO_TEN|PHAM VAN HIEU⟧, nội dung ghi mã đơn 260118004517 giúp em ạ.
+KH 09:30: e ck roi nhe. hoa don VAT xuat cho cty e: ⟦TO_CHUC|Cty TNHH Kieu Oanh Decor⟧, mst ⟦$MST#c⟧, mail nhan hoa don ⟦EMAIL|kieuoanh.decor@gmail.com⟧
+CSKH 09:32: Dạ em đã ghi nhận. Bạn ⟦HO_TEN|Hiếu⟧ bên kế toán sẽ gửi hóa đơn trong 24h ạ.
+KH 09:33: ok cam on shop

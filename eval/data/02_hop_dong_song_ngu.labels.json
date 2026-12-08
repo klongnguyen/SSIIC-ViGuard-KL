@@ -1,0 +1,113 @@
+{
+ "document": "02_hop_dong_song_ngu.txt",
+ "entities": [
+  {
+   "start": 599,
+   "end": 638,
+   "type": "TO_CHUC",
+   "text": "CÔNG TY TNHH KHÍ CÔNG NGHIỆP PHƯƠNG NAM"
+  },
+  {
+   "start": 684,
+   "end": 725,
+   "type": "TO_CHUC",
+   "text": "PHUONG NAM INDUSTRIAL GAS COMPANY LIMITED"
+  },
+  {
+   "start": 735,
+   "end": 814,
+   "type": "DIA_CHI",
+   "text": "Quốc lộ 1A, Khu phố 4, phường Tân Thới Nhất, Quận 12, TP. Hồ Chí Minh, Việt Nam"
+  },
+  {
+   "start": 824,
+   "end": 911,
+   "type": "DIA_CHI",
+   "text": "National Road 1A, Quarter 4, Tan Thoi Nhat Ward, District 12, Ho Chi Minh City, Vietnam"
+  },
+  {
+   "start": 933,
+   "end": 943,
+   "type": "MST",
+   "text": "0360366200"
+  },
+  {
+   "start": 967,
+   "end": 981,
+   "type": "STK",
+   "text": "77133892892707"
+  },
+  {
+   "start": 1058,
+   "end": 1072,
+   "type": "HO_TEN",
+   "text": "HUỲNH TẤN PHÁT"
+  },
+  {
+   "start": 1134,
+   "end": 1174,
+   "type": "TO_CHUC",
+   "text": "CÔNG TY CỔ PHẦN CƠ KHÍ CHÍNH XÁC ĐẠI LỢI"
+  },
+  {
+   "start": 1219,
+   "end": 1267,
+   "type": "TO_CHUC",
+   "text": "DAI LOI PRECISION MECHANICAL JOINT STOCK COMPANY"
+  },
+  {
+   "start": 1277,
+   "end": 1365,
+   "type": "DIA_CHI",
+   "text": "Đường số 3, Khu công nghiệp Nhơn Trạch 2, xã Hiệp Phước, huyện Nhơn Trạch, tỉnh Đồng Nai"
+  },
+  {
+   "start": 1375,
+   "end": 1475,
+   "type": "DIA_CHI",
+   "text": "Road No. 3, Nhon Trach 2 Industrial Park, Hiep Phuoc Commune, Nhon Trach District, Dong Nai Province"
+  },
+  {
+   "start": 1497,
+   "end": 1507,
+   "type": "MST",
+   "text": "0133406224"
+  },
+  {
+   "start": 1539,
+   "end": 1554,
+   "type": "HO_TEN",
+   "text": "VÕ THỊ KIM NGÂN"
+  },
+  {
+   "start": 2135,
+   "end": 2149,
+   "type": "HO_TEN",
+   "text": "Nguyễn Hữu Lộc"
+  },
+  {
+   "start": 2162,
+   "end": 2172,
+   "type": "SDT",
+   "text": "0869876365"
+  },
+  {
+   "start": 2198,
+   "end": 2212,
+   "type": "HO_TEN",
+   "text": "Nguyen Huu Loc"
+  },
+  {
+   "start": 2220,
+   "end": 2230,
+   "type": "SDT",
+   "text": "0869876365"
+  },
+  {
+   "start": 2594,
+   "end": 2616,
+   "type": "EMAIL",
+   "text": "ketoan@phuongnamgas.vn"
+  }
+ ]
+}

@@ -1,0 +1,119 @@
+{
+ "document": "01_hop_dong_dich_vu.txt",
+ "entities": [
+  {
+   "start": 370,
+   "end": 410,
+   "type": "TO_CHUC",
+   "text": "CÔNG TY CỔ PHẦN DƯỢC PHẨM KHANG THỊNH AN"
+  },
+  {
+   "start": 427,
+   "end": 499,
+   "type": "DIA_CHI",
+   "text": "Số 18 đường Nguyễn Thị Minh Khai, phường Đa Kao, Quận 1, TP. Hồ Chí Minh"
+  },
+  {
+   "start": 512,
+   "end": 522,
+   "type": "MST",
+   "text": "0357049089"
+  },
+  {
+   "start": 537,
+   "end": 550,
+   "type": "HO_TEN",
+   "text": "Phạm Quốc Bảo"
+  },
+  {
+   "start": 596,
+   "end": 608,
+   "type": "SDT",
+   "text": "0939 817 018"
+  },
+  {
+   "start": 640,
+   "end": 681,
+   "type": "TO_CHUC",
+   "text": "Công ty TNHH Giải pháp Công nghệ Thiên Mã"
+  },
+  {
+   "start": 691,
+   "end": 776,
+   "type": "DIA_CHI",
+   "text": "Tầng 7, tòa nhà Hòa Bình, 106 Hoàng Quốc Việt, phường Nghĩa Đô, quận Cầu Giấy, Hà Nội"
+  },
+  {
+   "start": 789,
+   "end": 799,
+   "type": "MST",
+   "text": "0651919065"
+  },
+  {
+   "start": 814,
+   "end": 824,
+   "type": "STK",
+   "text": "2893673141"
+  },
+  {
+   "start": 902,
+   "end": 918,
+   "type": "HO_TEN",
+   "text": "Lương Thị Thu Hà"
+  },
+  {
+   "start": 1133,
+   "end": 1221,
+   "type": "DIA_CHI",
+   "text": "Lô C2, Khu công nghiệp Tân Đông Hiệp B, phường Tân Đông Hiệp, TP. Dĩ An, tỉnh Bình Dương"
+  },
+  {
+   "start": 1553,
+   "end": 1568,
+   "type": "HO_TEN",
+   "text": "Trịnh Minh Tuấn"
+  },
+  {
+   "start": 1576,
+   "end": 1610,
+   "type": "EMAIL",
+   "text": "tuan.tm@khangthinhan-pharma.com.vn"
+  },
+  {
+   "start": 1620,
+   "end": 1630,
+   "type": "SDT",
+   "text": "0971945516"
+  },
+  {
+   "start": 1655,
+   "end": 1667,
+   "type": "HO_TEN",
+   "text": "Đỗ Ngọc Diệp"
+  },
+  {
+   "start": 1675,
+   "end": 1698,
+   "type": "EMAIL",
+   "text": "diep.dn@thienma-tech.vn"
+  },
+  {
+   "start": 1766,
+   "end": 1770,
+   "type": "HO_TEN",
+   "text": "Diệp"
+  },
+  {
+   "start": 2150,
+   "end": 2163,
+   "type": "HO_TEN",
+   "text": "Phạm Quốc Bảo"
+  },
+  {
+   "start": 2190,
+   "end": 2206,
+   "type": "HO_TEN",
+   "text": "Lương Thị Thu Hà"
+  }
+ ]
+}

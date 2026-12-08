@@ -1,0 +1,107 @@
+{
+ "document": "03_email_bao_gia.txt",
+ "entities": [
+  {
+   "start": 4,
+   "end": 16,
+   "type": "HO_TEN",
+   "text": "Lê Hoàng Nam"
+  },
+  {
+   "start": 18,
+   "end": 46,
+   "type": "EMAIL",
+   "text": "nam.lehoang@sonhaiplastic.vn"
+  },
+  {
+   "start": 53,
+   "end": 86,
+   "type": "EMAIL",
+   "text": "purchasing@vinhtien-furniture.com"
+  },
+  {
+   "start": 91,
+   "end": 116,
+   "type": "EMAIL",
+   "text": "thao.bui@sonhaiplastic.vn"
+  },
+  {
+   "start": 163,
+   "end": 172,
+   "type": "MA_DU_AN",
+   "text": "Bạch Long"
+  },
+  {
+   "start": 187,
+   "end": 190,
+   "type": "HO_TEN",
+   "text": "Mai"
+  },
+  {
+   "start": 233,
+   "end": 248,
+   "type": "TO_CHUC",
+   "text": "Sơn Hải Plastic"
+  },
+  {
+   "start": 347,
+   "end": 356,
+   "type": "MA_DU_AN",
+   "text": "Bạch Long"
+  },
+  {
+   "start": 368,
+   "end": 379,
+   "type": "MA_DU_AN",
+   "text": "PH-2026-114"
+  },
+  {
+   "start": 604,
+   "end": 666,
+   "type": "DIA_CHI",
+   "text": "ấp Bình Phước B, xã Bình Chuẩn, thành phố Thuận An, Bình Dương"
+  },
+  {
+   "start": 816,
+   "end": 820,
+   "type": "HO_TEN",
+   "text": "Khoa"
+  },
+  {
+   "start": 889,
+   "end": 904,
+   "type": "HO_TEN",
+   "text": "Bùi Phương Thảo"
+  },
+  {
+   "start": 919,
+   "end": 931,
+   "type": "SDT",
+   "text": "0899.433.778"
+  },
+  {
+   "start": 946,
+   "end": 958,
+   "type": "HO_TEN",
+   "text": "Lê Hoàng Nam"
+  },
+  {
+   "start": 983,
+   "end": 1008,
+   "type": "TO_CHUC",
+   "text": "CÔNG TY TNHH NHỰA SƠN HẢI"
+  },
+  {
+   "start": 1009,
+   "end": 1069,
+   "type": "DIA_CHI",
+   "text": "Lô B4-1, KCN Hiệp Phước, xã Hiệp Phước, huyện Nhà Bè, TP.HCM"
+  },
+  {
+   "start": 1078,
+   "end": 1093,
+   "type": "SDT",
+   "text": "+84 862 191 924"
+  }
+ ]
+}

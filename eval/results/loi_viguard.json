@@ -1,0 +1,328 @@
+[
+ {
+  "tai_lieu": "01_hop_dong_dich_vu",
+  "loai_loi": "bo_sot",
+  "type": "HO_TEN",
+  "text": "Diệp",
+  "he_thong": []
+ },
+ {
+  "tai_lieu": "01_hop_dong_dich_vu",
+  "loai_loi": "bat_thua",
+  "type": "TO_CHUC",
+  "text": "Ngân hàng TMCP Ngoại thương Việt Nam"
+ },
+ {
+  "tai_lieu": "01_hop_dong_dich_vu",
+  "loai_loi": "bat_thua",
+  "type": "DIA_CHI",
+  "text": "TP. Hồ Chí Minh"
+ },
+ {
+  "tai_lieu": "01_hop_dong_dich_vu",
+  "loai_loi": "bat_thua",
+  "type": "TO_CHUC",
+  "text": "ĐẠI DIỆN BÊN A"
+ },
+ {
+  "tai_lieu": "01_hop_dong_dich_vu",
+  "loai_loi": "bat_thua",
+  "type": "TO_CHUC",
+  "text": "ĐẠI DIỆN BÊN B"
+ },
+ {
+  "tai_lieu": "02_hop_dong_song_ngu",
+  "loai_loi": "bat_thua",
+  "type": "TO_CHUC",
+  "text": "Ngân hàng TMCP Á Châu"
+ },
+ {
+  "tai_lieu": "03_email_bao_gia",
+  "loai_loi": "bo_sot",
+  "type": "HO_TEN",
+  "text": "Mai",
+  "he_thong": []
+ },
+ {
+  "tai_lieu": "03_email_bao_gia",
+  "loai_loi": "bo_sot",
+  "type": "DIA_CHI",
+  "text": "ấp Bình Phước B, xã Bình Chuẩn, thành phố Thuận An, Bình Dương",
+  "he_thong": [
+   "DIA_CHI:ấp Bình Phước B, xã Bình Chuẩn, thành phố Thuận An"
+  ]
+ },
+ {
+  "tai_lieu": "03_email_bao_gia",
+  "loai_loi": "bo_sot",
+  "type": "HO_TEN",
+  "text": "Khoa",
+  "he_thong": []
+ },
+ {
+  "tai_lieu": "04_danh_sach_khach_hang",
+  "loai_loi": "bo_sot",
+  "type": "DIA_CHI",
+  "text": "Căn hộ B-12.05, chung cư Sông Xanh Riverside, Nguyễn Hữu Thọ, xã Phước Kiển, Nhà Bè",
+  "he_thong": []
+ },
+ {
+  "tai_lieu": "04_danh_sach_khach_hang",
+  "loai_loi": "bo_sot",
+  "type": "DIA_CHI",
+  "text": "KP Bình Đường 2, P. An Bình, TP. Dĩ An, Bình Dương",
+  "he_thong": [
+   "DIA_CHI:KP Bình Đường 2, P. An Bình, TP. Dĩ An"
+  ]
+ },
+ {
+  "tai_lieu": "04_danh_sach_khach_hang",
+  "loai_loi": "bo_sot",
+  "type": "DIA_CHI",
+  "text": "Số 4 đường 3/2, phường Xuân Khánh, quận Ninh Kiều, Cần Thơ",
+  "he_thong": [
+   "DIA_CHI:Số 4 đường 3/2, phường Xuân Khánh, quận Ninh Kiều"
+  ]
+ },
+ {
+  "tai_lieu": "05_bang_luong",
+  "loai_loi": "bat_thua",
+  "type": "TO_CHUC",
+  "text": "Vietcombank"
+ },
+ {
+  "tai_lieu": "05_bang_luong",
+  "loai_loi": "bat_thua",
+  "type": "STK",
+  "text": "14.250.000"
+ },
+ {
+  "tai_lieu": "05_bang_luong",
+  "loai_loi": "bat_thua",
+  "type": "TO_CHUC",
+  "text": "Techcombank"
+ },
+ {
+  "tai_lieu": "05_bang_luong",
+  "loai_loi": "bat_thua",
+  "type": "STK",
+  "text": "11.800.000"
+ },
+ {
+  "tai_lieu": "05_bang_luong",
+  "loai_loi": "bat_thua",
+  "type": "TO_CHUC",
+  "text": "BIDV"
+ },
+ {
+  "tai_lieu": "05_bang_luong",
+  "loai_loi": "bat_thua",
+  "type": "TO_CHUC",
+  "text": "Agribank"
+ },
+ {
+  "tai_lieu": "05_bang_luong",
+  "loai_loi": "bat_thua",
+  "type": "STK",
+  "text": "10.120.000"
+ },
+ {
+  "tai_lieu": "05_bang_luong",
+  "loai_loi": "bat_thua",
+  "type": "TO_CHUC",
+  "text": "MB Bank"
+ },
+ {
+  "tai_lieu": "05_bang_luong",
+  "loai_loi": "bat_thua",
+  "type": "STK",
+  "text": "12.400.000"
+ },
+ {
+  "tai_lieu": "05_bang_luong",
+  "loai_loi": "bat_thua",
+  "type": "TO_CHUC",
+  "text": "ACB"
+ },
+ {
+  "tai_lieu": "06_cv_ung_vien",
+  "loai_loi": "bat_thua",
+  "type": "TO_CHUC",
+  "text": "Cục Cảnh sát QLHC về TTXH"
+ },
+ {
+  "tai_lieu": "06_cv_ung_vien",
+  "loai_loi": "bat_thua",
+  "type": "DIA_CHI",
+  "text": "Hà Nội"
+ },
+ {
+  "tai_lieu": "06_cv_ung_vien",
+  "loai_loi": "bat_thua",
+  "type": "DIA_CHI",
+  "text": "Hà Nội"
+ },
+ {
+  "tai_lieu": "07_bien_ban_hop",
+  "loai_loi": "bo_sot",
+  "type": "HO_TEN",
+  "text": "Vinh",
+  "he_thong": []
+ },
+ {
+  "tai_lieu": "07_bien_ban_hop",
+  "loai_loi": "bo_sot",
+  "type": "TO_CHUC",
+  "text": "Ví điện tử PayGo Việt",
+  "he_thong": []
+ },
+ {
+  "tai_lieu": "07_bien_ban_hop",
+  "loai_loi": "bo_sot",
+  "type": "HO_TEN",
+  "text": "Hân",
+  "he_thong": []
+ },
+ {
+  "tai_lieu": "07_bien_ban_hop",
+  "loai_loi": "bo_sot",
+  "type": "HO_TEN",
+  "text": "Mitchell",
+  "he_thong": []
+ },
+ {
+  "tai_lieu": "07_bien_ban_hop",
+  "loai_loi": "bo_sot",
+  "type": "HO_TEN",
+  "text": "Bảo",
+  "he_thong": []
+ },
+ {
+  "tai_lieu": "07_bien_ban_hop",
+  "loai_loi": "bo_sot",
+  "type": "HO_TEN",
+  "text": "Vinh",
+  "he_thong": []
+ },
+ {
+  "tai_lieu": "07_bien_ban_hop",
+  "loai_loi": "bo_sot",
+  "type": "HO_TEN",
+  "text": "Hân",
+  "he_thong": []
+ },
+ {
+  "tai_lieu": "07_bien_ban_hop",
+  "loai_loi": "bo_sot",
+  "type": "DIA_CHI",
+  "text": "Level 21, Saigon Centre, 65 Le Loi Boulevard, Ben Nghe Ward, District 1, Ho Chi Minh City",
+  "he_thong": [
+   "DIA_CHI:Level 21, Saigon Centre, 65 Le Loi Boulevard, Ben Nghe Ward, District 1"
+  ]
+ },
+ {
+  "tai_lieu": "07_bien_ban_hop",
+  "loai_loi": "bat_thua",
+  "type": "TO_CHUC",
+  "text": "Ngân hàng TMCP Kỹ thương Việt Nam"
+ },
+ {
+  "tai_lieu": "08_don_de_nghi",
+  "loai_loi": "bat_thua",
+  "type": "TO_CHUC",
+  "text": "CCCD"
+ },
+ {
+  "tai_lieu": "08_don_de_nghi",
+  "loai_loi": "bat_thua",
+  "type": "TO_CHUC",
+  "text": "CCCD"
+ },
+ {
+  "tai_lieu": "09_tin_nhan_ho_tro",
+  "loai_loi": "bo_sot",
+  "type": "DIA_CHI",
+  "text": "47 Tran Quang Khai, P.Tan Dinh, Q1, TPHCM",
+  "he_thong": [
+   "DIA_CHI:47 Tran Quang Khai, P.Tan Dinh, Q1"
+  ]
+ },
+ {
+  "tai_lieu": "09_tin_nhan_ho_tro",
+  "loai_loi": "bo_sot",
+  "type": "HO_TEN",
+  "text": "Hiếu",
+  "he_thong": []
+ },
+ {
+  "tai_lieu": "10_thong_bao_noi_bo",
+  "loai_loi": "bat_thua",
+  "type": "TO_CHUC",
+  "text": "Phòng Vận hành"
+ },
+ {
+  "tai_lieu": "10_thong_bao_noi_bo",
+  "loai_loi": "bat_thua",
+  "type": "SDT",
+  "text": "0310567896"
+ },
+ {
+  "tai_lieu": "10_thong_bao_noi_bo",
+  "loai_loi": "bat_thua",
+  "type": "DIA_CHI",
+  "text": "SĐT 0123456789"
+ },
+ {
+  "tai_lieu": "10_thong_bao_noi_bo",
+  "loai_loi": "bat_thua",
+  "type": "TO_CHUC",
+  "text": "phòng Vận hành"
+ },
+ {
+  "tai_lieu": "11_hop_dong_lao_dong",
+  "loai_loi": "bo_sot",
+  "type": "DIA_CHI",
+  "text": "thôn Trung Nghĩa, xã Hòa Ninh, huyện Hòa Vang, TP Đà Nẵng",
+  "he_thong": []
+ },
+ {
+  "tai_lieu": "11_hop_dong_lao_dong",
+  "loai_loi": "bat_thua",
+  "type": "TO_CHUC",
+  "text": "bảo hiểm xã hội"
+ },
+ {
+  "tai_lieu": "11_hop_dong_lao_dong",
+  "loai_loi": "bat_thua",
+  "type": "TO_CHUC",
+  "text": "bảo hiểm y tế"
+ },
+ {
+  "tai_lieu": "11_hop_dong_lao_dong",
+  "loai_loi": "bat_thua",
+  "type": "TO_CHUC",
+  "text": "bảo hiểm thất nghiệp"
+ },
+ {
+  "tai_lieu": "12_bao_cao_su_co",
+  "loai_loi": "bo_sot",
+  "type": "DIA_CHI",
+  "text": "25 Nguyen Hue Street, Ben Nghe Ward, District 1, Ho Chi Minh City",
+  "he_thong": [
+   "DIA_CHI:25 Nguyen Hue Street, Ben Nghe Ward, District 1"
+  ]
+ },
+ {
+  "tai_lieu": "12_bao_cao_su_co",
+  "loai_loi": "bo_sot",
+  "type": "HO_TEN",
+  "text": "Linh",
+  "he_thong": []
+ },
+ {
+  "tai_lieu": "12_bao_cao_su_co",
+  "loai_loi": "bat_thua",
+  "type": "TO_CHUC",
+  "text": "Department of Cyber Security and High-Tech Crime Prevention"
+ }
+]

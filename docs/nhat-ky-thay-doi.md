@@ -5,6 +5,18 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 07/12/2026: Bộ dữ liệu đánh giá (VL03) và đo lần 1 (VL19)
+
+| | |
+|---|---|
+| Nhánh | `feat/VL03-VL19-danh-gia` (tách từ `fix/to-chuc-dia-chi`) |
+| File | `eval/` (mới: `HUONG-DAN-GAN-NHAN.md`, `nguon/`, `data/`, `chinh_sach.json`, `xay_du_lieu.py`, `metrics.py`, `chay_danh_gia.py`, `viet_bang.py`, `test_metrics.py`, `results/`), `docs/ket-qua-danh-gia.md` (mới), `scripts/kiem_thu.sh`, `.gitattributes`, `docs/ke-hoach-trien-khai.md`, `docs/tai-nguyen.md` |
+
+- **Dữ liệu:** 12 tài liệu giả (hợp đồng, song ngữ, email, danh sách khách hàng, bảng lương, CV, biên bản, đơn, tin nhắn không dấu, thông báo có số "bẫy", hợp đồng lao động, báo cáo sự cố tiếng Anh), 204 thực thể, 11 loại. Nhãn gán theo hướng dẫn viết trước, đánh dấu trong tài liệu nguồn; số định danh sinh giả hợp lệ với hạt giống cố định. Test bảo đảm `eval/data` đúng bằng bản dựng lại từ nguồn; `.gitattributes` giữ LF để vị trí đáp án không lệch khi checkout trên Windows.
+- **Đo lần 1** (Docker `--network none`, Ryzen 7 5800HS, chỉ CPU): ViGuard đầy đủ F2 0,889 (KTC 95% 0,83–0,93), che kín 90,2%, lộ hoàn toàn 6,9%, che thừa 3,7%; regex thuần F2 0,459; GLiNER thuần 0,387; `gliner_multi_pii-v1` 0,705. Văn bản NFD cho kết quả giống hệt bản gốc; văn bản không dấu che kín 75%. Tệp .docx: 12/189 giá trị còn nguyên văn, đúng bằng các chỗ bản văn bản bỏ sót. Khoảng 5–7 ms/từ; RAM 2,7 GB sau khi nạp mô hình. Chạy hai lần cho cùng số liệu.
+- **Lỗi chính còn lại:** tên gọi ngắn khi nhắc lại ("chị Mai"); tên tỉnh cuối địa chỉ không có tiền tố; tên ngân hàng, tiêu đề bị nhận là tổ chức; số tiền gần tên ngân hàng bị nhận là số tài khoản. Cải tiến sau này phải đo trên tập giữ riêng.
+- **Quyết định:** Q3, Q11 trưởng nhóm xác nhận; Q1 giữ nguyên. Sửa bảng Q3: phạm vi từ khóa là 40 ký tự như trong mã nguồn.
+
 ## 07/12/2026: Đóng Q2: mã tỉnh CCCD đã đối chiếu
 
 | | |

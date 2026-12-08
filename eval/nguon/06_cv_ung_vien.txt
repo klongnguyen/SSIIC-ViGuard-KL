@@ -1,0 +1,32 @@
+SƠ YẾU LÝ LỊCH ỨNG VIÊN - VỊ TRÍ CHUYÊN VIÊN PHÂN TÍCH DỮ LIỆU
+
+Họ và tên: ⟦HO_TEN|NGÔ THỊ THANH TRÚC⟧
+Ngày sinh: 23/08/1998          Giới tính: Nữ
+Số CCCD: ⟦$CCCD#a⟧, cấp ngày 12/04/2021 tại Cục Cảnh sát QLHC về TTXH
+Hộ khẩu thường trú: ⟦DIA_CHI|Thôn Phú Mỹ, xã Hòa Phong, huyện Hòa Vang, TP. Đà Nẵng⟧
+Chỗ ở hiện nay: ⟦DIA_CHI|Phòng 304, số 27 ngõ 68 Cầu Giấy, phường Quan Hoa, quận Cầu Giấy, Hà Nội⟧
+Điện thoại: ⟦$SDT#a⟧          Email: ⟦EMAIL|truc.ngo.data@gmail.com⟧
+
+MỤC TIÊU NGHỀ NGHIỆP
+Trở thành chuyên viên phân tích dữ liệu trong lĩnh vực tài chính, ứng dụng học máy vào quản trị rủi ro tín dụng.
+
+HỌC VẤN
+2016 - 2020: Cử nhân Hệ thống thông tin quản lý, ⟦TO_CHUC|Trường Đại học Kinh tế Quốc dân⟧. Tốt nghiệp loại Giỏi, GPA 3,52/4.
+
+KINH NGHIỆM LÀM VIỆC
+08/2020 - 06/2023: Nhân viên phân tích dữ liệu tại ⟦TO_CHUC|Công ty Cổ phần Tài chính Tín Việt⟧.
+- Xây dựng báo cáo theo dõi nợ xấu hằng tuần bằng Power BI cho 12 chi nhánh.
+- Phối hợp với anh ⟦HO_TEN|Hà Văn Quyết⟧ (Trưởng nhóm Rủi ro) thiết kế mô hình chấm điểm tín dụng.
+07/2023 - nay: Chuyên viên dữ liệu tại ⟦TO_CHUC|FinData Solutions JSC⟧ (Hà Nội).
+- Phụ trách kho dữ liệu khách hàng khoảng 2 triệu bản ghi.
+
+KỸ NĂNG
+Python, SQL, Power BI; tiếng Anh IELTS 7.0.
+
+NGƯỜI THAM CHIẾU
+Ông ⟦HO_TEN|Hà Văn Quyết⟧ - ⟦TO_CHUC|Tín Việt Finance⟧ - ⟦$SDT#q:cach⟧
+Bà ⟦HO_TEN|Tạ Thu Uyên⟧ - Giảng viên khoa Hệ thống thông tin - email ⟦EMAIL|uyentt@neu-faculty.edu.vn⟧
+
+Tôi xin cam đoan những thông tin trên là đúng sự thật.
+Hà Nội, ngày 02 tháng 12 năm 2026
+Người khai: ⟦HO_TEN|Ngô Thị Thanh Trúc⟧

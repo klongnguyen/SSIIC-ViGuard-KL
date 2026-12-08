@@ -6,12 +6,19 @@
 
 ```
 eval/
-├── data/            # Tài liệu mẫu và nhãn đáp án
-│   ├── <ten_tai_lieu>.txt
-│   └── <ten_tai_lieu>.labels.json
-├── results/         # Bảng số liệu đã tổng hợp (raw/ không commit)
-└── metrics.py       # Script đo (việc VL19)
+├── HUONG-DAN-GAN-NHAN.md  # Quy tắc gán nhãn (viết trước khi soạn dữ liệu)
+├── nguon/                 # Tài liệu nguồn soạn tay, nhãn đánh dấu ngay trong văn bản: ⟦HO_TEN|...⟧, ⟦$CCCD#a⟧
+├── data/                  # Dựng từ nguon/ bằng xay_du_lieu.py: .txt, .labels.json, .docx (không sửa tay)
+├── chinh_sach.json        # Chính sách phòng ban dùng khi đánh giá nhãn tùy biến MA_DU_AN
+├── xay_du_lieu.py         # Dựng data/ (số định danh sinh giả, hợp lệ, hạt giống cố định)
+├── metrics.py             # Chỉ số: P/R/F1/F2 (khớp chặt, chồng lấn), che kín/lộ/che thừa, bootstrap
+├── chay_danh_gia.py       # Chạy mọi thực nghiệm (trong Docker, không mạng)
+├── viet_bang.py           # Sinh bảng Markdown từ results/ket_qua.json
+├── test_metrics.py        # Test chỉ số và tính tái lập của dữ liệu (chạy trong scripts/kiem_thu.sh)
+└── results/               # ket_qua.json, bang_so_lieu.md, loi_viguard.json
 ```
+
+Kết quả và phân tích: [docs/ket-qua-danh-gia.md](../docs/ket-qua-danh-gia.md).
 
 ## Định dạng nhãn
 
@@ -32,15 +39,17 @@ Mã loại dùng chung với engine: `HO_TEN`, `CCCD`, `CMND` (CMND cũ 9 số),
 ## Chỉ số
 
 - Precision, Recall và F2 (coi trọng Recall gấp đôi), báo cáo riêng theo từng loại thực thể.
-- Một thực thể được tính đúng khi trùng cả vị trí bắt đầu, kết thúc và loại.
+- Khớp chặt: trùng cả vị trí bắt đầu, kết thúc và loại. Khớp chồng lấn: cùng loại, có ký tự chung.
+- Chỉ số bảo mật, không xét loại: tỉ lệ thực thể được che kín, lộ một phần, lộ hoàn toàn; tỉ lệ ký tự che thừa.
+- Khoảng tin cậy 95% bằng bootstrap trên tài liệu.
 - Độ trễ trung bình trên mỗi tài liệu và mức RAM, ghi rõ cấu hình máy đo.
 
 ## Kế hoạch
 
 | Việc | Nội dung |
 |---|---|
-| VL03 | 10 tài liệu soạn tay, khoảng 150 thực thể |
-| VL19 | Script đo trên 10 tài liệu |
+| VL03 | Xong: 12 tài liệu soạn tay, 204 thực thể |
+| VL19 | Xong lần đo 1 (07/12) |
 | CK03, CK04, CK10 | Mở rộng lên 40 tài liệu (20 soạn tay, 20 tổng hợp), gán nhãn chéo |
 | CK16 | So sánh với 3 phương án đối chứng: Regex, Presidio, GLiNER thuần |
 | CK20 | Thực nghiệm chất lượng tác vụ AI: văn bản gốc, che "***", che bằng mã theo loại (Q14, H1) |

@@ -1,0 +1,14 @@
+DANH SÁCH KHÁCH HÀNG ƯU TIÊN QUÝ IV/2026 - PHÒNG KINH DOANH MIỀN NAM
+(Tài liệu nội bộ, không gửi ra ngoài)
+
+STT | Họ tên | Số điện thoại | Email | Địa chỉ giao hàng | Ghi chú
+1 | Trần Thị Mỹ Linh | 0324669299 | mylinh.tran87@gmail.com | 52/7 Nguyễn Văn Đậu, Phường 11, Quận Bình Thạnh, TP.HCM | Khách VIP, giao giờ hành chính
+2 | Nguyễn Đức Thắng | 0983 220 086 | thang.nd@hoaphongsteel.com.vn | 213 Lê Văn Việt, phường Hiệp Phú, TP. Thủ Đức | Đại diện Công ty TNHH Thép Hòa Phong Nam
+3 | Hồ Ngọc Châu | 0896645066 | chauho.design@outlook.com | Căn hộ B-12.05, chung cư Sông Xanh Riverside, Nguyễn Hữu Thọ, xã Phước Kiển, Nhà Bè |
+4 | Đặng Văn Khải | 0906858353 | khai.dang@minhlongfood.vn | KP Bình Đường 2, P. An Bình, TP. Dĩ An, Bình Dương | Đặt hàng qua Zalo
+5 | Phan Thanh Tâm | 0982 322 608 | tampt@viettin-logistics.com | 18A Cộng Hòa, Phường 4, Quận Tân Bình, TP.HCM | Kế toán Việt Tín Logistics
+6 | Lý Gia Huy | 0327656815 | giahuy.ly@yahoo.com | 99 Trần Hưng Đạo, phường Cầu Ông Lãnh, Quận 1 | Nợ cũ 12.400.000 đ
+7 | Châu Kim Phượng | 0862310839 | phuongchau@kimphuongspa.vn | Số 4 đường 3/2, phường Xuân Khánh, quận Ninh Kiều, Cần Thơ | Chủ Kim Phượng Spa
+
+Tổng số khách: 7. Doanh số dự kiến: 1,25 tỷ đồng.
+Người lập: Vương Thị Hồng Nhung - Trưởng nhóm kinh doanh, ĐT nội bộ: 2047.

@@ -90,7 +90,7 @@ Script tải tự tạo tệp `refs/main` trong cache, vì ở chế độ khôn
 | Danh mục 34 tỉnh, 3.321 xã/phường (sau sắp xếp 2025) | [ThangLeQuoc/vietnamese-provinces-database](https://github.com/ThangLeQuoc/vietnamese-provinces-database), tệp `json/full_json_generated_data_vn_units.json`, commit `8b78ba5` | MIT | CK07 | Đã tải |
 | Danh mục tên cũ (63 tỉnh, quận/huyện trước 2025) | Chưa chọn. [daohoangson/dvhcvn](https://github.com/daohoangson/dvhcvn) có dữ liệu cũ nhưng dùng giấy phép GPL-3.0 | | CK07 | **Cần chọn nguồn** |
 | Từ điển họ người Việt (75 họ, gồm họ ghép) | Nhóm tự soạn | | CK07 | Đã soạn, chưa đầy đủ |
-| 63 mã tỉnh trên CCCD | Thông tư 07/2016/TT-BCA, Phụ lục 1 | | VL07 | 34/63 mã khớp với mã tỉnh mới ở danh mục trên; **29 mã còn lại cần đối chiếu văn bản gốc** |
+| 63 mã tỉnh trên CCCD | Thông tư 07/2016/TT-BCA, Phụ lục 1 | | VL07 | **Đã đối chiếu đủ 63 mã (07/12)**, xem `docs/doi-chieu-ma-tinh-cccd.md` |
 
 ## 6. Tài nguyên cho giai đoạn Chung kết (chưa tải)
 

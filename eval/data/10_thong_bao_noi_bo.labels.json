@@ -1,0 +1,17 @@
+{
+ "document": "10_thong_bao_noi_bo.txt",
+ "entities": [
+  {
+   "start": 991,
+   "end": 1005,
+   "type": "HO_TEN",
+   "text": "Kim Đình Phong"
+  },
+  {
+   "start": 1007,
+   "end": 1032,
+   "type": "EMAIL",
+   "text": "phong.kd@vanhanh-noibo.vn"
+  }
+ ]
+}

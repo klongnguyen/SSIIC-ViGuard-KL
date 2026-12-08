@@ -1,0 +1,83 @@
+{
+ "document": "11_hop_dong_lao_dong.txt",
+ "entities": [
+  {
+   "start": 60,
+   "end": 110,
+   "type": "TO_CHUC",
+   "text": "CÔNG TY CỔ PHẦN XÂY DỰNG VÀ THƯƠNG MẠI ĐÔNG Á PHÁT"
+  },
+  {
+   "start": 131,
+   "end": 141,
+   "type": "MST",
+   "text": "0694740552"
+  },
+  {
+   "start": 150,
+   "end": 224,
+   "type": "DIA_CHI",
+   "text": "Số 210 đường Lê Duẩn, phường Thạch Thang, quận Hải Châu, thành phố Đà Nẵng"
+  },
+  {
+   "start": 243,
+   "end": 257,
+   "type": "HO_TEN",
+   "text": "Tăng Văn Thuận"
+  },
+  {
+   "start": 304,
+   "end": 315,
+   "type": "HO_TEN",
+   "text": "Lò Văn Pháo"
+  },
+  {
+   "start": 361,
+   "end": 373,
+   "type": "CCCD",
+   "text": "008164260466"
+  },
+  {
+   "start": 390,
+   "end": 449,
+   "type": "DIA_CHI",
+   "text": "Bản Nà Sái, xã Mường Phăng, huyện Điện Biên, tỉnh Điện Biên"
+  },
+  {
+   "start": 465,
+   "end": 475,
+   "type": "SDT",
+   "text": "0760804110"
+  },
+  {
+   "start": 501,
+   "end": 511,
+   "type": "STK",
+   "text": "9123488115"
+  },
+  {
+   "start": 796,
+   "end": 853,
+   "type": "DIA_CHI",
+   "text": "thôn Trung Nghĩa, xã Hòa Ninh, huyện Hòa Vang, TP Đà Nẵng"
+  },
+  {
+   "start": 969,
+   "end": 982,
+   "type": "HO_TEN",
+   "text": "Võ Thanh Liêm"
+  },
+  {
+   "start": 1504,
+   "end": 1515,
+   "type": "HO_TEN",
+   "text": "Lò Văn Pháo"
+  },
+  {
+   "start": 1540,
+   "end": 1554,
+   "type": "HO_TEN",
+   "text": "Tăng Văn Thuận"
+  }
+ ]
+}
