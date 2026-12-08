@@ -122,15 +122,13 @@ Số liệu đầy đủ: [`eval/results/bang_so_lieu.md`](../eval/results/bang_
 
 ## 6. Cách chạy lại
 
-Hướng dẫn từng bước cho Windows (PowerShell), cách đo trên tập giữ riêng hoặc tài liệu thật: [huong-dan-do-luong.md](huong-dan-do-luong.md).
-
 ```bash
 python eval/xay_du_lieu.py --docx          # dựng lại eval/data từ eval/nguon
 docker run --rm --network none \
   -v "$PWD:/repo:ro" -v "<mo-hinh>:/models:ro" -v "$PWD/eval/results:/out" \
   -e HF_HUB_OFFLINE=1 -e HF_HUB_CACHE=/models/hf-cache -e VIGUARD_NO_NET=1 -e VIGUARD_COMMIT=$(git rev-parse --short HEAD) \
   --entrypoint python viguard-api:vl18 -X utf8 /repo/eval/chay_danh_gia.py --out /out
-python eval/viet_bang.py --out eval/results/bang_so_lieu.md
+python eval/viet_bang.py > eval/results/bang_so_lieu.md
 ```
 
 Chạy hai lần liên tiếp cho cùng kết quả: mô hình chạy ở chế độ suy luận, và dữ liệu có hạt giống cố định.

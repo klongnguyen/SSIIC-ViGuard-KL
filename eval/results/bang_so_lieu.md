@@ -1,7 +1,7 @@
 ## Môi trường đo
 
 - CPU: AMD Ryzen 7 5800HS with Radeon Graphics, 16 luồng (PyTorch dùng 8); Python 3.11.18, PyTorch 2.15.0+cpu; mạng: không (docker --network none); commit `a3b1be7`; ngày 07/12/2026 13:35.
-- Dữ liệu (thư mục `data`): 12 tài liệu, 3392 từ, 204 thực thể: Họ tên 71, Địa chỉ 25, Tổ chức 25, Số điện thoại 24, Email 21, Số tài khoản 12, CCCD 9, Mã dự án (nhãn phòng) 7, Mã số thuế 6, CMND 2, Số thẻ 2.
+- Dữ liệu: 12 tài liệu, 3392 từ, 204 thực thể: Họ tên 71, Địa chỉ 25, Tổ chức 25, Số điện thoại 24, Email 21, Số tài khoản 12, CCCD 9, Mã dự án (nhãn phòng) 7, Mã số thuế 6, CMND 2, Số thẻ 2.
 
 ## Bảng 1. So sánh cấu hình (ablation)
 
