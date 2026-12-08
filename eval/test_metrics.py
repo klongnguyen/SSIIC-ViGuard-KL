@@ -58,3 +58,17 @@ def test_dataset_matches_sources():
         assert (here / "data" / f"{src.stem}.txt").read_text(encoding="utf-8") == text
         saved = json.loads((here / "data" / f"{src.stem}.labels.json").read_text(encoding="utf-8"))
         assert saved["entities"] == entities
+
+
+def test_docx_build_is_byte_identical(tmp_path):
+    """Bản .docx dựng lại phải trùng từng byte với bản trong eval/data (không phụ thuộc giờ dựng)."""
+    from pathlib import Path
+
+    pytest.importorskip("docx")
+    from xay_du_lieu import build, write_docx
+
+    here = Path(__file__).resolve().parent
+    for src in sorted((here / "nguon").glob("*.txt")):
+        text, _ = build(src)
+        write_docx(text, tmp_path / "x.docx")
+        assert (tmp_path / "x.docx").read_bytes() == (here / "data" / f"{src.stem}.docx").read_bytes(), src.name
