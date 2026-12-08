@@ -18,7 +18,7 @@ eval/
 └── results/               # ket_qua.json, bang_so_lieu.md, loi_viguard.json
 ```
 
-Kết quả và phân tích: [docs/ket-qua-danh-gia.md](../docs/ket-qua-danh-gia.md).
+Cách chạy từng bước (Windows, PowerShell): [docs/huong-dan-do-luong.md](../docs/huong-dan-do-luong.md). Kết quả và phân tích: [docs/ket-qua-danh-gia.md](../docs/ket-qua-danh-gia.md).
 
 ## Định dạng nhãn
 

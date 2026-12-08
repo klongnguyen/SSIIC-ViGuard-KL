@@ -5,6 +5,18 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 08/12/2026: Hướng dẫn đo lường; script đo chọn được thư mục dữ liệu
+
+| | |
+|---|---|
+| Nhánh | `feat/huong-dan-do-luong` (tách từ `dev`) |
+| File | `docs/huong-dan-do-luong.md` (mới), `eval/chay_danh_gia.py`, `eval/xay_du_lieu.py`, `eval/viet_bang.py`, `eval/test_metrics.py`, `eval/data/*.docx`, `eval/README.md`, `docs/ket-qua-danh-gia.md`, `docs/ke-hoach-trien-khai.md` |
+
+- `docs/huong-dan-do-luong.md`: chạy kiểm thử, dựng dữ liệu, đo trong Docker không mạng, sinh bảng, đọc chỉ số, đo trên tập giữ riêng và trên tài liệu thật (để ngoài repo), tổng duyệt giao diện, lỗi thường gặp, nguyên tắc để số liệu đáng tin. Đã chạy thử đúng các lệnh trong PowerShell.
+- `chay_danh_gia.py --data`, `xay_du_lieu.py --nguon --dich`, `viet_bang.py --vao --out` (ghi UTF-8; dấu `>` của PowerShell 5 ghi UTF-16 làm lỗi font).
+- **Lỗi:** dựng lại `.docx` ra byte khác mỗi lần (giờ trong gói zip và siêu dữ liệu). Sửa: cố định thời gian, siêu dữ liệu, thứ tự phần; thêm test `test_docx_build_is_byte_identical`. 12 tệp `.docx` dựng lại một lần (nội dung chữ không đổi). Đo lại bằng các tệp mới: số liệu trùng lần đo chính thức (F2 0,889, che kín 90,2%, .docx 12/189).
+- Kế hoạch: VL12, VL13, VL15 ghi xong; VL01 ghi gần xong.
+
 ## 07/12/2026: Bộ dữ liệu đánh giá (VL03) và đo lần 1 (VL19)
 
 | | |

@@ -1,15 +1,24 @@
-"""Sinh bảng số liệu Markdown từ eval/results/ket_qua.json (dán vào báo cáo, slide).
+"""Sinh bảng số liệu Markdown từ kết quả đo (dán vào báo cáo, slide).
 
-    python eval/viet_bang.py > eval/results/bang_so_lieu.md
+    python eval/viet_bang.py --out eval/results/bang_so_lieu.md
+    python eval/viet_bang.py --vao <thư mục kết quả>/ket_qua.json --out <thư mục kết quả>/bang_so_lieu.md
+
+Dùng --out thay cho dấu ">": trên Windows PowerShell 5, dấu ">" ghi tệp UTF-16 nên mở ra bị lỗi font.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
 
-R = json.loads((Path(__file__).resolve().parent / "results" / "ket_qua.json").read_text(encoding="utf-8"))
+_ap = argparse.ArgumentParser()
+_ap.add_argument("--vao", default=str(Path(__file__).resolve().parent / "results" / "ket_qua.json"))
+_ap.add_argument("--out", help="tệp .md để ghi; bỏ trống thì in ra màn hình")
+_args = _ap.parse_args()
+R = json.loads(Path(_args.vao).read_text(encoding="utf-8"))
+_lines: list[str] = []
 TEN_LOAI = {"HO_TEN": "Họ tên", "TO_CHUC": "Tổ chức", "DIA_CHI": "Địa chỉ", "EMAIL": "Email", "SDT": "Số điện thoại",
             "CCCD": "CCCD", "CMND": "CMND", "MST": "Mã số thuế", "STK": "Số tài khoản", "SO_THE": "Số thẻ",
             "MA_DU_AN": "Mã dự án (nhãn phòng)"}
@@ -24,7 +33,7 @@ def num(x: float, d: int = 3) -> str:
 
 
 def out(line: str = "") -> None:
-    sys.stdout.write(line + "\n")
+    _lines.append(line)
 
 
 env, data = R["moi_truong"], R["du_lieu"]
@@ -32,7 +41,7 @@ out("## Môi trường đo")
 out()
 out(f"- CPU: {env['cpu']}, {env['so_luong']} luồng (PyTorch dùng {env['torch_threads']}); Python {env['python']}, "
     f"PyTorch {env['torch']}; mạng: {env['mang']}; commit `{env['commit']}`; ngày {env['ngay']}.")
-out(f"- Dữ liệu: {data['so_tai_lieu']} tài liệu, {data['so_tu']} từ, {data['so_thuc_the']} thực thể: "
+out(f"- Dữ liệu (thư mục `{data.get('thu_muc', 'data')}`): {data['so_tai_lieu']} tài liệu, {data['so_tu']} từ, {data['so_thuc_the']} thực thể: "
     + ", ".join(f"{TEN_LOAI.get(k, k)} {v}" for k, v in sorted(data["theo_loai"].items(), key=lambda kv: -kv[1])) + ".")
 out()
 
@@ -84,10 +93,14 @@ for key, name in (("", "Văn bản gốc"), ("nfd", "Văn bản dấu tổ hợp
     out(f"| {name} | {num(x['chat']['tong']['f2'])} | {pct(x['bao_mat']['ti_le_che_kin'])}% |")
 out()
 dx = rb["docx"]
-total = sum(d["gia_tri"] for d in dx)
-left = sum(d["con_nguyen_van"] for d in dx)
-out(f"Tệp .docx ({len(dx)} tệp): {total} giá trị nhạy cảm khác nhau, sau khi che còn {left} giá trị xuất hiện nguyên văn "
-    f"trong tệp xuất ({pct(left / total)}%). Thời gian che trung bình {num(sum(d['thoi_gian_s'] for d in dx) / len(dx), 2)} giây/tệp.")
+if dx:
+    total = sum(d["gia_tri"] for d in dx)
+    left = sum(d["con_nguyen_van"] for d in dx)
+    out(f"Tệp .docx ({len(dx)} tệp): {total} giá trị nhạy cảm khác nhau, sau khi che còn {left} giá trị xuất hiện "
+        f"nguyên văn trong tệp xuất ({pct(left / total)}%). Thời gian che trung bình "
+        f"{num(sum(d['thoi_gian_s'] for d in dx) / len(dx), 2)} giây/tệp.")
+else:
+    out("Không có tệp .docx trong thư mục dữ liệu, bỏ qua thực nghiệm che tệp.")
 out()
 
 out("## Bảng 5. Tốc độ và tài nguyên")
@@ -103,3 +116,11 @@ if "do_tre_theo_do_dai" in R:
     out("|---|---|---|---|")
     for row in R["do_tre_theo_do_dai"]:
         out(f"| {row['so_tu']} | {row['so_ky_tu']} | {num(row['thoi_gian_s'], 2)} | {num(1000 * row['thoi_gian_s'] / row['so_tu'], 1)} |")
+
+text = "\n".join(_lines) + "\n"
+if _args.out:
+    Path(_args.out).write_text(text, encoding="utf-8", newline="\n")
+    print("Đã ghi", _args.out)
+else:
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stdout.write(text)
