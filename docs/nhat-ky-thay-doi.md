@@ -5,44 +5,6 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
-## 08/12/2026: Cập nhật tài liệu tiến độ, nhật ký nhãn; ghi lại các lần gộp nhánh
-
-| | |
-|---|---|
-| Nhánh | `feat/huong-dan-do-luong` |
-| File | `docs/tien-do.md` (mới), `eval/nhat-ky-nhan.md` (mới), `docs/phuong-an-can-chot-dot-2.md`, `docs/ke-hoach-trien-khai.md` |
-
-- `docs/tien-do.md`: tiến độ và phân công **hiện hành** (Vòng Loại 16/21, việc còn lại kèm hạn, đề xuất phân công 09–11/12, phân công Chung kết, số liệu chính thức).
-- `eval/nhat-ky-nhan.md`: mọi lần sửa nhãn, dữ liệu đánh giá kèm lý do và trước/sau lần đo 1. Sau lần đo 1 chưa sửa nhãn nào; `.docx` dựng lại một lần ngày 08/12, nội dung chữ không đổi.
-- `phuong-an-can-chot-dot-2.md`: ghi rõ là ảnh chụp ngày 06/12; thêm C6 xong (Q2 đối chiếu 63/63 mã, Q3, Q11 xác nhận, Q1 giữ nguyên) và C8 thay đổi (trưởng nhóm cùng Claude làm toàn bộ Vòng Loại).
-- **Các lần gộp nhánh** từ sau PR #3 (trưởng nhóm duyệt và gộp), trước đây chưa ghi vào nhật ký:
-
-| PR / commit | Gộp | Ngày |
-|---|---|---|
-| #4, #5 (`3c9173c`, `6168853`) | `feat/VL13-chinh-sach` → `dev` | 07/12 |
-| #6 (`3ecd174`) | `feat/VL18-docker` → `dev` | 07/12 |
-| `6057057` | VL13, VL18, VL14 vào `dev` | 07/12 |
-| #7 (`1daff13`) | `feat/VL14-docx` → `dev` | 07/12 |
-| #8 (`bc8bcff`) | `dev` → `main` | 07/12 |
-| #9 (`fcbb1a0`) | `feat/VL06-web` → `main` | 07/12 |
-| #10 (`e4c925d`) | `fix/to-chuc-dia-chi` → `main` | 08/12 |
-| `3e4302c` | `main` → `dev` (để lịch sử hai nhánh khớp nhau) | 08/12 |
-| #11 (`9248b4b`) | `dev` → `main` | 08/12 |
-
-  Kết quả: `main` và `dev` có đủ mọi việc tới VL19. `feat/huong-dan-do-luong` đang chờ gộp vào `dev`.
-
-## 08/12/2026: Hướng dẫn đo lường; script đo chọn được thư mục dữ liệu
-
-| | |
-|---|---|
-| Nhánh | `feat/huong-dan-do-luong` (tách từ `dev`) |
-| File | `docs/huong-dan-do-luong.md` (mới), `eval/chay_danh_gia.py`, `eval/xay_du_lieu.py`, `eval/viet_bang.py`, `eval/test_metrics.py`, `eval/data/*.docx`, `eval/README.md`, `docs/ket-qua-danh-gia.md`, `docs/ke-hoach-trien-khai.md` |
-
-- `docs/huong-dan-do-luong.md`: chạy kiểm thử, dựng dữ liệu, đo trong Docker không mạng, sinh bảng, đọc chỉ số, đo trên tập giữ riêng và trên tài liệu thật (để ngoài repo), tổng duyệt giao diện, lỗi thường gặp, nguyên tắc để số liệu đáng tin. Đã chạy thử đúng các lệnh trong PowerShell.
-- `chay_danh_gia.py --data`, `xay_du_lieu.py --nguon --dich`, `viet_bang.py --vao --out` (ghi UTF-8; dấu `>` của PowerShell 5 ghi UTF-16 làm lỗi font).
-- **Lỗi:** dựng lại `.docx` ra byte khác mỗi lần (giờ trong gói zip và siêu dữ liệu). Sửa: cố định thời gian, siêu dữ liệu, thứ tự phần; thêm test `test_docx_build_is_byte_identical`. 12 tệp `.docx` dựng lại một lần (nội dung chữ không đổi). Đo lại bằng các tệp mới: số liệu trùng lần đo chính thức (F2 0,889, che kín 90,2%, .docx 12/189).
-- Kế hoạch: VL12, VL13, VL15 ghi xong; VL01 ghi gần xong.
-
 ## 07/12/2026: Bộ dữ liệu đánh giá (VL03) và đo lần 1 (VL19)
 
 | | |

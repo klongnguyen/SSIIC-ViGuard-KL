@@ -125,50 +125,26 @@ def build(src: Path) -> tuple[str, list[dict]]:
 def write_docx(text: str, path: Path) -> None:
     from docx import Document
 
-    import io
-    import zipfile
-    from datetime import datetime
-
     doc = Document()
     for line in text.rstrip("\n").split("\n"):
         doc.add_paragraph(line)
-    # Siêu dữ liệu và thời gian trong gói zip cố định, để dựng lại ra đúng từng byte như cũ
-    fixed = datetime(2026, 1, 1)
-    props = doc.core_properties
-    props.author = props.last_modified_by = "ViGuard eval"
-    props.created = props.modified = fixed
-    props.revision = 1
-    buf = io.BytesIO()
-    doc.save(buf)
-    out = io.BytesIO()
-    with zipfile.ZipFile(io.BytesIO(buf.getvalue())) as src, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as dst:
-        for name in sorted(src.namelist()):
-            dst.writestr(zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0)), src.read(name), zipfile.ZIP_DEFLATED)
-    path.write_bytes(out.getvalue())
+    # Siêu dữ liệu cố định để tệp dựng lại không đổi byte vì thời gian
+    doc.core_properties.author = "ViGuard eval"
+    doc.save(path)
 
 
 def main() -> None:
-    import argparse
-
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--nguon", default=str(ROOT / "nguon"), help="thư mục tài liệu nguồn có đánh dấu")
-    ap.add_argument("--dich", default=str(ROOT / "data"), help="thư mục ghi .txt, .labels.json, .docx")
-    ap.add_argument("--docx", action="store_true", help="ghi thêm bản .docx")
-    args = ap.parse_args()
-    out_dir = Path(args.dich)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    sources = sorted(Path(args.nguon).glob("*.txt"))
-    if not sources:
-        sys.exit(f"Không có tệp .txt nào trong {args.nguon}")
+    out_dir = ROOT / "data"
+    out_dir.mkdir(exist_ok=True)
     total = {}
-    for src in sources:
+    for src in sorted((ROOT / "nguon").glob("*.txt")):
         text, entities = build(src)
         (out_dir / f"{src.stem}.txt").write_text(text, encoding="utf-8", newline="\n")
         (out_dir / f"{src.stem}.labels.json").write_text(
             json.dumps({"document": f"{src.stem}.txt", "entities": entities}, ensure_ascii=False, indent=1) + "\n",
             encoding="utf-8", newline="\n",
         )
-        if args.docx:
+        if "--docx" in sys.argv:
             write_docx(text, out_dir / f"{src.stem}.docx")
         for e in entities:
             total[e["type"]] = total.get(e["type"], 0) + 1

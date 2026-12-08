@@ -70,11 +70,11 @@ class CachedModel:
         return [[p for p in preds if p["score"] >= threshold] for preds in self.cache[key]]
 
 
-def load_data(data_dir: Path):
+def load_data():
     docs = []
-    for lab in sorted(data_dir.glob("*.labels.json")):
+    for lab in sorted((HERE / "data").glob("*.labels.json")):
         meta = json.loads(lab.read_text(encoding="utf-8"))
-        text = (data_dir / meta["document"]).read_text(encoding="utf-8")
+        text = (HERE / "data" / meta["document"]).read_text(encoding="utf-8")
         gold = [Span(e["start"], e["end"], e["type"]) for e in meta["entities"]]
         for e in meta["entities"]:
             assert text[e["start"]:e["end"]] == e["text"], (lab.name, e)
@@ -180,11 +180,11 @@ def strip_accents(text: str) -> str:
     return "".join(out)
 
 
-def docx_leaks(docs, model, data_dir: Path):
+def docx_leaks(docs, model):
     """Che tệp .docx rồi tìm nguyên văn từng giá trị đáp án trong mọi phần XML của tệp xuất."""
     rows = []
     for d in docs:
-        path = data_dir / f"{d['ten']}.docx"
+        path = HERE / "data" / f"{d['ten']}.docx"
         if not path.exists():
             continue
         t0 = time.perf_counter()
@@ -218,7 +218,6 @@ def cpu_name() -> str:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", default="/models")
-    ap.add_argument("--data", default=str(HERE / "data"), help="thư mục có .txt, .labels.json (và .docx nếu có)")
     ap.add_argument("--out", default=str(HERE / "results"))
     ap.add_argument("--nhanh", action="store_true", help="bỏ qua đo độ trễ theo độ dài")
     args = ap.parse_args()
@@ -228,10 +227,7 @@ def main() -> None:
     import gliner
     import torch
 
-    data_dir = Path(args.data)
-    docs = load_data(data_dir)
-    if not docs:
-        sys.exit(f"Không có tệp .labels.json nào trong {data_dir}")
+    docs = load_data()
     rss0 = maxrss_mb()
     t0 = time.perf_counter()
     base = GlinerModel(Path(args.models) / "gliner_multi-v2.1")
@@ -247,7 +243,7 @@ def main() -> None:
             "mang": "không (docker --network none)" if os.environ.get("VIGUARD_NO_NET") else "?",
         },
         "du_lieu": {
-            "thu_muc": data_dir.name, "so_tai_lieu": len(docs), "so_tu": sum(len(d["text"].split()) for d in docs),
+            "so_tai_lieu": len(docs), "so_tu": sum(len(d["text"].split()) for d in docs),
             "so_thuc_the": sum(len(d["gold"]) for d in docs),
             "theo_loai": {t: sum(1 for d in docs for g in d["gold"] if g.type == t)
                           for t in sorted({g.type for d in docs for g in d["gold"]})},
@@ -302,7 +298,7 @@ def main() -> None:
         robust[key] = {x: v for x, v in r.items() if x != "_pred"}
     r = evaluate(docs, lambda text, m: cfg_viguard(text, m, None), model)
     robust["khong_chinh_sach"] = {x: v for x, v in r.items() if x != "_pred"}
-    robust["docx"] = docx_leaks(docs, model, data_dir)
+    robust["docx"] = docx_leaks(docs, model)
     report["do_ben"] = robust
 
     # 4. Độ trễ theo độ dài (mô hình thật, không bộ nhớ đệm)
