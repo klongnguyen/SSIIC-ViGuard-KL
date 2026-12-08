@@ -1,5 +1,7 @@
 # Tiến độ dự án và các điểm cần chốt, đợt 2 (06/12/2026)
 
+> **Ảnh chụp ngày 06/12, không cập nhật nữa.** Tiến độ và phân công hiện hành ở [tien-do.md](tien-do.md). Kết quả các điểm C1–C9 xem bảng "Đã chốt" ở Phần 2.
+
 Tài liệu gồm hai phần:
 - **Phần 1. Tiến độ theo pipeline:** dự án đang ở đâu trên chuỗi giai đoạn GĐ0 → GĐ7, việc nào xong, việc nào đang chặn.
 - **Phần 2. Các điểm cần chốt (C1–C9):** những gì còn mở, xếp theo độ gấp, mỗi mục có phương án, ưu/nhược điểm và đề xuất.
@@ -104,6 +106,8 @@ GĐ4–GĐ6 (24 việc, CK01–CK23): chưa bắt đầu; các quyết định c
 | C6 | **Trưởng nhóm tự làm**: xác nhận Q1, Q2, Q3, Q11 và đối chiếu 29 mã tỉnh với Thông tư 07/2016/TT-BCA (thay vì giao TV1) |
 | C1, C2 | Trưởng nhóm tự làm: nộp đơn trước 08/12 23:59; hỏi GVHD về quy định dùng AI |
 | C3, C5, C7 | Để sau (hạn 11/12, 13/12, 13/12) |
+| C6 (07/12) | **Xong:** Q2 trưởng nhóm đối chiếu 63/63 mã tỉnh khớp; Q3, Q11 trưởng nhóm xác nhận; Q1 giữ nguyên |
+| C8 (07/12) | **Thay đổi:** trưởng nhóm cùng Claude làm toàn bộ Vòng Loại; trưởng nhóm duyệt và gộp (PR #4–#11). Phân công mới ở [tien-do.md](tien-do.md) |
 
 ### Bảng tóm tắt
 

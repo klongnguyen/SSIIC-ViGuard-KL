@@ -2,6 +2,8 @@
 
 Nguồn: Chương 4 (Bảng 4.1) và Chương 6 (Bảng 6.1, 6.2, 6.3) của báo cáo đề xuất, cùng các mã việc đã ghi trong code khung.
 
+> Tóm tắt tiến độ và phân công hiện hành: [tien-do.md](tien-do.md). Cột TV ở bảng dưới là phân công gốc; từ 07/12 trưởng nhóm cùng Claude làm toàn bộ Vòng Loại.
+
 - **TV1**: AI và nhận diện (`engine/`, `eval/`)
 - **TV2**: Backend, CSDL, triển khai (`backend/`, `deploy/`)
 - **TV3**: Frontend, dữ liệu, sản phẩm (`web/`, `extension/`, báo cáo, slide)
