@@ -14,6 +14,10 @@ python-multipart==0.0.34
 google-re2==1.1.20251105
 # Che tệp .docx (VL14): lxml (BSD-3)
 lxml==6.2.1
+# Đa định dạng đã chốt 10/12: PDF/ảnh R1, Excel E1 chỉ quét
+pymupdf==2.2
+openpyxl==3.1.5
+Pillow==13.0.0
 # Engine cài từ thư mục cùng repo. Muốn bật GLiNER (VL09) thì cài thêm:
 #   pip install -e "../engine[ner]" -c ../constraints.txt
 # rồi đặt VIGUARD_GLINER_PATH, HF_HUB_CACHE, HF_HUB_OFFLINE=1 (docs/tai-nguyen.md)

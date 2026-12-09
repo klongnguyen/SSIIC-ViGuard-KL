@@ -2,6 +2,8 @@
 
 > **Đã chốt 07/12/2026: Q15 = c (lai), giao diện g1 (trình duyệt) cho Vòng Loại.** Tài liệu tự xử lý trên máy trạm; máy chủ quản trị chỉ giữ tài khoản, chính sách, nhật ký số lượng. Vòng Loại chạy cùng một máy ở `127.0.0.1`; tách máy chủ quản trị và đóng gói tệp cài đặt ở Beta.
 
+> **Đối chiếu 10/12:** đã có launcher `Mo-ViGuard.cmd` không build/pull/recreate, vẫn cần Docker; chưa phải app desktop độc lập. Chưa có quyết định đổi lịch Tauri Beta. Xem [phương án demo/desktop hiện hành](phuong-an-desktop-demo.md); các ước lượng tài nguyên bên dưới là bản 07/12, chưa gồm OCR mới.
+
 ## Câu hỏi
 
 Trưởng nhóm muốn ViGuard được doanh nghiệp tin dùng để bảo vệ thông tin, và nghiêng về **ứng dụng chạy trực tiếp trên máy** thay vì web. Câu hỏi: kiến trúc nào bảo mật nhất mà vẫn quản trị được trong doanh nghiệp, và có kịp Vòng Loại (hồ sơ 11/12) không?

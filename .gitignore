@@ -25,6 +25,8 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .venv/
+.qa/
+.venv-ocr/
 venv/
 .pytest_cache/
 .mypy_cache/

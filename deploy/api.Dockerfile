@@ -2,6 +2,7 @@
 # Mô hình KHÔNG nằm trong image: gắn thư mục mô hình ở chế độ chỉ đọc (docker-compose.yml),
 # để image nhỏ và tệp mô hình không bị đóng gói, phát tán cùng image (docs/tai-nguyen.md).
 FROM python:3.11-slim
+ARG VIGUARD_WITH_OCR=false
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -22,6 +23,15 @@ RUN pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.15.0"
  && pip install -c ../constraints.txt -e "../engine[ner]" \
  && chmod 0755 /usr/local/bin/api-entrypoint.sh \
  && useradd --system --no-create-home --shell /usr/sbin/nologin viguard
+
+# OCR tùy chọn trong venv riêng; mặc định không làm nặng image API/GLiNER.
+RUN if [ "$VIGUARD_WITH_OCR" = "true" ]; then \
+      apt-get update \
+      && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 libgomp1 \
+      && rm -rf /var/lib/apt/lists/* \
+      && python -m venv /opt/viguard-ocr \
+      && /opt/viguard-ocr/bin/pip install -r /srv/engine/requirements-ocr.txt; \
+    fi
 
 # Không chạy bằng root
 USER viguard

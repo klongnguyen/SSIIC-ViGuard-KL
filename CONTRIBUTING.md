@@ -10,6 +10,12 @@
 
 ## Commit
 
+### Ghi nhật ký trong lúc làm việc
+
+Theo yêu cầu trưởng nhóm ngày 09/12/2026, cập nhật `docs/nhat-ky-thay-doi.md` trong cùng lượt hỗ trợ mỗi khi nhận được hoặc quan sát được thao tác hệ thống: chạy notebook/lệnh, cấu hình, lỗi, kết quả hoặc liên kết dữ liệu mới. Không đợi đến lúc commit hoặc đợi trưởng nhóm nhắc.
+
+Ghi thao tác, môi trường, kết quả thực tế, cách xử lý và bước còn chờ. Thử lại cùng việc thì bổ sung kết quả vào mục liên quan. Chỉ đánh dấu thành công khi có xác nhận hoặc bằng chứng; không ghi token, mật khẩu, dữ liệu cá nhân thật. Đồng bộ ngữ cảnh và tiến độ khi trạng thái thay đổi. Ghi log không đồng nghĩa tự động commit/push hoặc chạy benchmark thay người dùng.
+
 Bắt đầu bằng mã việc trong bảng kế hoạch, rồi mô tả ngắn bằng tiếng Việt:
 
 ```

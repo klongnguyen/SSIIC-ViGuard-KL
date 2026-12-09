@@ -1,0 +1,6 @@
+# Cài trong venv riêng; không dùng constraints GLiNER của dự án.
+# Python 3.11, venv CPU riêng; model tải riêng và cấu hình đường dẫn cục bộ.
+paddleocr==3.8.0
+paddlex==3.8.0
+paddlepaddle==3.3.1
+Pillow==13.0.0

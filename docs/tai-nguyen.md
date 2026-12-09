@@ -33,15 +33,16 @@ Các thư viện chính:
 | API | fastapi 0.115.14, starlette 0.46.2, uvicorn 0.55.0, pydantic 2.14.4 | MIT, BSD | VL05, VL10 |
 | Mô hình | gliner 0.2.30, torch 2.15.0, transformers 5.22.2, onnxruntime 1.32.0 | Apache 2.0, BSD, MIT | VL09, CK15 |
 | Tệp Office | python-docx 1.2.0, openpyxl 3.1.5, pymupdf 2.2 | MIT, MIT, **AGPL-3.0** | VL14, CK02, CK06 |
+| OCR cơ sở, venv riêng | PaddleOCR 3.8.0, PaddleX 3.8.0, PaddlePaddle CPU 3.3.1 | Kiểm tra giấy phép từng gói và model trong bản phân phối; model chính thức đã chọn Apache-2.0 | PDF scan/ảnh; manifest revision/SHA ngoài repo, xem [hướng dẫn](huong-dan-da-dinh-dang.md) |
 | Kiểm tra hợp lệ | python-stdnum 2.2 | LGPL | VL07 |
 | Dữ liệu giả | faker 40.69.0 | MIT | CK04, CK12 |
 | Bảo mật | cryptography 50.0.2 (AES-256-GCM, AES Key Wrap, HMAC), pyjwt 2.15.1 (HS256), argon2-cffi 25.1.0 (Argon2id); đã bỏ passlib, bcrypt theo quyết định M4 | Apache/BSD, MIT, MIT | CK01, CK05, CK09, VL15 |
-| CSDL | sqlalchemy 2.1.9, alembic 1.20.1, psycopg 3.3.9 | MIT, MIT, LGPL | VL05 (chờ chốt Q9) |
+| CSDL | sqlalchemy 2.1.9, alembic 1.20.1, psycopg 3.3.9 | MIT, MIT, LGPL | VL05 (Q9 đã chốt, đang dùng) |
 | Đối chứng | presidio-analyzer 2.2.366, presidio-anonymizer 2.2.366, spacy 3.8.18 | MIT | CK16 |
 
 **Lưu ý:**
 - **FastAPI phải ghim 0.115.14.** Bản 0.165 lỗi ngay khi xử lý request (xem [nhật ký](nhat-ky-thay-doi.md), lỗi A4).
-- **PyMuPDF dùng giấy phép AGPL-3.0.** Không ảnh hưởng tới cuộc thi, nhưng phải xử lý trước khi thương mại hóa (báo cáo Mục 5.5).
+- **PyMuPDF dùng lựa chọn miễn phí AGPL-3.0 theo chốt 10/12.** Vẫn cần tuân thủ điều kiện giấy phép khi áp dụng, kể cả bản thi; không mặc định phải mua giấy phép thương mại. Xem [làm rõ giấy phép](de-xuat-da-dinh-dang-20261210.md).
 
 ## 3. Thư viện giao diện (khởi tạo ở VL06)
 

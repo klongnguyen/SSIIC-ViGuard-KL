@@ -1,0 +1,13 @@
+# Chuẩn bị model trước, sau đó:
+# docker compose -f docker-compose.yml -f docker-compose.ocr.yml build api
+# docker compose -f docker-compose.yml -f docker-compose.ocr.yml up -d
+services:
+  api:
+    build:
+      args:
+        VIGUARD_WITH_OCR: "true"
+    environment:
+      VIGUARD_OCR_PYTHON: /opt/viguard-ocr/bin/python
+      VIGUARD_OCR_DET_DIR: /models/paddleocr/PP-OCRv5_server_det
+      VIGUARD_OCR_REC_DIR: /models/paddleocr/latin_PP-OCRv5_mobile_rec
+      VIGUARD_OCR_CACHE: /tmp/viguard-ocr-runtime

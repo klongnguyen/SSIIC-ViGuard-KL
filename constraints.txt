@@ -30,6 +30,7 @@ lxml==6.2.1          # BSD-3: đọc, ghi XML của .docx (VL14)
 python-docx==1.2.0   # chỉ dùng trong test để mở lại tệp đã che
 openpyxl==3.1.5
 pymupdf==2.2
+Pillow==13.0.0       # PDF R1: thay pixel trước khi dựng PDF mới
 
 # Kiểm tra hợp lệ, dữ liệu giả (VL07, CK04, CK12)
 python-stdnum==2.2

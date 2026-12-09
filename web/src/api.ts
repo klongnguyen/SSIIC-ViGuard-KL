@@ -14,6 +14,15 @@ export type Entity = {
 export type User = { id: string; username: string; role: string; dept_id: string | null };
 export type Session = { token: string; user: User; expiresAt: number };
 export type ScanResult = { text: string; entities: Entity[]; warnings?: string[] };
+export type Region = { page: number; box: [number, number, number, number] };
+export type FileUnit = { start: number; end: number; text: string; page: number | null; box: Region["box"] | null; location: string | null };
+export type FileScanResult = ScanResult & {
+  file_type: "docx" | "pdf" | "png" | "jpeg" | "xlsx";
+  scan_id: string | null;
+  can_export: boolean;
+  units: FileUnit[];
+  pages: { width: number; height: number; blocked: boolean; ocr_limited?: boolean }[];
+};
 export type Mode = "reversible" | "redact";
 
 export type Rule = {
@@ -107,16 +116,27 @@ function fileForm(file: File, fields: Record<string, string>): FormData {
   return form;
 }
 
-export async function scanFile(file: File): Promise<ScanResult> {
+export async function scanFile(file: File): Promise<FileScanResult> {
   return (await call("/api/files/scan", { method: "POST", body: fileForm(file, {}) })).json();
 }
 
-export type MaskedFile = { blob: Blob; count: number; warnings: string[] };
+export async function previewPage(scanId: string, page: number): Promise<Blob> {
+  return (await call(`/api/files/preview/${encodeURIComponent(scanId)}/${page}`)).blob();
+}
 
-export async function maskFile(file: File, entities: Entity[], mode: Mode): Promise<MaskedFile> {
+export async function releasePreview(scanId: string): Promise<void> {
+  await call(`/api/files/preview/${encodeURIComponent(scanId)}`, { method: "DELETE" });
+}
+
+export type MaskedFile = { blob: Blob; count: number; warnings: string[]; ext: "docx" | "pdf" };
+
+export async function maskFile(file: File, entities: Entity[], mode: Mode,
+  review?: { scanId: string; regions: Region[]; reviewedPages: number[] }): Promise<MaskedFile> {
   const res = await call("/api/files", {
     method: "POST",
-    body: fileForm(file, { mode, entities: JSON.stringify(entities) }),
+    body: fileForm(file, { mode, entities: JSON.stringify(entities), ...(review ? {
+      scan_id: review.scanId, regions: JSON.stringify(review.regions), reviewed_pages: JSON.stringify(review.reviewedPages),
+    } : {}) }),
   });
   let warnings: string[] = [];
   try {
@@ -124,7 +144,8 @@ export async function maskFile(file: File, entities: Entity[], mode: Mode): Prom
   } catch {
     warnings = [];
   }
-  return { blob: await res.blob(), count: Number(res.headers.get("X-ViGuard-So-Thuc-The") ?? 0), warnings };
+  return { blob: await res.blob(), count: Number(res.headers.get("X-ViGuard-So-Thuc-The") ?? 0), warnings,
+    ext: res.headers.get("Content-Type")?.startsWith("application/pdf") ? "pdf" : "docx" };
 }
 
 // --- Chính sách (VL13, D3 = c: sửa trên bản nháp, quét thử, áp dụng) ---
