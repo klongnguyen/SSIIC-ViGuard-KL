@@ -5,6 +5,23 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 09/12/2026: Notebook benchmark Colab trong VS Code để trưởng nhóm trực tiếp chạy và quan sát
+
+| | |
+|---|---|
+| Nhánh | `fix/docx-hop-chu-trung` |
+| File | `eval/notebooks/ViGuard_Benchmark_Colab.ipynb`, `eval/notebooks/README.md`, `eval/benchmark_stats.py`, `eval/benchmark_session.py`, `eval/benchmark_plots.py`, `eval/requirements-notebook.txt`, `eval/test_benchmark.py`, `eval/chay_danh_gia.py`, `eval/README.md`, `scripts/dong_goi_colab.py`, `scripts/kiem_thu.sh`, `.gitignore`, `docs/kiem-dinh-thong-ke.md`, `docs/tien-do.md` |
+
+- **Yêu cầu:** trưởng nhóm muốn tự chạy đánh giá trong notebook Colab ngay trong VS Code để nắm số liệu, thay vì agent thực hiện trọn benchmark. Đã kiểm tra máy có tiện ích chính thức `Google.colab` và Jupyter; việc đăng nhập/chọn kernel do trưởng nhóm thao tác.
+- **Notebook 41 ô, output trống:** công thức TP/FP/FN → P/R/F1/F2, hai chế độ `historical` (đọc số chính thức) và `new` (tự chạy từng cấu hình), mặc định 5 cấu hình (ViGuard và 4 đối chứng), tùy chọn pii-v1 để đủ 6. CPU/CUDA do người dùng chọn; tải mô hình bằng script revision/SHA-256 có sẵn. Không có bước huấn luyện.
+- **Khả năng tái lập:** mỗi phiên có thư mục mới ở `eval/runs/` (gitignore); lưu commit, hash mã nguồn/dữ liệu/chính sách, seed, phiên bản thư viện, thiết bị, hash tệp mô hình; checkpoint sau từng tài liệu, chặn ghi đè và không ghép checkpoint khác protocol. Không ghi đè `eval/results/ket_qua.json`.
+- **Thống kê:** micro F2 từ số đếm gộp; macro F2 trên các loại có đáp án; KTC 95% percentile bootstrap theo tài liệu và bootstrap cặp ΔF2; p hai phía hoán vị cả đầu ra theo tài liệu (exact n ≤ 14, còn lại Monte Carlo +1), hiệu chỉnh Holm theo họ so sánh chốt trước. Không dùng đuôi bootstrap làm p-value hoặc mặc định McNemar thường trên các thực thể phụ thuộc.
+- **Bảng/hình:** xuất CSV, Markdown, PNG 300 dpi/SVG. Chế độ số cũ có B1/B3/B4/B6/B7/B8; dự đoán mới có B1/B2/B3/B4/B5/B10, đo thời gian mới là tùy chọn 3 lượt mỗi độ dài. Ma trận là ghép chẩn đoán, tách lỗi ranh giới; B10 là nhóm lỗi kỹ thuật. Chưa tự tạo B9/kappa hoặc kết luận tổng quát hóa khi thiếu dữ liệu độc lập.
+- **Đưa tệp lên Colab:** `scripts/dong_goi_colab.py` chỉ gói danh sách mã nguồn, notebook và VL03 giả được cho phép; không gói bí mật, mô hình, hồ sơ cá nhân hoặc tập giữ riêng. Notebook kiểm tra đường dẫn ZIP và hash trước khi giải nén. Có hướng dẫn Upload to Colab, Contents và lưu ZIP kết quả.
+- **Tập giữ riêng:** mặc định không đưa lên kernel; chạy tập giữ riêng/ngoài bị chặn nếu chưa xác nhận nhãn đã duyệt. Giữ nguyên ghi chú mất tính độc lập của Q16/bảng. VL03 là tập phát triển cho lần chạy mới, không gọi số liệu mới là kiểm chứng độc lập.
+- **Kiểm chứng:** 19 test eval qua (5 cũ + 14 mới), kiểm tra cấu trúc notebook và chạy toàn bộ chế độ historical bằng kernel Python local; toàn bộ luồng new cũng chạy qua với mô hình giả rỗng trên 3 tài liệu QA. Đối chiếu p hoán vị với SciPy trên dữ liệu kiểm thử, xem ảnh xuất để kiểm tra bố cục. Chưa chạy benchmark mô hình thật trên Colab hay tập giữ riêng. `resource` chỉ import khi đo kiểu Linux để notebook có thể import phần cấu hình trên Windows.
+- **Tiến độ:** VL04/VL08 vẫn Xong, Vòng Loại 17/21 việc; lần đo chính thức không đổi. Phần suy luận mới, kết quả kiểm định thực tế và diễn giải cuối cùng chờ trưởng nhóm trực tiếp chạy notebook.
+
 ## 09/12/2026: Trưởng nhóm xác nhận VL04 và VL08 đã hoàn tất
 
 | | |

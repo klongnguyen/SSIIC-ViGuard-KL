@@ -4,17 +4,19 @@
 > (`eval/results/ket_qua.json`, commit `a3b1be7`, 07/12/2026). Cột **Trạng thái**: ✅ đã có · 🟡 tính được
 > ngay từ số liệu hiện có · 🔴 cần chạy lại lần đo (lưu dự đoán từng tài liệu) · ⚪ cần thêm dữ liệu/người gán nhãn.
 
+> **Cập nhật 09/12:** đã có [notebook Colab trong VS Code](../eval/notebooks/ViGuard_Benchmark_Colab.ipynb) và [hướng dẫn](../eval/notebooks/README.md). Code đã hỗ trợ lưu dự đoán, micro/macro F2, KTC theo tài liệu, ΔF2 cặp, hoán vị theo tài liệu, Holm, ma trận chẩn đoán, bảng CSV và hình PNG/SVG. Trưởng nhóm trực tiếp chạy phần suy luận mới; chưa có kết quả kiểm định mới trên VL03/giữ riêng. Các trạng thái bên dưới mô tả dữ liệu lần đo 1, không phải tất cả đều còn thiếu code.
+
 ## 1. Các câu hỏi hội đồng sẽ hỏi
 
 | # | Câu hỏi | Thông số trả lời |
 |---|---|---|
 | H1 | Hệ thống chính xác đến đâu? | P, R, F2 kèm KTC 95% |
-| H2 | Hơn các cách làm đơn giản có thật không, hay do ngẫu nhiên? | Bootstrap cặp ΔF2, McNemar, hiệu chỉnh Holm |
+| H2 | Chênh lệch với đối chứng lớn tới đâu, độ bất định ra sao? | Bootstrap cặp ΔF2, hoán vị theo tài liệu, hiệu chỉnh Holm |
 | H3 | Loại dữ liệu nào tốt, loại nào yếu? | P/R theo loại + KTC Wilson, ma trận nhầm lẫn |
 | H4 | Còn bao nhiêu dữ liệu bị lộ? (quan trọng nhất với bài toán bảo mật) | Che kín / lộ một phần / lộ hoàn toàn, tỉ lệ lộ trong .docx |
-| H5 | Gặp văn bản xấu (không dấu, dấu tổ hợp) thì sao? | Độ bền + McNemar gốc ↔ biến đổi |
+| H5 | Gặp văn bản xấu (không dấu, dấu tổ hợp) thì sao? | Độ bền; khi có dự đoán cặp có thể so sánh theo tài liệu |
 | H6 | Có "học tủ" bộ dữ liệu không? | Kết quả trên tập giữ riêng |
-| H7 | Nhãn đáp án có đáng tin không? | Cohen's kappa giữa hai người gán nhãn |
+| H7 | Nhãn đáp án có đáng tin không? | Gán nhãn độc lập, báo đồng thuận span; nếu dùng kappa phải chốt đơn vị gán nhãn trước |
 | H8 | Chạy được trên máy văn phòng không? | Thời gian theo độ dài (hồi quy tuyến tính), RAM |
 
 ## 2. Thông số
@@ -38,10 +40,12 @@
 
 | Thông số | Cách tính | Trạng thái |
 |---|---|---|
-| **ΔF2 bootstrap cặp** | mỗi lần lấy mẫu lại cùng một bộ tài liệu cho cả hai cấu hình, tính F2(ViGuard) − F2(đối chứng); KTC 95% của Δ; p = tỉ lệ lần Δ ≤ 0 | 🔴 |
-| **McNemar chính xác** | bảng 2×2 trên từng thực thể: ViGuard che kín/không × đối chứng che kín/không; kiểm định nhị thức trên hai ô lệch | 🔴 |
-| Hiệu chỉnh **Holm–Bonferroni** | 5 phép so sánh (ViGuard với 5 cấu hình) nên phải hiệu chỉnh p | 🔴 |
-| Cỡ hiệu ứng | ΔF2 và tỉ số chênh McNemar (b/c) | 🔴 |
+| **ΔF2 bootstrap cặp** | Lấy mẫu lại cùng bộ chỉ số tài liệu cho hai cấu hình, gộp TP/FP/FN rồi tính lại micro F2 và chênh lệch; báo KTC 95%. Không dùng đuôi bootstrap làm p-value | Code có; chờ trưởng nhóm chạy |
+| **Hoán vị cặp theo tài liệu** | Đổi cả đầu ra A/B trong từng tài liệu; p hai phía. Exact khi n ≤ 14, lớn hơn dùng Monte Carlo có hiệu chỉnh +1. Giả định các tài liệu độc lập và hệ thống có thể hoán đổi dưới H0 | Code có; chờ trưởng nhóm chạy |
+| Hiệu chỉnh **Holm–Bonferroni** | Họ so sánh ViGuard với các đối chứng được chốt trước phiên chạy; mặc định 4, bật mô hình phụ thì 5 phép so sánh. Giữ cả kết quả không có ý nghĩa | Code có; chờ trưởng nhóm chạy |
+| Cỡ hiệu ứng | ΔF2 kèm KTC; không suy tương đương từ p lớn hoặc tổng quát hóa từ p nhỏ | Code có; chờ trưởng nhóm chạy |
+
+McNemar thường trên từng thực thể không phải kiểm định mặc định: các thực thể trong cùng tài liệu có thể phụ thuộc. Nếu dùng cần thiết kế xử lý phân cụm thích hợp. Wilson theo số thực thể ở bảng dưới chỉ là tham chiếu theo mô hình Bernoulli, chưa điều chỉnh phân cụm; notebook ưu tiên KTC theo tài liệu và ghi rõ loại hiếm.
 
 **Vì sao bắt buộc:** KTC của ViGuard (0,83–0,93) **chồng lên** KTC của Regex + GLiNER + hậu xử lý (0,79–0,90).
 Chỉ nhìn hai khoảng tin cậy thì không kết luận được quy tắc địa chỉ, tên doanh nghiệp có giúp thật hay không.
@@ -96,8 +100,10 @@ KTC Wilson 95% cho Recall (khớp chặt, tính từ số đã có 🟡):
 | Thông số | Cách làm | Trạng thái |
 |---|---|---|
 | **F2 trên tập giữ riêng** | 18–20 tài liệu mới; chốt commit trước, đo một lần, không sửa theo kết quả | ⚪ |
-| Chênh lệch phát triển ↔ giữ riêng | nếu F2 giữ riêng nằm trong KTC của tập phát triển thì không có dấu hiệu học tủ | ⚪ |
-| **Cohen's kappa** | hai người gán nhãn độc lập khoảng 5 tài liệu; κ ≥ 0,8 là tốt | ⚪ |
+| Chênh lệch phát triển ↔ giữ riêng | Báo mô tả cùng KTC và nguồn dữ liệu; việc một điểm nằm trong KTC tập khác không chứng minh không quá khớp | ⚪ |
+| **Đồng thuận nhãn** | Hai người gán nhãn độc lập; báo đồng thuận span. Nếu tính kappa cần đơn vị chung (ví dụ token/BIO) và lưu ý nhãn ngoài thực thể chiếm ưu thế | ⚪ |
+
+Tập giữ riêng hiện có 20 tài liệu/448 thực thể, chưa được trưởng nhóm duyệt. Phần Q16/bảng đã bị ảnh hưởng tính độc lập; xem [README](../eval/giu_rieng/README.md). Notebook/gói Colab mặc định chỉ dùng VL03, không tự tạo B9 hay số đồng thuận nhãn.
 
 ### 2.7. Hiệu năng (H8)
 
@@ -124,20 +130,22 @@ KTC Wilson 95% cho Recall (khớp chặt, tính từ số đã có 🟡):
 | B9 | Phát triển ↔ giữ riêng | hai thanh + KTC | F2, che kín trên hai tập | H6 | ⚪ | **Slide** (nếu kịp) |
 | B10 | Lỗi theo nguyên nhân | thanh ngang | số lỗi theo nhóm (tên ngắn, đuôi tỉnh...) | hướng cải tiến | 🟡 | Báo cáo |
 
-Quy ước chung: số thập phân dùng dấu phẩy; mọi biểu đồ ghi n (số tài liệu, số thực thể) ở chú thích;
+Quy ước chung: thống nhất định dạng số trong báo cáo; notebook hiện dùng dấu chấm theo đầu ra Python; mọi biểu đồ ghi n (số tài liệu, số thực thể) ở chú thích;
 không cắt trục y của F2 (bắt đầu từ 0) để không phóng đại chênh lệch; cùng một màu cho ViGuard trên mọi biểu đồ;
-xuất PNG 300 dpi (báo cáo .docx) và SVG (slide). Sinh bằng `eval/ve_bieu_do.py`, đọc thẳng `ket_qua.json`.
+xuất PNG 300 dpi (báo cáo .docx) và SVG (slide). Notebook dùng `eval/benchmark_plots.py`: B1/B3/B4/B6/B7/B8 từ số cũ ở chế độ historical; B1/B2/B3/B4/B5/B10 từ dự đoán mới. Độ trễ mới là bước tùy chọn; B6/B7 mới và B9 chưa tự thực hiện.
 
 ## 4. Cách viết kết luận (mẫu)
 
-> Trên 12 tài liệu (204 thực thể), ViGuard đạt F2 = 0,889 (KTC 95% bootstrap: 0,83–0,93), che kín 90,2%
-> thực thể. So với GLiNER thuần, F2 tăng 0,50 (KTC ..., p < 0,001 sau hiệu chỉnh Holm; McNemar p ...).
-> Trên tập giữ riêng N tài liệu chưa dùng khi phát triển, F2 = ... (KTC ...).
+> Trên 12 tài liệu giả (204 thực thể), số chính thức lần đo 1 là F2 = 0,889 (KTC 95% bootstrap: 0,83–0,93), che kín 90,2%.
+> Khi có lần chạy lưu đầy đủ dự đoán: báo ΔF2 = ..., KTC ..., p hai phía sau Holm = ... đúng theo kết quả thực tế.
+> Kết quả trên tập phát triển mang tính thăm dò; tập kiểm tra cần mô tả nguồn, việc duyệt nhãn và giới hạn tính độc lập.
 
 **Hạn chế phải nêu:** dữ liệu là tài liệu giả do nhóm soạn; mẫu nhỏ nên KTC rộng; CMND, Số thẻ (n = 2) chưa
 kết luận được; một người gán nhãn (nếu chưa có kappa); văn bản không dấu giảm mạnh (F2 0,672).
 
 ## 5. Việc cần làm
+
+**Phân công thay thế từ 09/12:** agent đã chuẩn bị notebook và hàm phân tích; trưởng nhóm tự chạy suy luận mới, đọc từng bước, lưu kết quả rồi cùng agent diễn giải. Bảng dưới là kế hoạch gốc 08/12, không còn là giao việc tự động cho Claude. Chưa coi VL19 có kiểm định mới khi người dùng chưa chạy.
 
 | Bước | Việc | Ai | Hạn |
 |---|---|---|---|

@@ -19,7 +19,7 @@ export PYTHONIOENCODING=utf-8
 echo "== Engine"
 (cd "$ROOT/engine" && "$PY" -m pytest -q -p no:cacheprovider)
 echo "== Eval (chỉ số, bộ dữ liệu)"
-(cd "$ROOT/eval" && "$PY" -m pytest -q -p no:cacheprovider test_metrics.py)
+(cd "$ROOT/eval" && "$PY" -m pytest -q -p no:cacheprovider test_metrics.py test_benchmark.py)
 echo "== Backend"
 (cd "$ROOT/backend" && "$PY" -m pytest -q -p no:cacheprovider -W ignore::DeprecationWarning)
 if [ -d "$ROOT/web/node_modules" ]; then

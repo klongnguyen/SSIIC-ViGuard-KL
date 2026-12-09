@@ -1,0 +1,5 @@
+# Phân tích và biểu đồ; không thay constraints.txt của môi trường suy luận.
+pandas>=2.2,<4
+matplotlib>=3.9,<4
+scipy>=1.13,<2
+psutil>=6,<8

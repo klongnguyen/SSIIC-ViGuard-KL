@@ -8,6 +8,7 @@
 - Đợt cập nhật hiện tại nằm trên `fix/docx-hop-chu-trung`, tách từ `dev`: sửa hộp chữ Word bị đọc hai lần, Q16 = b, tập giữ riêng, tài liệu nghiên cứu và tiến độ. Chưa gộp vào `dev`/`main`.
 - `sh scripts/kiem_thu.sh` ngày 09/12: **engine 170 qua, 1 bỏ qua; eval 5 qua; backend 90 qua, 3 bỏ qua; web TypeScript sạch, 6 test qua**. Các ca bỏ qua cần GLiNER thật hoặc PostgreSQL thử; lần này không xác nhận lại hai phần đó hay demo trên trình duyệt.
 - Image Docker đang chạy **chưa build lại** với sửa hộp chữ Word và Q16. Chưa tổng duyệt toàn cụm khi tắt Wi-Fi.
+- **Notebook benchmark (09/12):** đã chuẩn bị [41 ô cho Colab trong VS Code](../eval/notebooks/ViGuard_Benchmark_Colab.ipynb) và [hướng dẫn](../eval/notebooks/README.md), hỗ trợ bảng/biểu đồ, bootstrap cặp, hoán vị theo tài liệu và Holm. Đã kiểm tra phần tính toán bằng số cũ và dữ liệu QA; trưởng nhóm sẽ trực tiếp chạy suy luận mới. Chưa có bộ kết quả kiểm định mô hình mới để thay số chính thức.
 
 ## Vòng Loại
 
@@ -43,6 +44,7 @@
 Trưởng nhóm tiếp tục phụ trách Vòng Loại với công cụ AI hỗ trợ theo phân công đã chốt 07/12. TV2 còn cần duyệt các phần backend; dữ liệu bổ sung độc lập có thể giao TV3, chưa coi là đã giao hoặc đã hoàn thành.
 
 1. Trưởng nhóm duyệt nhãn tập giữ riêng và các biểu mẫu nguồn còn thiếu. VL04 và VL08 đã được xác nhận hoàn tất; C2 (quy định dùng AI) vẫn là mục riêng chưa có kết luận được ghi lại.
+   Phần benchmark: trưởng nhóm tự chạy notebook từ chế độ `historical` để hiểu số liệu, rồi chuyển `new` khi sẵn sàng; agent giải thích và cùng đọc kết quả từng bước.
 2. Build lại image hiện hành; tổng duyệt VL21 ngoại tuyến; hoàn tất VL20. Chưa thực hiện build Docker trong đợt cập nhật Git này.
 3. Chốt X/P/T trong [phương án PDF/Excel](phuong-an-pdf-excel.md), C3 (công khai repo), C5/Q13 (NER tiếng Việt), C7 (ngày Beta); quét lỗ hổng thư viện theo Q11 trước khi nộp hồ sơ.
 4. Chuẩn bị tập bảng độc lập; chỉ đo sau khi nhãn được duyệt và mã đo được chốt. Không sửa engine theo lỗi trên tập giữ riêng rồi gọi đó là kết quả độc lập.
