@@ -12,6 +12,7 @@ Mục mới nhất nằm trên cùng.
 - Thêm `eval/requirements-test.txt` ghim pandas 2.3.3 và matplotlib 3.10.8 cùng phiên bản notebook; workflow cài file này và đưa nó vào khóa cache pip. Không cài toàn bộ môi trường Torch/GLiNER/Paddle cho test giả, không bỏ qua test lỗi. Bổ sung hướng dẫn dependency trong script kiểm thử.
 - Đang xác minh trong môi trường QA sạch trước commit/push; chưa khẳng định GitHub Actions đã xanh. Giữ notebook/output người dùng, dữ liệu thực/holdout và số VL03/17 việc VL.
 - Đã tạo `.qa/venv-ci` mới (Python 3.11.15, không kế thừa QA cũ), cài đúng requirements backend + eval test với constraints từ cache, không cài model. Toàn bộ script qua: engine **186/1 bỏ qua**, eval **40/1 bỏ qua**, backend **100/3 bỏ qua**, web **6**, TypeScript sạch. Local không chạy PostgreSQL thật; kết quả GitHub còn chờ sau khi push. Không chỉ chạy lại test trong môi trường đã được bổ sung thủ công.
+- **Đã sửa và xác nhận CI:** commit/push `5704c67` thành công, hook chạy lại đầy đủ và qua. GitHub Actions run [48405567837](https://github.com/klongnguyen/SSIIC-ViGuard-KL/actions/runs/48405567837) của đúng commit trả `status=completed`, `conclusion=success` qua API. Đây là xác nhận workflow có PostgreSQL service đã qua; không suy ra benchmark model hoặc tổng duyệt offline đã hoàn tất. Khi đọc trạng thái bằng Python gặp lỗi issuer TLS của môi trường; chuyển sang HTTPS native dùng kho chứng chỉ Windows, vẫn giữ xác minh TLS và không log thông tin xác thực.
 
 ## 10/12/2026: Đã commit và push mã đa định dạng cùng kế hoạch kiểm định
 
