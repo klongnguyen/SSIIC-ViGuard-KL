@@ -1,0 +1,20 @@
+Đơn vị: ⟦TO_CHUC|CÔNG TY TNHH VẬT LIỆU XÂY DỰNG ĐIỀN GIA HÒA⟧    Mẫu số 02 - TT
+Địa chỉ: ⟦DIA_CHI|Tổ 1, thôn Hạ, Xã Khâm Đức, Thành phố Đà Nẵng⟧
+Mã số thuế: ⟦$MST#cty⟧
+    (Kèm theo Thông tư số 99/2025/TT-BTC)
+
+PHIẾU CHI
+Ngày 15 tháng 01 năm 2026    Quyển số: 01    Số: PC026
+    Nợ: 141    Có: 1121
+
+Họ và tên người nhận tiền: ⟦HO_TEN|Huỳnh Thế Phúc⟧
+Địa chỉ: ⟦DIA_CHI|Ấp Phú Thạnh, Phường Lái Thiêu, Thành phố Hồ Chí Minh⟧
+Lý do chi: Tạm ứng công tác phí khảo sát kho tại Bắc Ninh, dự án ⟦MA_DU_AN|SM26-TT⟧
+Số tiền: 15.000.000 đồng    Viết bằng chữ: Mười lăm triệu đồng chẵn.
+Hình thức: chuyển khoản vào tài khoản số ⟦$STK#nn⟧; chi phí khách sạn thanh toán bằng thẻ công ty số ⟦$SO_THE#t1⟧, chi phí đi lại bằng thẻ số ⟦$SO_THE#t2⟧, tiếp khách bằng thẻ số ⟦$SO_THE#t3⟧.
+Hạch toán vào chi phí dự án ⟦MA_DU_AN|Sao Mai⟧.
+Kèm theo: 01 chứng từ gốc (Giấy đề nghị tạm ứng).
+
+Giám đốc    Kế toán trưởng    Thủ quỹ    Người lập phiếu    Người nhận tiền
+⟦HO_TEN|Quách Khánh Ánh⟧    ⟦HO_TEN|Võ Thế Vĩnh⟧    ⟦HO_TEN|Nguyễn Kim Ngọc⟧    ⟦HO_TEN|Nguyễn Kim Ngọc⟧    ⟦HO_TEN|Huỳnh Thế Phúc⟧
+Đã nhận đủ số tiền (viết bằng chữ): Mười lăm triệu đồng chẵn.

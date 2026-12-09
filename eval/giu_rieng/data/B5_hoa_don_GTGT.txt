@@ -1,0 +1,26 @@
+HÓA ĐƠN GIÁ TRỊ GIA TĂNG
+(Bản thể hiện của hóa đơn điện tử)
+Ký hiệu: 1C25TKV    Số: 00004127
+Ngày 18 tháng 9 năm 2025
+Mã của cơ quan thuế: 00A7F3C51B2E9D4C8A1F0E6B3D2C9A7E51
+
+Tên người bán: CÔNG TY CỔ PHẦN THIẾT BỊ Y TẾ AN LẠC HƯNG
+Mã số thuế: 3664678165    Đơn vị xuất hóa đơn: chi nhánh 3664678165-001
+Địa chỉ: Thôn 9, Xã Tường Hạ, Tỉnh Sơn La
+Điện thoại: 024 3797 7787    Email: hoadon@anlachung.vn
+Số tài khoản: 9483865503 tại Ngân hàng TMCP Á Châu (ACB) – Chi nhánh Đà Nẵng
+
+Họ tên người mua hàng: Bùi Đức Cường
+Tên đơn vị: Công ty TNHH Công nghệ Thông tin Quỳ Phúc Vinh
+Mã số thuế: 0311775095
+Địa chỉ: Ấp Mỹ Lợi, Xã Long Thuận, Tỉnh Tây Ninh
+Số điện thoại người mua: 0396056347    Email nhận hóa đơn: bui.cuong@quyphucvinh-group.vn
+Hình thức thanh toán: TM/CK    Số tài khoản: 84952740254897    Đặt cọc bằng thẻ số: 4521 8741 4169 4281
+STT | Tên hàng hóa, dịch vụ | Đơn vị tính | Số lượng | Đơn giá | Thành tiền
+1 | Máy in nhiệt mã vạch | Cái | 4 | 6.250.000 | 25.000.000
+2 | Giấy in nhãn decal 100x150 | Cuộn | 120 | 85.000 | 10.200.000
+Cộng tiền hàng: 35.200.000    Thuế suất GTGT: 8%    Tiền thuế GTGT: 2.816.000
+Tổng tiền thanh toán: 38.016.000
+Số tiền viết bằng chữ: Ba mươi tám triệu không trăm mười sáu nghìn đồng.
+NGƯỜI MUA HÀNG    NGƯỜI BÁN HÀNG
+    Ký bởi: CÔNG TY CỔ PHẦN THIẾT BỊ Y TẾ AN LẠC HƯNG

@@ -21,6 +21,9 @@ Nhãn được gán **trước khi** chạy hệ thống trên tài liệu. Ngư
 | `MST` | Mã số thuế 10 số, hoặc 13 số kèm mã chi nhánh | |
 | `STK` | Số tài khoản ngân hàng | |
 | `SO_THE` | Số thẻ thanh toán | |
+| `HO_CHIEU` | Số hộ chiếu (phổ thông, công vụ, ngoại giao; cả hộ chiếu nước ngoài) | Ký hiệu loại hộ chiếu, nơi cấp, ngày cấp |
+| `BHXH` | Mã số BHXH, số sổ BHXH (thường 10 số). Mã BHXH ghi bằng số định danh 12 số thì gán `CCCD` | Số tiền, tỉ lệ đóng BHXH |
+| `BHYT` | Trọn số thẻ BHYT (15 ký tự, ví dụ DN4791234567890) | Mã nơi khám chữa bệnh ban đầu |
 | `MA_DU_AN` | Tên mã và mã số của dự án mật thuộc chính sách phòng ban (nhãn tùy biến; đánh giá kèm chính sách trong `eval/chinh_sach.json`) | |
 
 **Ngoài phạm vi Vòng Loại** (không gán, ghi nhận là hạn chế): ngày sinh, số tiền, biển số xe, số hợp đồng, mã đơn hàng, chức danh, tên sản phẩm công khai.

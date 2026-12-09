@@ -1,0 +1,34 @@
+CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+Độc lập - Tự do - Hạnh phúc
+
+HỢP ĐỒNG DỊCH VỤ
+Số: 0912/2024/HĐDV
+(V/v Phát triển phân hệ quản lý kho cho dự án Sao Mai)
+
+Căn cứ Bộ luật Dân sự số 91/2015/QH13 ngày 24/11/2015;
+Hôm nay, ngày 09 tháng 12 năm 2024, chúng tôi gồm:
+
+BÊN SỬ DỤNG DỊCH VỤ (Bên A): ⟦TO_CHUC|CÔNG TY CỔ PHẦN THIẾT BỊ Y TẾ CÁT TƯỜNG VÂN⟧
+Mã số thuế: ⟦$MST#a⟧    Địa chỉ: ⟦DIA_CHI|421/38 Hai Bà Trưng, phường Tân Định, Quận 1, TP. Hồ Chí Minh⟧
+Tài khoản: ⟦$STK#a⟧ tại Ngân hàng TMCP Kỹ thương Việt Nam (Techcombank)
+Đại diện: Ông ⟦HO_TEN|Hoàng Minh Trung⟧, Giám đốc; CMND số ⟦$CMND#da⟧
+Điện thoại: ⟦$SDT#da⟧    Email: ⟦EMAIL|trung.hm@cattuongvan.com.vn⟧
+
+BÊN CUNG ỨNG DỊCH VỤ (Bên B): ⟦TO_CHUC|Công ty TNHH Điện tử Viễn thông Quế Lâm Phát⟧
+Mã số thuế: ⟦$MST#b:chinhanh⟧    Địa chỉ: ⟦DIA_CHI|Số 25 ngõ 191 Hàm Nghi, phường Thạc Gián, quận Thanh Khê, Đà Nẵng⟧
+Tài khoản: ⟦$STK#b⟧ tại Ngân hàng TMCP Việt Nam Thịnh Vượng (VPBank)
+Đại diện: Bà ⟦HO_TEN|Hồ Diệu Hạnh⟧, Phó Giám đốc; CMND số ⟦$CMND#db⟧
+Điện thoại: ⟦$SDT#db:cach⟧    Email: ⟦EMAIL|hanhhd@quelamphat.com.vn⟧
+
+Điều 1. Nội dung dịch vụ
+Bên B phát triển phân hệ quản lý kho thuộc dự án ⟦MA_DU_AN|Sao Mai⟧ (mã nội bộ ⟦MA_DU_AN|SM24-KHO⟧) theo đặc tả kỹ thuật đính kèm.
+Điều 2. Giá dịch vụ và thanh toán: 640.000.000 đồng (đã gồm VAT), thanh toán 3 đợt bằng chuyển khoản; riêng đợt 1 Bên A thanh toán bằng thẻ doanh nghiệp số ⟦$SO_THE#a⟧.
+Điều 3. Quyền và nghĩa vụ của các bên (theo Điều 515 đến Điều 520 Bộ luật Dân sự 2015).
+Điều 4. Bảo mật
+Bên B không tiết lộ tên mã, mã số, tài liệu của dự án ⟦MA_DU_AN|Sao Mai⟧ cho bên thứ ba khi chưa có văn bản đồng ý của Bên A.
+Đầu mối liên hệ kỹ thuật của Bên B: Ông ⟦HO_TEN|Nguyễn Quang Kiên⟧, CMND số ⟦$CMND#lh⟧, điện thoại ⟦$SDT#lh:quocte⟧.
+Mọi tài liệu gửi cho anh ⟦HO_TEN|Kiên⟧ phải ghi nhãn "MẬT - ⟦MA_DU_AN|SM24-KHO⟧"; biên bản nghiệm thu ghi rõ mã ⟦MA_DU_AN|SM24-KHO⟧.
+Điều 5. Hiệu lực: hợp đồng có hiệu lực từ ngày ký đến khi các bên hoàn thành nghĩa vụ.
+
+ĐẠI DIỆN BÊN A    ĐẠI DIỆN BÊN B
+⟦HO_TEN|Hoàng Minh Trung⟧    ⟦HO_TEN|Hồ Diệu Hạnh⟧

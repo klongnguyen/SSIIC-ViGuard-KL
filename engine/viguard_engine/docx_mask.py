@@ -20,6 +20,7 @@ Không đọc được chữ trong hình ảnh: tài liệu có hình thì trả
 
 from __future__ import annotations
 
+import copy
 import io
 import posixpath
 import re
@@ -49,6 +50,7 @@ A = "http://schemas.openxmlformats.org/drawingml/2006/main"
 REL = "http://schemas.openxmlformats.org/package/2006/relationships"
 CT = "http://schemas.openxmlformats.org/package/2006/content-types"
 XML_NS = "http://www.w3.org/XML/1998/namespace"
+MC = "http://schemas.openxmlformats.org/markup-compatibility/2006"
 DOCX_MAIN = "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"
 HYPERLINK_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink"
 
@@ -73,6 +75,7 @@ _REFUSED = [
 _PARA = {f"{{{W}}}p", f"{{{A}}}p"}
 _TEXT = {f"{{{W}}}t", f"{{{A}}}t"}
 _INSTR = f"{{{W}}}instrText"
+_TXBX = f"{{{W}}}txbxContent"
 _FIXED = {f"{{{W}}}tab": "\t", f"{{{W}}}br": "\n", f"{{{W}}}cr": "\n", f"{{{W}}}noBreakHyphen": "-",
           f"{{{A}}}br": "\n"}
 # Thuộc tính chứa chữ người dùng nhập: chữ thay thế của hình, mã trường, chú giải liên kết
@@ -277,6 +280,10 @@ class _Doc:
         for n in pkg.order:
             if n.endswith(".xml") and n != "[Content_Types].xml" and not _RELS.fullmatch(n):
                 self._strip_people(pkg.tree(n))
+        self._fallbacks: list[tuple[object, object, list]] = []
+        for n in pkg.order:
+            if _TEXT_PARTS.fullmatch(n):
+                self._detach_fallbacks(pkg.tree(n))
         for n in pkg.order:
             if _TEXT_PARTS.fullmatch(n):
                 self._paragraphs(pkg.tree(n))
@@ -318,6 +325,47 @@ class _Doc:
             for k in list(el.attrib):
                 if _local(k) in _PERSON_ATTRS:
                     el.set(k, "")
+
+    @staticmethod
+    def _boxes(el) -> list:
+        """Hộp chữ cấp ngoài cùng trong el (hộp lồng trong hộp đi theo hộp cha)."""
+        return [t for t in el.iter(_TXBX) if not any(a.tag == _TXBX for a in t.iterancestors())]
+
+    def _detach_fallbacks(self, root) -> None:
+        """Tách bản dự phòng (mc:Fallback) của hộp chữ, hình khỏi cây trước khi gom chữ.
+
+        Word ghi mỗi hộp chữ hai lần: bản DrawingML (mc:Choice) và bản VML cho Word cũ (mc:Fallback), cùng
+        nội dung. Gom cả hai làm chữ bị gấp đôi khi xem trước. Chỉ gom bản chính; khi che, bản dự phòng bị
+        xóa sạch chữ rồi nhận bản sao các hộp chữ đã che của bản chính (_restore_fallbacks), nên không còn
+        giá trị gốc, kể cả khi bản dự phòng bị cài nội dung khác bản chính.
+        """
+        for ac in list(root.iter(f"{{{MC}}}AlternateContent")):
+            if ac.getroottree().getroot() is not root:  # nằm trong một bản dự phòng đã tách
+                continue
+            choices = [c for c in ac if c.tag == f"{{{MC}}}Choice"]
+            fallbacks = [c for c in ac if c.tag == f"{{{MC}}}Fallback"]
+            if len(choices) != 1 or len(fallbacks) != 1:
+                continue
+            src = self._boxes(choices[0])
+            if len(src) != len(self._boxes(fallbacks[0])):  # không ghép cặp được: gom cả hai như cũ
+                continue
+            ac.remove(fallbacks[0])
+            self._fallbacks.append((ac, fallbacks[0], src))
+
+    def _restore_fallbacks(self) -> None:
+        for ac, fb, src in self._fallbacks:
+            for el in fb.iter():
+                if not isinstance(el.tag, str):
+                    continue
+                if el.tag in _TEXT or el.tag == _INSTR:
+                    el.text = ""
+                for k in list(el.attrib):
+                    if _local(k) in _TEXT_ATTRS or (el.tag in _VAL_TAGS and k == f"{{{W}}}val"):
+                        el.set(k, "")
+            for d, s in zip(self._boxes(fb), src):
+                d.getparent().replace(d, copy.deepcopy(s))
+            ac.append(fb)
+        self._fallbacks = []
 
     def _unit(self, pieces: list[_Seg | str]) -> None:
         if any(isinstance(p, _Seg) and p.text for p in pieces):
@@ -427,6 +475,7 @@ class _Doc:
                 for lo, hi, rep in sorted(s.edits, reverse=True):
                     t = t[:lo] + rep + t[hi:]
                 self._write(s, t)
+        self._restore_fallbacks()
 
     @staticmethod
     def _write(s: _Seg, value: str) -> None:

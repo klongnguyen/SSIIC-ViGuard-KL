@@ -1,0 +1,137 @@
+{
+ "document": "A6_so_yeu_ly_lich_2C.txt",
+ "entities": [
+  {
+   "start": 255,
+   "end": 268,
+   "type": "HO_TEN",
+   "text": "TRỊNH MỸ DIỆP"
+  },
+  {
+   "start": 286,
+   "end": 290,
+   "type": "HO_TEN",
+   "text": "Diệp"
+  },
+  {
+   "start": 525,
+   "end": 597,
+   "type": "DIA_CHI",
+   "text": "Số 75 ngõ 133 Phan Bội Châu, phường Lê Lợi, thành phố Vinh, tỉnh Nghệ An"
+  },
+  {
+   "start": 617,
+   "end": 681,
+   "type": "DIA_CHI",
+   "text": "43/18 Phan Bội Châu, phường Lê Lợi, thành phố Vinh, tỉnh Nghệ An"
+  },
+  {
+   "start": 908,
+   "end": 917,
+   "type": "CMND",
+   "text": "186826078"
+  },
+  {
+   "start": 961,
+   "end": 971,
+   "type": "BHXH",
+   "text": "0104565504"
+  },
+  {
+   "start": 1179,
+   "end": 1216,
+   "type": "TO_CHUC",
+   "text": "Trường Trung học phổ thông Chu Văn An"
+  },
+  {
+   "start": 1274,
+   "end": 1306,
+   "type": "TO_CHUC",
+   "text": "Trường Cao đẳng Kinh tế Kỹ thuật"
+  },
+  {
+   "start": 1509,
+   "end": 1524,
+   "type": "HO_TEN",
+   "text": "Trịnh Đình Tuấn"
+  },
+  {
+   "start": 1549,
+   "end": 1558,
+   "type": "CMND",
+   "text": "369490162"
+  },
+  {
+   "start": 1566,
+   "end": 1624,
+   "type": "DIA_CHI",
+   "text": "477/24 Lê Lợi, phường Lê Lợi, thành phố Vinh, tỉnh Nghệ An"
+  },
+  {
+   "start": 1630,
+   "end": 1644,
+   "type": "HO_TEN",
+   "text": "Hoàng Bảo Uyên"
+  },
+  {
+   "start": 1668,
+   "end": 1677,
+   "type": "CMND",
+   "text": "028883073"
+  },
+  {
+   "start": 1698,
+   "end": 1713,
+   "type": "HO_TEN",
+   "text": "Nguyễn Thế Vinh"
+  },
+  {
+   "start": 1730,
+   "end": 1776,
+   "type": "TO_CHUC",
+   "text": "Công ty Cổ phần Thương mại Dịch vụ Mộc An Điền"
+  },
+  {
+   "start": 1786,
+   "end": 1795,
+   "type": "CMND",
+   "text": "271306425"
+  },
+  {
+   "start": 1800,
+   "end": 1810,
+   "type": "SDT",
+   "text": "0562867661"
+  },
+  {
+   "start": 1817,
+   "end": 1832,
+   "type": "HO_TEN",
+   "text": "Nguyễn Diệu Lan"
+  },
+  {
+   "start": 1857,
+   "end": 1871,
+   "type": "HO_TEN",
+   "text": "Nguyễn Bảo Thư"
+  },
+  {
+   "start": 1899,
+   "end": 1911,
+   "type": "CCCD",
+   "text": "084069576455"
+  },
+  {
+   "start": 1940,
+   "end": 2005,
+   "type": "DIA_CHI",
+   "text": "593/38 Nguyễn Văn Cừ, phường Lê Lợi, thành phố Vinh, tỉnh Nghệ An"
+  },
+  {
+   "start": 2087,
+   "end": 2100,
+   "type": "HO_TEN",
+   "text": "Trịnh Mỹ Diệp"
+  }
+ ]
+}

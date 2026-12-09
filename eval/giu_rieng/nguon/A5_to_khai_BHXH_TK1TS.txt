@@ -1,0 +1,30 @@
+BẢO HIỂM XÃ HỘI VIỆT NAM    CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+    Độc lập - Tự do - Hạnh phúc
+
+TỜ KHAI THAM GIA, ĐIỀU CHỈNH THÔNG TIN BẢO HIỂM XÃ HỘI, BẢO HIỂM Y TẾ
+Mẫu TK1-TS
+
+I. Áp dụng đối với người tham gia chưa được cấp mã số BHXH:
+[01]. Họ và tên (viết chữ in hoa): ⟦HO_TEN|TÔ MINH TIẾN⟧
+[02]. Ngày, tháng, năm sinh: 01/06/1986    [03]. Giới tính: Nam
+[04]. Quốc tịch: Việt Nam    [05]. Dân tộc: Kinh
+[06]. Nơi đăng ký giấy khai sinh: xã Nghĩa Hưng, huyện Lạng Giang, tỉnh Bắc Giang
+[08]. Số CMND/Hộ chiếu/Thẻ căn cước: ⟦$CCCD#p⟧
+[09]. Số điện thoại liên hệ: ⟦$SDT#p⟧
+[10]. Địa chỉ nhận kết quả: ⟦DIA_CHI|Số 15 ngõ 70 Văn Cao, phường Đông Hải 1, quận Hải An, TP. Hải Phòng⟧
+[11]. Kê khai Phụ lục Thành viên hộ gia đình:
+Họ và tên chủ hộ: ⟦HO_TEN|Tô Minh Tiến⟧    Điện thoại: ⟦$SDT#p⟧
+Địa chỉ: ⟦DIA_CHI|Số 2 ngõ 98 Trần Quang Khải, phường Tân Định, Quận 1, TP. Hồ Chí Minh⟧
+STT | Họ và tên | Mã số BHXH | Ngày sinh | Giới tính | Mối quan hệ với chủ hộ | Số CMND/Thẻ căn cước
+1 | ⟦HO_TEN|Tô Minh Tiến⟧ | | 01/06/1986 | Nam | Chủ hộ | ⟦$CCCD#p⟧
+2 | ⟦HO_TEN|Ngô Mỹ Ngân⟧ | | 13/10/1989 | Nữ | Vợ | ⟦$CMND#vo⟧
+3 | ⟦HO_TEN|Tô Đình Nhân⟧ | | 11/11/2015 | Nam | Con | ⟦$CCCD#con⟧
+4 | ⟦HO_TEN|Nguyễn Diệu Nga⟧ | ⟦$BHXH#me⟧ | 16/08/1962 | Nữ | Mẹ | ⟦$CMND#me⟧
+5 | ⟦HO_TEN|La Khánh Oanh⟧ | ⟦$BHXH#ba⟧ | 03/12/1940 | Nữ | Bà nội | ⟦$CMND#ba⟧
+II. Áp dụng đối với người tham gia đã được cấp mã số BHXH thay đổi thông tin: (không kê khai)
+III. Đơn vị làm việc: ⟦TO_CHUC|Công ty TNHH Thực phẩm Lũy Phát Lộc⟧; mức tiền lương đóng: 9.800.000 đồng/tháng
+Tôi cam đoan những nội dung kê khai là đúng và chịu trách nhiệm trước pháp luật về những nội dung đã kê khai.
+
+    Bắc Giang, ngày 06 tháng 5 năm 2024
+    Người kê khai
+    ⟦HO_TEN|Tô Minh Tiến⟧

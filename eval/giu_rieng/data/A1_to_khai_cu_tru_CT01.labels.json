@@ -1,0 +1,107 @@
+{
+ "document": "A1_to_khai_cu_tru_CT01.txt",
+ "entities": [
+  {
+   "start": 214,
+   "end": 230,
+   "type": "HO_TEN",
+   "text": "HUỲNH TRỌNG PHÚC"
+  },
+  {
+   "start": 314,
+   "end": 326,
+   "type": "CCCD",
+   "text": "066161414521"
+  },
+  {
+   "start": 353,
+   "end": 363,
+   "type": "SDT",
+   "text": "0832412994"
+  },
+  {
+   "start": 377,
+   "end": 402,
+   "type": "EMAIL",
+   "text": "huynhtphuc604@outlook.com"
+  },
+  {
+   "start": 433,
+   "end": 449,
+   "type": "HO_TEN",
+   "text": "HUỲNH TRỌNG PHÚC"
+  },
+  {
+   "start": 523,
+   "end": 535,
+   "type": "CCCD",
+   "text": "066161414521"
+  },
+  {
+   "start": 608,
+   "end": 676,
+   "type": "DIA_CHI",
+   "text": "Số 45 ngõ 120 Trần Duy Hưng, phường Trung Hòa, quận Cầu Giấy, Hà Nội"
+  },
+  {
+   "start": 692,
+   "end": 750,
+   "type": "DIA_CHI",
+   "text": "442/10 Hàm Nghi, phường Thạc Gián, quận Thanh Khê, Đà Nẵng"
+  },
+  {
+   "start": 919,
+   "end": 932,
+   "type": "HO_TEN",
+   "text": "Hoàng Bảo Hoa"
+  },
+  {
+   "start": 953,
+   "end": 965,
+   "type": "CCCD",
+   "text": "082175351950"
+  },
+  {
+   "start": 975,
+   "end": 990,
+   "type": "HO_TEN",
+   "text": "Huỳnh Thành Hòa"
+  },
+  {
+   "start": 1012,
+   "end": 1024,
+   "type": "CCCD",
+   "text": "046062009036"
+  },
+  {
+   "start": 1035,
+   "end": 1050,
+   "type": "HO_TEN",
+   "text": "Huỳnh Ngọc Khoa"
+  },
+  {
+   "start": 1072,
+   "end": 1084,
+   "type": "CCCD",
+   "text": "014178178645"
+  },
+  {
+   "start": 1311,
+   "end": 1327,
+   "type": "HO_TEN",
+   "text": "Huỳnh Trọng Phúc"
+  },
+  {
+   "start": 1331,
+   "end": 1347,
+   "type": "HO_TEN",
+   "text": "Huỳnh Trọng Phúc"
+  },
+  {
+   "start": 1351,
+   "end": 1367,
+   "type": "HO_TEN",
+   "text": "Huỳnh Trọng Phúc"
+  }
+ ]
+}

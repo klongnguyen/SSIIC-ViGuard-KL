@@ -1,0 +1,35 @@
+Mẫu 2C-BNV/2008
+Cơ quan, đơn vị có thẩm quyền quản lý CBCC: Ủy ban nhân dân tỉnh Nghệ An
+Cơ quan, đơn vị sử dụng CBCC: Sở Nội vụ tỉnh Nghệ An
+Số hiệu cán bộ, công chức: 0812-245
+
+SƠ YẾU LÝ LỊCH CÁN BỘ, CÔNG CHỨC
+
+1) Họ và tên khai sinh (viết chữ in hoa): ⟦HO_TEN|TRỊNH MỸ DIỆP⟧
+2) Tên gọi khác: ⟦HO_TEN|Diệp⟧    3) Sinh ngày: 10/04/1989, Giới tính: Nữ
+4) Nơi sinh: xã Nghi Phú, thành phố Vinh, tỉnh Nghệ An
+5) Quê quán: xã Thanh Lương, huyện Thanh Chương, tỉnh Nghệ An
+6) Dân tộc: Kinh    7) Tôn giáo: Không
+8) Nơi đăng ký hộ khẩu thường trú: ⟦DIA_CHI|Số 75 ngõ 133 Phan Bội Châu, phường Lê Lợi, thành phố Vinh, tỉnh Nghệ An⟧
+9) Nơi ở hiện nay: ⟦DIA_CHI|43/18 Phan Bội Châu, phường Lê Lợi, thành phố Vinh, tỉnh Nghệ An⟧
+10) Nghề nghiệp khi được tuyển dụng: Chuyên viên
+11) Ngày tuyển dụng: 01/09/2012, Cơ quan tuyển dụng: Sở Nội vụ tỉnh Nghệ An
+15.1- Trình độ giáo dục phổ thông: 12/12    15.2- Trình độ chuyên môn cao nhất: Thạc sĩ
+24) Số CMND: ⟦$CMND#p⟧    Ngày cấp: 15/07/2009    25) Số sổ BHXH: ⟦$BHXH#p⟧
+26) ĐÀO TẠO, BỒI DƯỠNG VỀ CHUYÊN MÔN, NGHIỆP VỤ, LÝ LUẬN CHÍNH TRỊ, NGOẠI NGỮ, TIN HỌC
+Tên trường | Chuyên ngành đào tạo, bồi dưỡng | Từ tháng, năm - đến tháng, năm | Hình thức đào tạo | Văn bằng, chứng chỉ
+⟦TO_CHUC|Trường Trung học phổ thông Chu Văn An⟧ | Quản lý công | 09/2007 - 06/2011 | Chính quy | Cử nhân
+⟦TO_CHUC|Trường Cao đẳng Kinh tế Kỹ thuật⟧ | Quản lý công | 10/2016 - 12/2018 | Vừa làm vừa học | Thạc sĩ
+29) QUAN HỆ GIA ĐÌNH
+Mối quan hệ | Họ và tên | Năm sinh | Quê quán, nghề nghiệp, chức danh, chức vụ, đơn vị công tác, học tập, nơi ở
+Cha | ⟦HO_TEN|Trịnh Đình Tuấn⟧ | 1961 | Nghỉ hưu, CMND ⟦$CMND#cha⟧, ở tại ⟦DIA_CHI|477/24 Lê Lợi, phường Lê Lợi, thành phố Vinh, tỉnh Nghệ An⟧
+Mẹ | ⟦HO_TEN|Hoàng Bảo Uyên⟧ | 1964 | Nội trợ, CMND ⟦$CMND#me⟧, ở cùng cha
+Chồng | ⟦HO_TEN|Nguyễn Thế Vinh⟧ | 1987 | Kỹ sư, ⟦TO_CHUC|Công ty Cổ phần Thương mại Dịch vụ Mộc An Điền⟧; CMND số ⟦$CMND#chong⟧; ĐT ⟦$SDT#chong⟧
+Con | ⟦HO_TEN|Nguyễn Diệu Lan⟧ | 2014 | Học sinh
+Con | ⟦HO_TEN|Nguyễn Bảo Thư⟧ | 2018 | Học sinh; CCCD số ⟦$CCCD#con2⟧
+Nơi ở của chồng và các con: ⟦DIA_CHI|593/38 Nguyễn Văn Cừ, phường Lê Lợi, thành phố Vinh, tỉnh Nghệ An⟧
+
+    Người khai
+    Tôi xin cam đoan những lời khai trên đây là đúng sự thật
+    ⟦HO_TEN|Trịnh Mỹ Diệp⟧
+    Nghệ An, ngày 22 tháng 11 năm 2023

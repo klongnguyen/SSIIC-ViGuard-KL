@@ -5,6 +5,88 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 09/12/2026: Codex tiếp nhận ngữ cảnh, đối chiếu tiến độ và rà soát trước khi đồng bộ GitHub
+
+| | |
+|---|---|
+| Nhánh | `fix/docx-hop-chu-trung`, tách từ `dev` (`3e4302c`); chưa gộp vào `dev`/`main` |
+| File | `docs/tien-do.md`, `docs/ke-hoach-trien-khai.md`, `docs/phuong-an-can-chot-dot-2.md`, `docs/cong-nghe-theo-giai-doan.md`, `eval/nhat-ky-nhan.md`, `docs/bao-cao/README.md`, `.gitignore`; ngữ cảnh ở `../NGU-CANH-DU-AN.md` (ngoài repo) |
+
+- Theo yêu cầu trưởng nhóm, Codex tiếp nhận phần việc đã có của Claude; rà soát và gom thay đổi Q16, sửa hộp chữ Word, tập giữ riêng và tài liệu vào nhánh hiện tại. Không khôi phục toàn bộ PR hướng dẫn đo lường đã bị hoàn tác.
+- Kiểm tra trực tiếp GitHub ngày 09/12: `dev` = `3e4302c`, `main` = `37aed65`; PR #12 đã bị PR #13 hoàn tác. Bổ sung lại tài liệu tiến độ hiện hành và nhật ký nhãn theo yêu cầu lần này; bảng tiến độ 06/12 được đánh dấu là lịch sử.
+- Sửa trạng thái cũ ở kế hoạch: VL12/VL13 đã có cả web và backend; VL01 đã có một phần đo mô hình; VL18 còn tổng duyệt ngoại tuyến; VL20 mới có tài liệu chuẩn bị. Chưa có xác nhận đã nộp VL08 hoặc kết luận GVHD/C2. CK09/CK13 đã có một phần làm sớm.
+- Giữ rõ sự cố tập giữ riêng ở mục Q16 và README: 20 tài liệu, 448 thực thể; nhãn chưa duyệt; phần kết quả đã bị ảnh hưởng không được coi là độc lập. Lần rà soát này chỉ kiểm tra số đếm và vị trí nhãn, không chạy bộ nhận diện trên tập giữ riêng, không sửa luật hoặc nhãn theo tập này.
+- **Kiểm chứng:** chạy `sh scripts/kiem_thu.sh`: engine **170 qua, 1 bỏ qua** (GLiNER thật), eval **5 qua**, backend **90 qua, 3 bỏ qua** (PostgreSQL thử), web **TypeScript sạch, 6 qua**. Nhãn giữ riêng: **448/448 vị trí hợp lệ** trên 20 tài liệu. Không đo lại để thay số chính thức VL03.
+- **Tài liệu:** bổ sung tổng quan nghiên cứu `ViGuard_Literature_Review_RQ_Gaps_Contributions.docx`; giữ bản nháp nghiên cứu cũ và ghi rõ đã lỗi thời trong README báo cáo. Đề cương chi tiết hiện hành thực tế là `DeCuong_ChiTiet_ViGuard.docx` và PDF cùng bản đề cương; có thông tin sinh viên thật nên chỉ giữ ở máy, thêm quy tắc bỏ qua trong Git. Bỏ qua tệp khóa Office `~$*`.
+- **Còn lại:** build lại image Docker với bản sửa hiện hành; duyệt nhãn; bổ sung bảng do người độc lập soạn; VL20/VL21 và các quyết định X/P/T, C2/C3/Q13/C7. Chưa thực hiện build Docker hoặc gộp nhánh trong đợt đồng bộ này.
+
+## 09/12/2026: Q16 = b: nhận số hộ chiếu, mã số BHXH, số thẻ BHYT theo nhãn; STK, CMND theo tiêu đề cột bảng
+
+| | |
+|---|---|
+| Nhánh | `fix/docx-hop-chu-trung` |
+| File | `engine/viguard_engine/labeled_ids.py` (mới), `engine/viguard_engine/detect.py`, `engine/viguard_engine/anonymize.py`, `engine/tests/test_labeled_ids.py` (mới), `backend/app/policy.py`, `web/src/entities.ts`, `docs/openapi.yaml`, `eval/HUONG-DAN-GAN-NHAN.md`, `eval/xay_du_lieu.py`, `eval/viet_bang.py`, `eval/giu_rieng/*`, `docs/phuong-an-ho-chieu-bhxh.md` |
+
+- **Vì sao:** ba loại số này không có chữ số kiểm tra, trước đây engine bỏ qua hoàn toàn: tài liệu xuất ra còn nguyên số hộ chiếu, số BHXH. Trưởng nhóm chốt Q16 = b: nhận theo nhãn trường, như cách người che tay vẫn làm.
+- **Cách nhận** (`labeled_ids.py`): (1) nhãn đứng trước trên cùng dòng, trong 40 ký tự, giữa nhãn và số không có chữ số khác; (2) nhãn chiếm trọn dòng ngay trước (ô nhãn và ô giá trị của bảng Word); (3) cột bảng chữ ngăn bằng `|` hoặc tab có tiêu đề là nhãn, áp dụng cả cho STK, CMND (trước đây trong bảng thường sót vì từ khóa ở dòng tiêu đề, cách xa giá trị).
+- **Chống bắt nhầm:** kiểm tra hình dạng (hộ chiếu 1–2 chữ cái + 6–8 số; BHYT 2 chữ cái + 13 số; BHXH dãy số liền); BHXH 10 số là chuẩn, nhãn đứng sát thì nhận 6–15 số; bỏ số kèm %, "đồng", có dấu ngăn hàng nghìn; bỏ cột "Khấu trừ BHXH", "Mức đóng"; mã BHXH 12 số là CCCD hợp lệ thì để CCCD. Khi trùng đoạn với MST, số thẻ: loại có nhãn gần hơn thắng, rồi xếp hạng (BHYT, hộ chiếu > CCCD > CMND > BHXH > STK > số thẻ > SĐT > MST).
+- **Test:** 27 ca mới, gồm các bẫy "BHXH 8%", "BHXH (8%): 1.029.000 đồng", mã sản phẩm dạng chữ + số, cột tiền trong bảng lương, số 10 chữ số tình cờ đúng MST, BHYT có 13 số cuối đúng Luhn. Toàn bộ: engine 170 qua (1 bỏ qua), eval 5, backend 90, web 6.
+- **Bộ VL03:** module mới không bắt thêm gì trên 12 tài liệu, nên số liệu chính thức lần đo 1 không đổi.
+- **Sự cố:** đã chạy riêng module mới trên tập giữ riêng trước khi trưởng nhóm duyệt nhãn (27 kết quả, đều khớp nhãn, không sửa gì sau đó). Ghi trong `eval/giu_rieng/README.md`; kết quả các bảng A5, C4, D3 và ba loại mới trên tập này không coi là độc lập.
+- Tập giữ riêng: gán nhãn số hộ chiếu (A2), số sổ BHXH (A6), điền mã BHXH vào cột có sẵn của tờ khai TK1-TS (A5); 448 thực thể.
+
+## 09/12/2026: Sinh nháp tập giữ riêng 20 tài liệu; tải bản gốc biểu mẫu
+
+| | |
+|---|---|
+| Nhánh | `fix/docx-hop-chu-trung` |
+| File | `eval/giu_rieng/` (mới: `sinh_nguon.py`, `xay_du_lieu.py`, `nguon/`, `data/`, `chinh_sach.json`, `README.md`), `docs/khung-tap-giu-rieng.md`, `.gitattributes`, `.gitignore` |
+
+- **Bản gốc:** tải Nghị định 30/2020/NĐ-CP bản ký số từ cổng văn bản Chính phủ; đối chiếu Phụ lục III, ghi đúng số mẫu nhóm C (1.4, 1.5, 1.8, 1.9). Các văn bản khác: vbpl.vn, mof.gov.vn chỉ chạy được trong trình duyệt, nhiều đường dẫn trên cổng tỉnh đã hỏng, nên trưởng nhóm tải tay. Danh mục, mức tin cậy, SHA-256 ở `ViGuard-tai-nguyen/mau-goc/NGUON.md` (ngoài repo).
+- **Tập nháp:** 20 tài liệu, 444 thực thể (Họ tên 124, Tổ chức 42, Địa chỉ 40, SĐT 38, CCCD 36, Email 32, STK 31, Mã dự án 30, MST 28, Số thẻ 28, CMND 15). Dữ liệu giả, hạt giống cố định; địa chỉ sau 01/7/2025 lấy xã/phường, tỉnh từ dữ liệu đơn vị hành chính 2025; tài liệu lập trước 2025 dùng địa chỉ cũ và CMND. Chính sách mã dự án riêng ("Sao Mai", "Hải Đăng"), khác bộ VL03.
+- `xay_du_lieu.py` dùng lại hàm `build` của `eval/xay_du_lieu.py`, sinh thêm trang duyệt `duyet.html` tô màu từng nhãn (không commit).
+- **Trạng thái lúc sinh nháp:** chưa chạy ViGuard, chờ trưởng nhóm duyệt nhãn. Sau đó có sự cố chạy module Q16 trước khi duyệt; xem mục Q16 phía trên và `eval/giu_rieng/README.md`.
+- `docs/phuong-an-ho-chieu-bhxh.md` (Q16): ban đầu soạn phương án a–d; sau đó trưởng nhóm chốt b và đã triển khai, ghi ở mục Q16 phía trên.
+- Lỗi khi soạn: vòng lặp chọn tên doanh nghiệp không dừng khi hết tên trong danh sách. Sửa: ghép tên từ hai danh sách âm tiết, giới hạn 10.000 lần thử rồi báo lỗi.
+
+## 08/12/2026: Cập nhật báo cáo đề xuất theo Q14, Q15; thêm tờ giới thiệu PDF
+
+| | |
+|---|---|
+| Nhánh | `fix/docx-hop-chu-trung` |
+| File | `docs/bao-cao/BaoCao_DeXuat_ViGuard_DT17.docx`, `docs/bao-cao/ViGuard_ToGioiThieu.pdf` (mới), `docs/bao-cao/DeCuong_ChiTiet_ViGuard_DT17.docx` + `.pdf` (mới), `docs/khung-tap-giu-rieng.md` |
+
+- **Đề cương chi tiết gửi GVHD** (`DeCuong_ChiTiet_ViGuard_DT17.docx`, 8 trang): theo khung đề cương KLCN của Khoa (bỏ bảng thang điểm), chuyển sang đề tài dự thi HUIT SSIIC 2026. Có 3 câu hỏi nghiên cứu, 3 khoảng trống, 3 đóng góp, phương pháp và Hình 1 kiến trúc, dữ liệu, thiết kế thực nghiệm, tính khả thi, định hướng, bảng 6 tuần (01/12/2026 – 08/01/2027), 13 tài liệu tham khảo. **Không** nêu kết quả đo. Thay bản `DeCuong_NghienCuu_ViGuard_DT17.docx` (bản cũ có số liệu lần đo 1, xóa khi đóng Word). Đã xuất PDF bằng Word để kiểm tra.
+
+- **Báo cáo đề xuất** (bản 04/12 còn mô tả máy chủ tập trung, khôi phục ngay ở Vòng Loại, python-docx): sửa 95 chỗ cho khớp quyết định và việc đã làm.
+  - Kiến trúc lai (Q15): tài liệu xử lý trên máy trạm, máy chủ quản trị không nhận nội dung. Hình 3.1 vẽ lại.
+  - Vòng Loại che một chiều, không giữ giá trị gốc; khôi phục, Gateway, tiện ích trình duyệt chuyển sang giai đoạn dùng AI ở Chung kết (Q14). Sửa Bảng 4.1, 6.1, 6.3.
+  - Thông số thật: ngưỡng 0,50/0,50/0,45, đoạn 250 từ gối 50; luật địa chỉ, tên doanh nghiệp.
+  - Xử lý .docx bằng lxml (hộp chữ, chú thích, bình luận, thay đổi theo dõi, từ chối macro/nhúng).
+  - Bảo mật: Argon2id, JWT, khóa sau 5 lần sai, chuỗi HMAC-SHA256 (công thức 3.5 thành HMAC_K).
+  - Bảng 3.4 thêm Argon2id, HMAC/HKDF, RE2, Tauri. Bảng 3.5 ghi kết quả chạy thử mô hình, thêm underthesea [22].
+  - Bộ dữ liệu 12 tài liệu/204 thực thể; bootstrap, McNemar.
+  - PDF/Excel ghi là "đang cân nhắc", chờ chốt X/P.
+  - Thể lệ [20] ngày 03/12/2026.
+  - Bảng 6.2 phân công giữ nguyên.
+  - Kiểm tra: `validate.py` qua; xuất PDF bằng Word, 34 trang, xem từng trang.
+- **Tờ giới thiệu:** xuất PDF 2 trang A4 từ bản thiết kế (Edge headless). Sửa căn cứ pháp lý: Nghị định 13/2023 đã bị Nghị định 356/2025 thay thế. Sửa cùng lỗi này trong `docs/khung-tap-giu-rieng.md`.
+
+## 08/12/2026: Sửa lỗi chữ trong hộp văn bản .docx bị đọc hai lần; phương án nhận .xlsx và PDF
+
+| | |
+|---|---|
+| Nhánh | `fix/docx-hop-chu-trung` (tách từ `dev`) |
+| File | `engine/viguard_engine/docx_mask.py`, `engine/tests/test_docx.py`, `docs/phuong-an-pdf-excel.md` (mới) |
+
+- **Lỗi:** tài liệu có tiêu đề nằm trong hộp văn bản (ví dụ tên công ty, địa chỉ, SĐT ở đầu báo giá) hiện mỗi giá trị **hai lần** ở bước xem lại (×2).
+- **Vì sao:** Word ghi mỗi hộp văn bản thành hai bản trong `mc:AlternateContent`: bản DrawingML (`mc:Choice`) và bản VML cho Word cũ (`mc:Fallback`), cùng nội dung. ViGuard gom chữ của cả hai.
+- **Sửa:** tách `mc:Fallback` khỏi cây trước khi gom chữ, chỉ nhận diện trên bản chính. Khi che, bản dự phòng bị xóa sạch chữ và thuộc tính chữ (`alt`, `string`...), rồi nhận bản sao các hộp chữ **đã che** của bản chính, nên tệp xuất không còn giá trị gốc, kể cả khi bản dự phòng bị cài nội dung khác bản chính. Không ghép cặp được (số hộp chữ khác nhau) thì gom cả hai như cũ.
+- **Test:** `test_text_box_with_fallback_is_read_once_and_both_copies_masked`, `test_fallback_with_different_hidden_text_is_replaced`. Toàn bộ: engine 143, eval 5, backend 90, web 6 qua.
+- **Phương án:** `docs/phuong-an-pdf-excel.md` (X: cách che .xlsx, P: cách che PDF, T: thời điểm), chờ trưởng nhóm chốt.
+- **Kế hoạch kiểm định:** `docs/kiem-dinh-thong-ke.md`: thông số (bootstrap cặp, McNemar, Holm, KTC Wilson, kappa, tập giữ riêng), 10 biểu đồ, việc cần làm tới 12/12. Đã tính KTC Wilson theo loại từ lần đo 1.
+- **Khung tập giữ riêng:** `docs/khung-tap-giu-rieng.md`: 20 tài liệu dựng trên biểu mẫu chính thức (Bộ Công an, Bộ Tài chính, BHXH, TANDTC, Nghị định 30/2020...) điền dữ liệu giả; tình trạng hiệu lực từng mẫu (tra 08/12, chưa đối chiếu bản gốc); hạn ngạch khoảng 30 thực thể/loại; quy trình tải bản gốc, ghi SHA-256.
+
 ## 07/12/2026: Bộ dữ liệu đánh giá (VL03) và đo lần 1 (VL19)
 
 | | |

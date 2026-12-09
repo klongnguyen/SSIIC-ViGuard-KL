@@ -1,0 +1,65 @@
+{
+ "document": "A3_dang_ky_thue_05DK.txt",
+ "entities": [
+  {
+   "start": 248,
+   "end": 261,
+   "type": "HO_TEN",
+   "text": "LÊ NGỌC PHONG"
+  },
+  {
+   "start": 359,
+   "end": 371,
+   "type": "CCCD",
+   "text": "045089168997"
+  },
+  {
+   "start": 407,
+   "end": 457,
+   "type": "DIA_CHI",
+   "text": "Tổ 15, thôn Hạ, Xã Thạnh An, Thành phố Hồ Chí Minh"
+  },
+  {
+   "start": 515,
+   "end": 521,
+   "type": "DIA_CHI",
+   "text": "Thôn 7"
+  },
+  {
+   "start": 602,
+   "end": 612,
+   "type": "SDT",
+   "text": "0705298390"
+  },
+  {
+   "start": 623,
+   "end": 645,
+   "type": "EMAIL",
+   "text": "phongln.2002@gmail.com"
+  },
+  {
+   "start": 704,
+   "end": 749,
+   "type": "TO_CHUC",
+   "text": "Công ty TNHH Giải pháp Phần mềm Tùng Hải Minh"
+  },
+  {
+   "start": 765,
+   "end": 775,
+   "type": "MST",
+   "text": "0667185807"
+  },
+  {
+   "start": 813,
+   "end": 879,
+   "type": "DIA_CHI",
+   "text": "Số 23 ngõ 291 phố Võ Văn Kiệt, Phường Dĩ An, Thành phố Hồ Chí Minh"
+  },
+  {
+   "start": 1084,
+   "end": 1097,
+   "type": "HO_TEN",
+   "text": "Lê Ngọc Phong"
+  }
+ ]
+}

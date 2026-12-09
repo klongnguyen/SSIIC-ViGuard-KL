@@ -1,0 +1,101 @@
+{
+ "document": "C2_giay_gioi_thieu.txt",
+ "entities": [
+  {
+   "start": 0,
+   "end": 39,
+   "type": "TO_CHUC",
+   "text": "CÔNG TY TNHH ĐIỆN TỬ VIỄN THÔNG KIM QUỲ"
+  },
+  {
+   "start": 182,
+   "end": 221,
+   "type": "TO_CHUC",
+   "text": "Công ty TNHH Điện tử Viễn thông Kim Quỳ"
+  },
+  {
+   "start": 255,
+   "end": 270,
+   "type": "HO_TEN",
+   "text": "Phan Khắc Quyết"
+  },
+  {
+   "start": 283,
+   "end": 295,
+   "type": "CCCD",
+   "text": "089065911397"
+  },
+  {
+   "start": 309,
+   "end": 318,
+   "type": "CMND",
+   "text": "360042402"
+  },
+  {
+   "start": 329,
+   "end": 339,
+   "type": "SDT",
+   "text": "0978257629"
+  },
+  {
+   "start": 341,
+   "end": 365,
+   "type": "EMAIL",
+   "text": "phan.quyet@kimquy.com.vn"
+  },
+  {
+   "start": 401,
+   "end": 415,
+   "type": "HO_TEN",
+   "text": "Trịnh Bảo Trâm"
+  },
+  {
+   "start": 428,
+   "end": 437,
+   "type": "CMND",
+   "text": "183874764"
+  },
+  {
+   "start": 450,
+   "end": 462,
+   "type": "CCCD",
+   "text": "092060436676"
+  },
+  {
+   "start": 476,
+   "end": 528,
+   "type": "TO_CHUC",
+   "text": "Công ty Cổ phần Xây dựng và Thương mại Diên Đông Hải"
+  },
+  {
+   "start": 580,
+   "end": 587,
+   "type": "MA_DU_AN",
+   "text": "Sao Mai"
+  },
+  {
+   "start": 592,
+   "end": 600,
+   "type": "MA_DU_AN",
+   "text": "SM24-KHO"
+  },
+  {
+   "start": 752,
+   "end": 760,
+   "type": "MA_DU_AN",
+   "text": "SM24-KHO"
+  },
+  {
+   "start": 784,
+   "end": 794,
+   "type": "MST",
+   "text": "3124298070"
+  },
+  {
+   "start": 861,
+   "end": 877,
+   "type": "HO_TEN",
+   "text": "Nguyễn Kim Hương"
+  }
+ ]
+}

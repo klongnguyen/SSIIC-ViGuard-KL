@@ -1,0 +1,31 @@
+⟦TO_CHUC|CÔNG TY CỔ PHẦN THỰC PHẨM BẢO KHÊ⟧    CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+Số: 37/2024/HĐLĐ    Độc lập - Tự do - Hạnh phúc
+
+HỢP ĐỒNG LAO ĐỘNG
+Căn cứ Bộ luật Lao động số 45/2019/QH14 ngày 20/11/2019;
+Hôm nay, ngày 02 tháng 01 năm 2024, tại trụ sở công ty, chúng tôi gồm:
+
+BÊN A (NGƯỜI SỬ DỤNG LAO ĐỘNG): ⟦TO_CHUC|Công ty Cổ phần Thực phẩm Bảo Khê⟧
+Mã số thuế: ⟦$MST#cty⟧
+Địa chỉ: ⟦DIA_CHI|347/15 Hai Bà Trưng, phường Tân Định, Quận 1, TP. Hồ Chí Minh⟧
+Điện thoại: 028 3511 2304    Email: ⟦EMAIL|nhansu@baokhe.vn⟧
+Đại diện: Ông ⟦HO_TEN|Đoàn Đình Vinh⟧    Chức vụ: Tổng Giám đốc    CCCD số: ⟦$CCCD#gd⟧ (CMND cũ: ⟦$CMND#gd⟧)
+Email người đại diện: ⟦EMAIL|vinhdd@baokhe.vn⟧
+
+BÊN B (NGƯỜI LAO ĐỘNG): Bà ⟦HO_TEN|TRỊNH THANH NGA⟧
+Sinh ngày: 16/05/1975    Quốc tịch: Việt Nam
+Số CMND: ⟦$CMND#nld⟧ cấp ngày 12/05/2010 tại Công an tỉnh Thái Bình
+Địa chỉ thường trú: ⟦DIA_CHI|Thôn Hạ, xã Hòa Phú, huyện Củ Chi, TP. Hồ Chí Minh⟧
+Điện thoại: ⟦$SDT#nld:cham⟧    Email: ⟦EMAIL|ngatt.1996@gmail.com⟧
+
+Điều 1. Công việc, địa điểm làm việc và thời hạn hợp đồng
+- Chức danh chuyên môn: Chuyên viên kế toán tổng hợp.
+- Loại hợp đồng: xác định thời hạn 24 tháng, từ ngày 02/01/2024 đến ngày 01/01/2026.
+Điều 2. Tiền lương và hình thức trả lương
+- Mức lương: 18.500.000 đồng/tháng. Trả bằng chuyển khoản vào tài khoản số ⟦$STK#nld⟧ của chị ⟦HO_TEN|Nga⟧ mở tại Ngân hàng TMCP Quân đội (MB), vào ngày 05 hằng tháng.
+Điều 3. Thời giờ làm việc, nghỉ ngơi: 8 giờ/ngày, 5 ngày/tuần.
+Điều 4. Bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp theo quy định của pháp luật.
+Điều 5. Hợp đồng được lập thành 02 bản có giá trị như nhau, mỗi bên giữ 01 bản.
+
+NGƯỜI LAO ĐỘNG    NGƯỜI SỬ DỤNG LAO ĐỘNG
+⟦HO_TEN|Trịnh Thanh Nga⟧    ⟦HO_TEN|Đoàn Đình Vinh⟧

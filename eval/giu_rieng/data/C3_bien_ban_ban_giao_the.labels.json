@@ -1,0 +1,203 @@
+{
+ "document": "C3_bien_ban_ban_giao_the.txt",
+ "entities": [
+  {
+   "start": 0,
+   "end": 48,
+   "type": "TO_CHUC",
+   "text": "CÔNG TY CỔ PHẦN VẬT LIỆU XÂY DỰNG DIÊN PHÚC VINH"
+  },
+  {
+   "start": 239,
+   "end": 247,
+   "type": "MA_DU_AN",
+   "text": "Hải Đăng"
+  },
+  {
+   "start": 450,
+   "end": 465,
+   "type": "HO_TEN",
+   "text": "Hoàng Công Tuấn"
+  },
+  {
+   "start": 514,
+   "end": 527,
+   "type": "HO_TEN",
+   "text": "Đoàn Thị Châu"
+  },
+  {
+   "start": 601,
+   "end": 608,
+   "type": "MA_DU_AN",
+   "text": "HD25-HQ"
+  },
+  {
+   "start": 689,
+   "end": 704,
+   "type": "HO_TEN",
+   "text": "Nguyễn Bảo Oanh"
+  },
+  {
+   "start": 707,
+   "end": 719,
+   "type": "SDT",
+   "text": "0904 550 501"
+  },
+  {
+   "start": 722,
+   "end": 741,
+   "type": "SO_THE",
+   "text": "5828 7723 6471 2854"
+  },
+  {
+   "start": 759,
+   "end": 773,
+   "type": "HO_TEN",
+   "text": "Quách Thế Hưng"
+  },
+  {
+   "start": 776,
+   "end": 786,
+   "type": "SDT",
+   "text": "0835447839"
+  },
+  {
+   "start": 789,
+   "end": 808,
+   "type": "SO_THE",
+   "text": "5236 8496 3228 4670"
+  },
+  {
+   "start": 826,
+   "end": 842,
+   "type": "HO_TEN",
+   "text": "Trịnh Tường Thoa"
+  },
+  {
+   "start": 845,
+   "end": 857,
+   "type": "SDT",
+   "text": "0339 863 503"
+  },
+  {
+   "start": 860,
+   "end": 879,
+   "type": "SO_THE",
+   "text": "5790 6542 4855 2165"
+  },
+  {
+   "start": 897,
+   "end": 911,
+   "type": "HO_TEN",
+   "text": "Phạm Tuấn Nhân"
+  },
+  {
+   "start": 914,
+   "end": 924,
+   "type": "SDT",
+   "text": "0932167921"
+  },
+  {
+   "start": 927,
+   "end": 946,
+   "type": "SO_THE",
+   "text": "4238 8885 2505 8008"
+  },
+  {
+   "start": 964,
+   "end": 978,
+   "type": "HO_TEN",
+   "text": "Lương Thanh My"
+  },
+  {
+   "start": 981,
+   "end": 993,
+   "type": "SDT",
+   "text": "0371 158 299"
+  },
+  {
+   "start": 996,
+   "end": 1015,
+   "type": "SO_THE",
+   "text": "4278 0459 7026 2541"
+  },
+  {
+   "start": 1033,
+   "end": 1049,
+   "type": "HO_TEN",
+   "text": "Dương Quỳnh Ngọc"
+  },
+  {
+   "start": 1052,
+   "end": 1062,
+   "type": "SDT",
+   "text": "0910123352"
+  },
+  {
+   "start": 1065,
+   "end": 1084,
+   "type": "SO_THE",
+   "text": "5126 3213 6793 6257"
+  },
+  {
+   "start": 1102,
+   "end": 1114,
+   "type": "HO_TEN",
+   "text": "Vũ Ngọc Trâm"
+  },
+  {
+   "start": 1117,
+   "end": 1129,
+   "type": "SDT",
+   "text": "0862 185 635"
+  },
+  {
+   "start": 1132,
+   "end": 1151,
+   "type": "SO_THE",
+   "text": "5797 0847 3274 9072"
+  },
+  {
+   "start": 1169,
+   "end": 1182,
+   "type": "HO_TEN",
+   "text": "Trần Thị Linh"
+  },
+  {
+   "start": 1185,
+   "end": 1195,
+   "type": "SDT",
+   "text": "0562650341"
+  },
+  {
+   "start": 1198,
+   "end": 1217,
+   "type": "SO_THE",
+   "text": "4489 8928 7520 7831"
+  },
+  {
+   "start": 1316,
+   "end": 1324,
+   "type": "MA_DU_AN",
+   "text": "Hải Đăng"
+  },
+  {
+   "start": 1362,
+   "end": 1372,
+   "type": "MST",
+   "text": "3608808029"
+  },
+  {
+   "start": 1448,
+   "end": 1461,
+   "type": "HO_TEN",
+   "text": "Đoàn Thị Châu"
+  },
+  {
+   "start": 1465,
+   "end": 1480,
+   "type": "HO_TEN",
+   "text": "Hoàng Công Tuấn"
+  }
+ ]
+}

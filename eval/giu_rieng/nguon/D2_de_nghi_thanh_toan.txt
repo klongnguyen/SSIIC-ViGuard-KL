@@ -1,0 +1,19 @@
+Đơn vị: ⟦TO_CHUC|CÔNG TY CỔ PHẦN LOGISTICS LŨY VIỆT ĐỨC⟧    Mẫu số 05 - TT
+Mã số thuế: ⟦$MST#cty⟧
+Bộ phận: Ban dự án    (Kèm theo Thông tư số 99/2025/TT-BTC)
+
+GIẤY ĐỀ NGHỊ THANH TOÁN
+Ngày 26 tháng 02 năm 2026
+Kính gửi: Giám đốc
+
+Họ và tên người đề nghị thanh toán: ⟦HO_TEN|Nguyễn Kim Tâm⟧
+Bộ phận (hoặc địa chỉ): Ban dự án ⟦MA_DU_AN|Hải Đăng⟧
+Nội dung thanh toán: Thanh toán chi phí thuê máy chủ tháng 01-02/2026 cho dự án ⟦MA_DU_AN|HD26-CT⟧ của nhà cung cấp ⟦TO_CHUC|Công ty TNHH In ấn Quảng cáo Hạc Đông Hải⟧ (mã số thuế ⟦$MST#ncc⟧).
+Email người đề nghị: ⟦EMAIL|nguyen.tam@luyvietduc-group.vn⟧. Chi phí phân bổ 100% cho dự án ⟦MA_DU_AN|Hải Đăng⟧.
+Số tiền: 47.520.000 đồng    Viết bằng chữ: Bốn mươi bảy triệu năm trăm hai mươi nghìn đồng.
+Thanh toán vào tài khoản nhà cung cấp số ⟦$STK#ncc⟧ tại Ngân hàng TMCP Ngoại thương Việt Nam (Vietcombank) – Chi nhánh Thành Công; hoàn ứng cho người đề nghị vào tài khoản ⟦$STK#dn⟧.
+Các khoản đã trả trước bằng thẻ công ty: thẻ ⟦$SO_THE#t1⟧ (12.000.000 đồng), thẻ ⟦$SO_THE#t2⟧ (8.400.000 đồng), thẻ ⟦$SO_THE#t3⟧ (3.150.000 đồng).
+(Kèm theo 03 chứng từ gốc.)
+
+Người đề nghị thanh toán    Kế toán trưởng    Người duyệt
+⟦HO_TEN|Nguyễn Kim Tâm⟧    ⟦HO_TEN|Văn Văn Hiếu⟧    ⟦HO_TEN|Nguyễn Bảo Lâm⟧

@@ -17,6 +17,8 @@ models/
 # Dữ liệu: chỉ commit dữ liệu giả đã duyệt trong eval/data/
 eval/data/private/
 eval/results/raw/
+# Trang duyệt nhãn sinh tự động từ eval/giu_rieng/nguon
+eval/giu_rieng/duyet.html
 
 # Python
 __pycache__/
@@ -42,6 +44,14 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# Tệp khóa tạm của Microsoft Office
+~$*
+
+# Đề cương nội bộ chứa họ tên, MSSV thật: chỉ giữ ở máy
+docs/bao-cao/DeCuong_ChiTiet_ViGuard.docx
+docs/bao-cao/DeCuong_ChiTiet_ViGuard_DT17.docx
+docs/bao-cao/DeCuong_ChiTiet_ViGuard_DT17.pdf
 
 # Docker
 deploy/data/

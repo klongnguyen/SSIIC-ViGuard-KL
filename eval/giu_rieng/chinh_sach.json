@@ -1,0 +1,5 @@
+{
+ "ghi_chu": "Chính sách phòng ban riêng cho tập giữ riêng: tên mã và mã số dự án KHÁC bộ VL03, để thử cơ chế nhãn tùy biến chứ không thử lại đúng các từ đã biết",
+ "regex": [{"code": "MA_DU_AN", "pattern": "(?:SM|HD)\\d{2}-[A-Z]{2,3}"}],
+ "keywords": [{"code": "MA_DU_AN", "terms": ["Sao Mai", "Hải Đăng"], "fold": true}]
+}

@@ -1,0 +1,26 @@
+CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+Độc lập - Tự do - Hạnh phúc
+
+TỜ KHAI QUYẾT TOÁN THUẾ THU NHẬP CÁ NHÂN
+Mẫu số: 02/QTT-TNCN
+(Áp dụng cho cá nhân cư trú có thu nhập từ tiền lương, tiền công)
+[01] Kỳ tính thuế: Năm 2025    [02] Lần đầu: [X]    [03] Bổ sung lần thứ: ...
+
+[04] Tên người nộp thuế: ⟦HO_TEN|HÀ NGỌC HƯNG⟧
+[05] Mã số thuế: ⟦$MST#p⟧    [05a] Số định danh cá nhân: ⟦$CCCD#p⟧
+[06] Địa chỉ: ⟦DIA_CHI|Tổ 14, thôn Thượng, Xã Mù Cả, Tỉnh Lai Châu⟧
+[09] Điện thoại: ⟦$SDT#p:cach⟧    [10] Email: ⟦EMAIL|ngochung.58@gmail.com⟧
+[11] Tên tổ chức, cá nhân trả thu nhập: ⟦TO_CHUC|Công ty Cổ phần Thương mại Dịch vụ Vân Phát Lộc⟧    [12] Mã số thuế: ⟦$MST#c1⟧
+     Tổ chức trả thu nhập thứ hai trong năm: ⟦TO_CHUC|Công ty TNHH Vật liệu Xây dựng Thịnh Phúc Điền⟧, mã số thuế ⟦$MST#c2⟧
+[13] Tên đại lý thuế (nếu có): ⟦TO_CHUC|Công ty TNHH Vật liệu Xây dựng Phú Diên⟧    [14] Mã số thuế: ⟦$MST#dl⟧
+[15] Hợp đồng đại lý thuế: Số 118/2026/HĐĐL ngày 05/01/2026
+Chỉ tiêu | Mã chỉ tiêu | Số tiền (đồng)
+Tổng thu nhập chịu thuế phát sinh trong kỳ | [22] | 412.650.000
+Tổng số thuế đã khấu trừ | [37] | 31.850.000
+Tổng số thuế đề nghị hoàn | [45] | 4.320.000
+[47] Số tiền thuế đề nghị hoàn vào tài khoản người nộp thuế: 4.320.000; Số tài khoản: ⟦$STK#p⟧; mở tại: Ngân hàng TMCP Công Thương Việt Nam – Chi nhánh Đống Đa
+Tôi cam đoan số liệu khai trên là đúng và chịu trách nhiệm trước pháp luật về số liệu đã khai./.
+
+    Ngày 20 tháng 3 năm 2026
+    NGƯỜI NỘP THUẾ hoặc ĐẠI DIỆN HỢP PHÁP CỦA NGƯỜI NỘP THUẾ
+    ⟦HO_TEN|Hà Ngọc Hưng⟧

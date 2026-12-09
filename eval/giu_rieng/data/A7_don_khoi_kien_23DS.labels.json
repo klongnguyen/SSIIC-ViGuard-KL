@@ -1,0 +1,161 @@
+{
+ "document": "A7_don_khoi_kien_23DS.txt",
+ "entities": [
+  {
+   "start": 346,
+   "end": 356,
+   "type": "HO_TEN",
+   "text": "Lê Anh Sơn"
+  },
+  {
+   "start": 395,
+   "end": 407,
+   "type": "CCCD",
+   "text": "024207013485"
+  },
+  {
+   "start": 417,
+   "end": 475,
+   "type": "DIA_CHI",
+   "text": "Số 154 đường Trần Phú, Phường Lương Văn Tri, Tỉnh Lạng Sơn"
+  },
+  {
+   "start": 491,
+   "end": 506,
+   "type": "SDT",
+   "text": "+84 966 431 914"
+  },
+  {
+   "start": 529,
+   "end": 548,
+   "type": "EMAIL",
+   "text": "leason288@gmail.com"
+  },
+  {
+   "start": 564,
+   "end": 587,
+   "type": "TO_CHUC",
+   "text": "Ngân hàng TMCP Đông Lâm"
+  },
+  {
+   "start": 609,
+   "end": 619,
+   "type": "MST",
+   "text": "0110388385"
+  },
+  {
+   "start": 629,
+   "end": 677,
+   "type": "DIA_CHI",
+   "text": "Tổ 13, thôn Thượng, Xã Linh Hồ, Tỉnh Tuyên Quang"
+  },
+  {
+   "start": 806,
+   "end": 837,
+   "type": "TO_CHUC",
+   "text": "Công ty TNHH Dược phẩm Đông Lũy"
+  },
+  {
+   "start": 850,
+   "end": 860,
+   "type": "MST",
+   "text": "3680314292"
+  },
+  {
+   "start": 870,
+   "end": 920,
+   "type": "DIA_CHI",
+   "text": "394/2 Lê Duẩn, Phường Kinh Bắc, Thành phố Bắc Ninh"
+  },
+  {
+   "start": 938,
+   "end": 953,
+   "type": "HO_TEN",
+   "text": "Nguyễn Quang Tú"
+  },
+  {
+   "start": 969,
+   "end": 979,
+   "type": "SDT",
+   "text": "0385778119"
+  },
+  {
+   "start": 987,
+   "end": 1006,
+   "type": "EMAIL",
+   "text": "tunq@dongluy.com.vn"
+  },
+  {
+   "start": 1085,
+   "end": 1108,
+   "type": "TO_CHUC",
+   "text": "Ngân hàng TMCP Đông Lâm"
+  },
+  {
+   "start": 1170,
+   "end": 1189,
+   "type": "SO_THE",
+   "text": "5093 5877 4911 1350"
+  },
+  {
+   "start": 1274,
+   "end": 1293,
+   "type": "SO_THE",
+   "text": "4261 1805 5438 4400"
+  },
+  {
+   "start": 1382,
+   "end": 1395,
+   "type": "STK",
+   "text": "4770731360014"
+  },
+  {
+   "start": 1446,
+   "end": 1456,
+   "type": "STK",
+   "text": "5387361133"
+  },
+  {
+   "start": 1551,
+   "end": 1570,
+   "type": "SO_THE",
+   "text": "5093 5877 4911 1350"
+  },
+  {
+   "start": 1642,
+   "end": 1658,
+   "type": "HO_TEN",
+   "text": "Nguyễn Minh Linh"
+  },
+  {
+   "start": 1665,
+   "end": 1677,
+   "type": "CCCD",
+   "text": "012200304585"
+  },
+  {
+   "start": 1690,
+   "end": 1726,
+   "type": "DIA_CHI",
+   "text": "Thôn 9, Xã Vĩnh Định, Tỉnh Quảng Trị"
+  },
+  {
+   "start": 1739,
+   "end": 1749,
+   "type": "SDT",
+   "text": "0977374767"
+  },
+  {
+   "start": 1757,
+   "end": 1781,
+   "type": "EMAIL",
+   "text": "linhnm.2000@yahoo.com.vn"
+  },
+  {
+   "start": 1996,
+   "end": 2006,
+   "type": "HO_TEN",
+   "text": "Lê Anh Sơn"
+  }
+ ]
+}

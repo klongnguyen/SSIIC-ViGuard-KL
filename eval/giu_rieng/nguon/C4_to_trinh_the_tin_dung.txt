@@ -1,0 +1,27 @@
+⟦TO_CHUC|CÔNG TY CỔ PHẦN TƯ VẤN ĐẦU TƯ HƯNG MỘC THẠCH⟧    CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+PHÒNG TÀI CHÍNH - KẾ TOÁN    Độc lập - Tự do - Hạnh phúc
+Số: 19/TTr-TCKT    Hà Nội, ngày 14 tháng 4 năm 2026
+
+TỜ TRÌNH
+Về việc đề nghị nâng hạn mức thẻ tín dụng doanh nghiệp cho nhóm dự án
+
+Kính gửi: Tổng Giám đốc
+(Đơn vị: mã số thuế ⟦$MST#cty⟧)
+
+Căn cứ kế hoạch triển khai dự án ⟦MA_DU_AN|Sao Mai⟧ năm 2026; căn cứ Quy chế chi tiêu nội bộ,
+Phòng Tài chính - Kế toán kính trình Tổng Giám đốc xem xét nâng hạn mức thẻ tín dụng doanh nghiệp lên 80.000.000 đồng/tháng cho các nhân sự dự án ⟦MA_DU_AN|Sao Mai⟧ (mã ⟦MA_DU_AN|SM26-TT⟧) sau:
+STT | Họ và tên | Số điện thoại | Email | Số thẻ hiện dùng | Tài khoản lương
+1 | ⟦HO_TEN|Phan Kim Diệp⟧ | ⟦$SDT#n1⟧ | ⟦EMAIL|diep.pk@hungmocthach.vn⟧ | ⟦$SO_THE#n1⟧ | ⟦$STK#n1⟧
+2 | ⟦HO_TEN|Tô Quang Quân⟧ | ⟦$SDT#n2⟧ | ⟦EMAIL|quan.tq@hungmocthach.vn⟧ | ⟦$SO_THE#n2⟧ | ⟦$STK#n2⟧
+3 | ⟦HO_TEN|Tô Phương Liên⟧ | ⟦$SDT#n3:cham⟧ | ⟦EMAIL|lientp@hungmocthach.vn⟧ | ⟦$SO_THE#n3⟧ | ⟦$STK#n3⟧
+4 | ⟦HO_TEN|Nguyễn Hoàng Hưng⟧ | ⟦$SDT#n4⟧ | ⟦EMAIL|nguyen.hung@hungmocthach.vn⟧ | ⟦$SO_THE#n4⟧ | ⟦$STK#n4⟧
+5 | ⟦HO_TEN|Trần Hữu Bình⟧ | ⟦$SDT#n5⟧ | ⟦EMAIL|binhth@hungmocthach.vn⟧ | ⟦$SO_THE#n5⟧ | ⟦$STK#n5⟧
+6 | ⟦HO_TEN|Trần Tường Thoa⟧ | ⟦$SDT#n6⟧ | ⟦EMAIL|tran.thoa@hungmocthach.vn⟧ | ⟦$SO_THE#n6⟧ | ⟦$STK#n6⟧
+7 | ⟦HO_TEN|Văn Diệu Ngân⟧ | ⟦$SDT#n7⟧ | ⟦EMAIL|van.ngan@hungmocthach.vn⟧ | ⟦$SO_THE#n7⟧ | ⟦$STK#n7⟧
+8 | ⟦HO_TEN|Đinh Tường Huyền⟧ | ⟦$SDT#n8⟧ | ⟦EMAIL|dinh.huyen@hungmocthach.vn⟧ | ⟦$SO_THE#n8⟧ | ⟦$STK#n8⟧
+Hạn mức mới áp dụng đến khi kết thúc giai đoạn 1 dự án ⟦MA_DU_AN|SM26-TT⟧. Kính trình Tổng Giám đốc xem xét, phê duyệt./.
+
+Nơi nhận:    TRƯỞNG PHÒNG
+- Như trên;
+- Lưu: VT, TCKT.    ⟦HO_TEN|Hoàng Minh Oanh⟧
+Ý kiến phê duyệt của Tổng Giám đốc: Đồng ý. ⟦HO_TEN|Nguyễn Đình Trung⟧

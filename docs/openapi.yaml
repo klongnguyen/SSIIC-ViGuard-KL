@@ -375,7 +375,7 @@ components:
       properties:
         start: { type: integer, description: "Vị trí ký tự bắt đầu, sau chuẩn hóa NFC" }
         end: { type: integer, description: "Vị trí kết thúc (không tính)" }
-        type: { type: string, examples: [HO_TEN, CCCD, CMND, SDT, EMAIL, MST, STK, SO_THE, DIA_CHI, TO_CHUC] }
+        type: { type: string, examples: [HO_TEN, CCCD, CMND, SDT, EMAIL, MST, STK, SO_THE, HO_CHIEU, BHXH, BHYT, DIA_CHI, TO_CHUC] }
         text: { type: string }
         score: { type: number, default: 1.0 }
         source: { type: string, enum: [regex, gliner, ner, dictionary, user], default: regex }
