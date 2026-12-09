@@ -1,0 +1,20 @@
+⟦TO_CHUC|CÔNG TY TNHH ĐIỆN TỬ VIỄN THÔNG KIM QUỲ⟧    CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+    Độc lập - Tự do - Hạnh phúc
+Số: 41/GGT-HCNS    Đà Nẵng, ngày 21 tháng 10 năm 2024
+
+GIẤY GIỚI THIỆU
+
+⟦TO_CHUC|Công ty TNHH Điện tử Viễn thông Kim Quỳ⟧ trân trọng giới thiệu:
+Ông (bà): ⟦HO_TEN|Phan Khắc Quyết⟧    Số CCCD: ⟦$CCCD#nv⟧    (CMND cũ: ⟦$CMND#nv⟧)
+Liên hệ: ⟦$SDT#nv⟧; ⟦EMAIL|phan.quyet@kimquy.com.vn⟧
+Chức vụ: Kỹ sư triển khai
+Cùng bà: ⟦HO_TEN|Trịnh Bảo Trâm⟧    Số CMND: ⟦$CMND#nv2⟧    Số CCCD: ⟦$CCCD#nv2⟧
+Được cử đến: ⟦TO_CHUC|Công ty Cổ phần Xây dựng và Thương mại Diên Đông Hải⟧
+Về việc: Khảo sát hiện trạng hạ tầng phục vụ dự án ⟦MA_DU_AN|Sao Mai⟧ (mã ⟦MA_DU_AN|SM24-KHO⟧).
+Đề nghị Quý cơ quan tạo điều kiện để ông (bà) có tên ở trên hoàn thành nhiệm vụ.
+Giấy này có giá trị đến hết ngày 31/10/2024. Mọi trao đổi ghi rõ mã ⟦MA_DU_AN|SM24-KHO⟧./.
+
+Mã số thuế đơn vị: ⟦$MST#cty⟧
+Nơi nhận:    GIÁM ĐỐC
+- Như trên;    (Ký, đóng dấu)
+- Lưu: VT.    ⟦HO_TEN|Nguyễn Kim Hương⟧

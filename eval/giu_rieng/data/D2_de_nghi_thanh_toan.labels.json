@@ -1,0 +1,107 @@
+{
+ "document": "D2_de_nghi_thanh_toan.txt",
+ "entities": [
+  {
+   "start": 8,
+   "end": 46,
+   "type": "TO_CHUC",
+   "text": "CÔNG TY CỔ PHẦN LOGISTICS LŨY VIỆT ĐỨC"
+  },
+  {
+   "start": 77,
+   "end": 87,
+   "type": "MST",
+   "text": "3628779016"
+  },
+  {
+   "start": 255,
+   "end": 269,
+   "type": "HO_TEN",
+   "text": "Nguyễn Kim Tâm"
+  },
+  {
+   "start": 304,
+   "end": 312,
+   "type": "MA_DU_AN",
+   "text": "Hải Đăng"
+  },
+  {
+   "start": 393,
+   "end": 400,
+   "type": "MA_DU_AN",
+   "text": "HD26-CT"
+  },
+  {
+   "start": 418,
+   "end": 459,
+   "type": "TO_CHUC",
+   "text": "Công ty TNHH In ấn Quảng cáo Hạc Đông Hải"
+  },
+  {
+   "start": 472,
+   "end": 482,
+   "type": "MST",
+   "text": "4102906640"
+  },
+  {
+   "start": 506,
+   "end": 536,
+   "type": "EMAIL",
+   "text": "nguyen.tam@luyvietduc-group.vn"
+  },
+  {
+   "start": 569,
+   "end": 577,
+   "type": "MA_DU_AN",
+   "text": "Hải Đăng"
+  },
+  {
+   "start": 712,
+   "end": 722,
+   "type": "STK",
+   "text": "2796643077"
+  },
+  {
+   "start": 843,
+   "end": 853,
+   "type": "STK",
+   "text": "3871834524"
+  },
+  {
+   "start": 900,
+   "end": 919,
+   "type": "SO_THE",
+   "text": "5370 3433 8862 4251"
+  },
+  {
+   "start": 943,
+   "end": 962,
+   "type": "SO_THE",
+   "text": "5324 5133 4195 6258"
+  },
+  {
+   "start": 985,
+   "end": 1004,
+   "type": "SO_THE",
+   "text": "4585 4652 5315 3969"
+  },
+  {
+   "start": 1110,
+   "end": 1124,
+   "type": "HO_TEN",
+   "text": "Nguyễn Kim Tâm"
+  },
+  {
+   "start": 1128,
+   "end": 1140,
+   "type": "HO_TEN",
+   "text": "Văn Văn Hiếu"
+  },
+  {
+   "start": 1144,
+   "end": 1158,
+   "type": "HO_TEN",
+   "text": "Nguyễn Bảo Lâm"
+  }
+ ]
+}

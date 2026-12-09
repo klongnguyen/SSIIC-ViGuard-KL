@@ -1,0 +1,257 @@
+{
+ "document": "D3_bang_luong.txt",
+ "entities": [
+  {
+   "start": 8,
+   "end": 52,
+   "type": "TO_CHUC",
+   "text": "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ VĨNH HÒA TÂN"
+  },
+  {
+   "start": 65,
+   "end": 75,
+   "type": "MST",
+   "text": "0423500268"
+  },
+  {
+   "start": 107,
+   "end": 114,
+   "type": "MA_DU_AN",
+   "text": "Sao Mai"
+  },
+  {
+   "start": 361,
+   "end": 375,
+   "type": "HO_TEN",
+   "text": "Nguyễn Duy Huy"
+  },
+  {
+   "start": 378,
+   "end": 390,
+   "type": "CCCD",
+   "text": "037096704155"
+  },
+  {
+   "start": 427,
+   "end": 441,
+   "type": "STK",
+   "text": "47464497917293"
+  },
+  {
+   "start": 446,
+   "end": 460,
+   "type": "HO_TEN",
+   "text": "Châu Minh Linh"
+  },
+  {
+   "start": 463,
+   "end": 475,
+   "type": "CCCD",
+   "text": "033075917838"
+  },
+  {
+   "start": 512,
+   "end": 525,
+   "type": "STK",
+   "text": "8110618963277"
+  },
+  {
+   "start": 530,
+   "end": 544,
+   "type": "HO_TEN",
+   "text": "Kiều Thành Tín"
+  },
+  {
+   "start": 547,
+   "end": 559,
+   "type": "CCCD",
+   "text": "033086129841"
+  },
+  {
+   "start": 600,
+   "end": 613,
+   "type": "STK",
+   "text": "8984386746031"
+  },
+  {
+   "start": 618,
+   "end": 629,
+   "type": "HO_TEN",
+   "text": "HÀ DIỆU HOA"
+  },
+  {
+   "start": 632,
+   "end": 644,
+   "type": "CCCD",
+   "text": "014191882645"
+  },
+  {
+   "start": 685,
+   "end": 695,
+   "type": "STK",
+   "text": "5781135324"
+  },
+  {
+   "start": 700,
+   "end": 716,
+   "type": "HO_TEN",
+   "text": "Nguyễn Quang Tín"
+  },
+  {
+   "start": 719,
+   "end": 731,
+   "type": "CCCD",
+   "text": "093161030611"
+  },
+  {
+   "start": 772,
+   "end": 785,
+   "type": "STK",
+   "text": "4587453425570"
+  },
+  {
+   "start": 790,
+   "end": 807,
+   "type": "HO_TEN",
+   "text": "Nguyễn Tường Ngân"
+  },
+  {
+   "start": 810,
+   "end": 822,
+   "type": "CCCD",
+   "text": "095206596559"
+  },
+  {
+   "start": 863,
+   "end": 873,
+   "type": "STK",
+   "text": "6336306085"
+  },
+  {
+   "start": 878,
+   "end": 891,
+   "type": "HO_TEN",
+   "text": "Phạm Minh Huy"
+  },
+  {
+   "start": 894,
+   "end": 906,
+   "type": "CCCD",
+   "text": "033179470182"
+  },
+  {
+   "start": 947,
+   "end": 961,
+   "type": "STK",
+   "text": "50608933901235"
+  },
+  {
+   "start": 966,
+   "end": 979,
+   "type": "HO_TEN",
+   "text": "Châu Đức Kiên"
+  },
+  {
+   "start": 982,
+   "end": 994,
+   "type": "CCCD",
+   "text": "086185841129"
+  },
+  {
+   "start": 1031,
+   "end": 1043,
+   "type": "STK",
+   "text": "900999682035"
+  },
+  {
+   "start": 1048,
+   "end": 1060,
+   "type": "HO_TEN",
+   "text": "VÕ GIA PHONG"
+  },
+  {
+   "start": 1063,
+   "end": 1075,
+   "type": "CCCD",
+   "text": "072200682732"
+  },
+  {
+   "start": 1116,
+   "end": 1126,
+   "type": "STK",
+   "text": "1950594360"
+  },
+  {
+   "start": 1132,
+   "end": 1143,
+   "type": "HO_TEN",
+   "text": "Tô Quỳnh Vy"
+  },
+  {
+   "start": 1146,
+   "end": 1158,
+   "type": "CCCD",
+   "text": "052185330938"
+  },
+  {
+   "start": 1199,
+   "end": 1211,
+   "type": "STK",
+   "text": "607906334319"
+  },
+  {
+   "start": 1217,
+   "end": 1229,
+   "type": "HO_TEN",
+   "text": "Lâm Hồng Mai"
+  },
+  {
+   "start": 1232,
+   "end": 1244,
+   "type": "CCCD",
+   "text": "027191224180"
+  },
+  {
+   "start": 1285,
+   "end": 1298,
+   "type": "STK",
+   "text": "5120109477867"
+  },
+  {
+   "start": 1304,
+   "end": 1316,
+   "type": "HO_TEN",
+   "text": "Thái Lan Mai"
+  },
+  {
+   "start": 1319,
+   "end": 1331,
+   "type": "CCCD",
+   "text": "030196209146"
+  },
+  {
+   "start": 1372,
+   "end": 1386,
+   "type": "STK",
+   "text": "58945062855031"
+  },
+  {
+   "start": 1530,
+   "end": 1544,
+   "type": "HO_TEN",
+   "text": "Nguyễn Diệu My"
+  },
+  {
+   "start": 1548,
+   "end": 1562,
+   "type": "HO_TEN",
+   "text": "Đoàn Minh Phúc"
+  },
+  {
+   "start": 1566,
+   "end": 1579,
+   "type": "HO_TEN",
+   "text": "Hà Quang Vĩnh"
+  }
+ ]
+}

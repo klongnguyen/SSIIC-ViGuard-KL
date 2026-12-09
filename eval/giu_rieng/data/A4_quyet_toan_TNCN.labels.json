@@ -1,0 +1,89 @@
+{
+ "document": "A4_quyet_toan_TNCN.txt",
+ "entities": [
+  {
+   "start": 295,
+   "end": 307,
+   "type": "HO_TEN",
+   "text": "HÀ NGỌC HƯNG"
+  },
+  {
+   "start": 325,
+   "end": 335,
+   "type": "MST",
+   "text": "0401391618"
+  },
+  {
+   "start": 367,
+   "end": 379,
+   "type": "CCCD",
+   "text": "048204379213"
+  },
+  {
+   "start": 394,
+   "end": 437,
+   "type": "DIA_CHI",
+   "text": "Tổ 14, thôn Thượng, Xã Mù Cả, Tỉnh Lai Châu"
+  },
+  {
+   "start": 455,
+   "end": 467,
+   "type": "SDT",
+   "text": "0945 940 230"
+  },
+  {
+   "start": 483,
+   "end": 504,
+   "type": "EMAIL",
+   "text": "ngochung.58@gmail.com"
+  },
+  {
+   "start": 545,
+   "end": 592,
+   "type": "TO_CHUC",
+   "text": "Công ty Cổ phần Thương mại Dịch vụ Vân Phát Lộc"
+  },
+  {
+   "start": 613,
+   "end": 623,
+   "type": "MST",
+   "text": "3138130536"
+  },
+  {
+   "start": 669,
+   "end": 715,
+   "type": "TO_CHUC",
+   "text": "Công ty TNHH Vật liệu Xây dựng Thịnh Phúc Điền"
+  },
+  {
+   "start": 728,
+   "end": 738,
+   "type": "MST",
+   "text": "0144164182"
+  },
+  {
+   "start": 770,
+   "end": 809,
+   "type": "TO_CHUC",
+   "text": "Công ty TNHH Vật liệu Xây dựng Phú Diên"
+  },
+  {
+   "start": 830,
+   "end": 840,
+   "type": "MST",
+   "text": "0306146503"
+  },
+  {
+   "start": 1181,
+   "end": 1193,
+   "type": "STK",
+   "text": "803912717543"
+  },
+  {
+   "start": 1451,
+   "end": 1463,
+   "type": "HO_TEN",
+   "text": "Hà Ngọc Hưng"
+  }
+ ]
+}

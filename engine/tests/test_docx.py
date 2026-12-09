@@ -151,6 +151,41 @@ def test_hidden_places_are_masked():
     assert 'Target="mailto:[EMAIL_1]"' in rels and 'Target="about:blank"' in rels
 
 
+WPS = 'xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"'
+
+
+def _text_box(choice_text: str, fallback_text: str) -> str:
+    """Hộp chữ như Word ghi: bản DrawingML (mc:Choice) và bản VML dự phòng (mc:Fallback)."""
+    return p(
+        f'<w:r><mc:AlternateContent {WPS}><mc:Choice Requires="wps"><w:drawing><wp:anchor>'
+        f'<wp:docPr id="1" name="Hộp 1" descr="Ảnh {NAME}"/><a:graphic><a:graphicData><wps:wsp><wps:txbx>'
+        f"<w:txbxContent>{p(r(choice_text))}</w:txbxContent></wps:txbx></wps:wsp></a:graphicData></a:graphic>"
+        f'</wp:anchor></w:drawing></mc:Choice><mc:Fallback><w:pict><v:shape alt="Ảnh {NAME}"><v:textbox>'
+        f"<w:txbxContent>{p(r(fallback_text))}</w:txbxContent></v:textbox></v:shape></w:pict></mc:Fallback>"
+        "</mc:AlternateContent></w:r>")
+
+
+def test_text_box_with_fallback_is_read_once_and_both_copies_masked():
+    header = HEAD + f"<w:hdr {NS}>{_text_box('ĐT: ' + PHONE, 'ĐT: ' + PHONE)}</w:hdr>"
+    data = make_docx(p(r("Thân bài")), parts={"word/header1.xml": header})
+    text = docx_text(data)
+    assert text.count(PHONE) == 1 and text.count(NAME) == 1
+    res = mask_docx(data, find)
+    assert_gone(res.content, PHONE, NAME)
+    hdr = members(res.content)["word/header1.xml"].decode()
+    assert hdr.count("[SDT_1]") == 2  # bản chính và bản dự phòng đều có mã
+    assert "mc:Fallback" in hdr
+    # Mở lại bản đã che: vẫn chỉ một lần, vị trí khớp
+    assert docx_text(res.content).count("[SDT_1]") == 1
+
+
+def test_fallback_with_different_hidden_text_is_replaced():
+    data = make_docx(_text_box("Hộp chữ", "Bí mật riêng " + EMAIL))
+    assert EMAIL not in docx_text(data)  # Word mới không hiện bản dự phòng
+    res = mask_docx(data, find)
+    assert_gone(res.content, EMAIL, "Bí mật riêng")
+
+
 def test_tracked_deletions_are_removed_and_insertions_accepted():
     body = p(r("Số cũ: "),
              f'<w:del w:id="1" w:author="{AUTHOR}"><w:r><w:delText>0987654321</w:delText></w:r></w:del>',

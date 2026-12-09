@@ -1,0 +1,113 @@
+{
+ "document": "B3_hop_dong_lao_dong.txt",
+ "entities": [
+  {
+   "start": 0,
+   "end": 33,
+   "type": "TO_CHUC",
+   "text": "CÔNG TY CỔ PHẦN THỰC PHẨM BẢO KHÊ"
+  },
+  {
+   "start": 300,
+   "end": 333,
+   "type": "TO_CHUC",
+   "text": "Công ty Cổ phần Thực phẩm Bảo Khê"
+  },
+  {
+   "start": 346,
+   "end": 356,
+   "type": "MST",
+   "text": "0162996144"
+  },
+  {
+   "start": 366,
+   "end": 427,
+   "type": "DIA_CHI",
+   "text": "347/15 Hai Bà Trưng, phường Tân Định, Quận 1, TP. Hồ Chí Minh"
+  },
+  {
+   "start": 464,
+   "end": 480,
+   "type": "EMAIL",
+   "text": "nhansu@baokhe.vn"
+  },
+  {
+   "start": 495,
+   "end": 509,
+   "type": "HO_TEN",
+   "text": "Đoàn Đình Vinh"
+  },
+  {
+   "start": 548,
+   "end": 560,
+   "type": "CCCD",
+   "text": "031091853103"
+  },
+  {
+   "start": 571,
+   "end": 580,
+   "type": "CMND",
+   "text": "246788474"
+  },
+  {
+   "start": 604,
+   "end": 620,
+   "type": "EMAIL",
+   "text": "vinhdd@baokhe.vn"
+  },
+  {
+   "start": 649,
+   "end": 664,
+   "type": "HO_TEN",
+   "text": "TRỊNH THANH NGA"
+  },
+  {
+   "start": 719,
+   "end": 728,
+   "type": "CMND",
+   "text": "365514038"
+  },
+  {
+   "start": 796,
+   "end": 846,
+   "type": "DIA_CHI",
+   "text": "Thôn Hạ, xã Hòa Phú, huyện Củ Chi, TP. Hồ Chí Minh"
+  },
+  {
+   "start": 859,
+   "end": 871,
+   "type": "SDT",
+   "text": "0898.697.356"
+  },
+  {
+   "start": 882,
+   "end": 902,
+   "type": "EMAIL",
+   "text": "ngatt.1996@gmail.com"
+  },
+  {
+   "start": 1218,
+   "end": 1228,
+   "type": "STK",
+   "text": "2923813629"
+  },
+  {
+   "start": 1237,
+   "end": 1240,
+   "type": "HO_TEN",
+   "text": "Nga"
+  },
+  {
+   "start": 1577,
+   "end": 1592,
+   "type": "HO_TEN",
+   "text": "Trịnh Thanh Nga"
+  },
+  {
+   "start": 1596,
+   "end": 1610,
+   "type": "HO_TEN",
+   "text": "Đoàn Đình Vinh"
+  }
+ ]
+}

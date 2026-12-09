@@ -1,0 +1,143 @@
+{
+ "document": "C5_thong_bao_nhan_su.txt",
+ "entities": [
+  {
+   "start": 0,
+   "end": 40,
+   "type": "TO_CHUC",
+   "text": "CÔNG TY TNHH SẢN XUẤT BAO BÌ HẠC AN ĐIỀN"
+  },
+  {
+   "start": 205,
+   "end": 213,
+   "type": "MA_DU_AN",
+   "text": "Hải Đăng"
+  },
+  {
+   "start": 237,
+   "end": 277,
+   "type": "TO_CHUC",
+   "text": "Công ty TNHH Sản xuất Bao bì Hạc An Điền"
+  },
+  {
+   "start": 303,
+   "end": 311,
+   "type": "MA_DU_AN",
+   "text": "Hải Đăng"
+  },
+  {
+   "start": 316,
+   "end": 323,
+   "type": "MA_DU_AN",
+   "text": "HD26-CT"
+  },
+  {
+   "start": 341,
+   "end": 357,
+   "type": "HO_TEN",
+   "text": "Nguyễn Hoàng Huy"
+  },
+  {
+   "start": 359,
+   "end": 383,
+   "type": "EMAIL",
+   "text": "huynh@hacandien-group.vn"
+  },
+  {
+   "start": 450,
+   "end": 453,
+   "type": "HO_TEN",
+   "text": "Huy"
+  },
+  {
+   "start": 508,
+   "end": 521,
+   "type": "HO_TEN",
+   "text": "Tạ Khánh Châu"
+  },
+  {
+   "start": 523,
+   "end": 549,
+   "type": "EMAIL",
+   "text": "ta.chau@hacandien-group.vn"
+  },
+  {
+   "start": 562,
+   "end": 572,
+   "type": "SDT",
+   "text": "0864505756"
+  },
+  {
+   "start": 652,
+   "end": 656,
+   "type": "HO_TEN",
+   "text": "Châu"
+  },
+  {
+   "start": 673,
+   "end": 692,
+   "type": "SO_THE",
+   "text": "4947 9492 9081 9693"
+  },
+  {
+   "start": 708,
+   "end": 712,
+   "type": "HO_TEN",
+   "text": "Châu"
+  },
+  {
+   "start": 729,
+   "end": 744,
+   "type": "HO_TEN",
+   "text": "Trần Quang Vinh"
+  },
+  {
+   "start": 746,
+   "end": 771,
+   "type": "EMAIL",
+   "text": "vinhtq@hacandien-group.vn"
+  },
+  {
+   "start": 784,
+   "end": 799,
+   "type": "SDT",
+   "text": "+84 336 339 910"
+  },
+  {
+   "start": 832,
+   "end": 847,
+   "type": "HO_TEN",
+   "text": "Nguyễn Kim Trâm"
+  },
+  {
+   "start": 849,
+   "end": 879,
+   "type": "EMAIL",
+   "text": "nguyen.tram@hacandien-group.vn"
+  },
+  {
+   "start": 916,
+   "end": 923,
+   "type": "MA_DU_AN",
+   "text": "HD26-CT"
+  },
+  {
+   "start": 983,
+   "end": 991,
+   "type": "MA_DU_AN",
+   "text": "Hải Đăng"
+  },
+  {
+   "start": 1040,
+   "end": 1050,
+   "type": "MST",
+   "text": "0341533777"
+  },
+  {
+   "start": 1118,
+   "end": 1133,
+   "type": "HO_TEN",
+   "text": "Huỳnh Bảo Thuận"
+  }
+ ]
+}

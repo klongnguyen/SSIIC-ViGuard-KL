@@ -1,0 +1,23 @@
+CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+Độc lập - Tự do - Hạnh phúc
+
+TỜ KHAI ĐĂNG KÝ THUẾ
+Mẫu số: 05-ĐK-TCT (Ban hành kèm theo Thông tư số 86/2024/TT-BTC)
+Dùng cho cá nhân không kinh doanh
+Kính gửi: Thuế cơ sở 3 Thành phố Hà Nội
+
+1. Tên người nộp thuế: ⟦HO_TEN|LÊ NGỌC PHONG⟧
+2. Ngày sinh: 13/04/1986    3. Giới tính: Nam    4. Quốc tịch: Việt Nam
+5. Số định danh cá nhân: ⟦$CCCD#p⟧
+6. Địa chỉ nơi đăng ký thường trú: ⟦DIA_CHI|Tổ 15, thôn Hạ, Xã Thạnh An, Thành phố Hồ Chí Minh⟧
+7. Địa chỉ nơi ở hiện tại: Số nhà, đường phố, thôn, xóm: ⟦DIA_CHI|Thôn 7⟧; Phường/Xã: Xã Long Hưng; Tỉnh/Thành phố: Tỉnh Đồng Tháp
+8. Điện thoại liên hệ: ⟦$SDT#p⟧    Email: ⟦EMAIL|phongln.2002@gmail.com⟧
+9. Thông tin về cơ quan chi trả thu nhập:
+   Tên cơ quan: ⟦TO_CHUC|Công ty TNHH Giải pháp Phần mềm Tùng Hải Minh⟧    Mã số thuế: ⟦$MST#cty⟧
+   Địa chỉ cơ quan chi trả thu nhập: ⟦DIA_CHI|Số 23 ngõ 291 phố Võ Văn Kiệt, Phường Dĩ An, Thành phố Hồ Chí Minh⟧
+10. Giấy tờ kèm theo: bản sao thẻ căn cước.
+Tôi cam đoan những nội dung kê khai là đúng và chịu trách nhiệm trước pháp luật về những nội dung đã khai.
+
+    Ngày 12 tháng 8 năm 2025
+    NGƯỜI NỘP THUẾ
+    ⟦HO_TEN|Lê Ngọc Phong⟧

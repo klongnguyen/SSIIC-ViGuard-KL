@@ -12,7 +12,8 @@ from pathlib import Path
 R = json.loads((Path(__file__).resolve().parent / "results" / "ket_qua.json").read_text(encoding="utf-8"))
 TEN_LOAI = {"HO_TEN": "Họ tên", "TO_CHUC": "Tổ chức", "DIA_CHI": "Địa chỉ", "EMAIL": "Email", "SDT": "Số điện thoại",
             "CCCD": "CCCD", "CMND": "CMND", "MST": "Mã số thuế", "STK": "Số tài khoản", "SO_THE": "Số thẻ",
-            "MA_DU_AN": "Mã dự án (nhãn phòng)"}
+            "MA_DU_AN": "Mã dự án (nhãn phòng)", "HO_CHIEU": "Số hộ chiếu", "BHXH": "Mã số BHXH",
+            "BHYT": "Số thẻ BHYT"}
 
 
 def pct(x: float) -> str:

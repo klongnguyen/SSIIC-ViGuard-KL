@@ -1,0 +1,17 @@
+⟦TO_CHUC|CÔNG TY TNHH SẢN XUẤT BAO BÌ HẠC AN ĐIỀN⟧    CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+    Độc lập - Tự do - Hạnh phúc
+Số: 23/TB-HCNS    Cần Thơ, ngày 02 tháng 6 năm 2026
+
+THÔNG BÁO
+Về việc thay đổi nhân sự dự án ⟦MA_DU_AN|Hải Đăng⟧
+
+Kể từ ngày 08/6/2026, ⟦TO_CHUC|Công ty TNHH Sản xuất Bao bì Hạc An Điền⟧ điều chỉnh nhân sự dự án ⟦MA_DU_AN|Hải Đăng⟧ (mã ⟦MA_DU_AN|HD26-CT⟧) như sau:
+1. Ông ⟦HO_TEN|Nguyễn Hoàng Huy⟧ (⟦EMAIL|huynh@hacandien-group.vn⟧) thôi giữ vị trí Trưởng nhóm phát triển để nhận nhiệm vụ mới. Anh ⟦HO_TEN|Huy⟧ bàn giao toàn bộ tài liệu trước ngày 07/6/2026.
+2. Bà ⟦HO_TEN|Tạ Khánh Châu⟧ (⟦EMAIL|ta.chau@hacandien-group.vn⟧, điện thoại ⟦$SDT#moi⟧) giữ vị trí Trưởng nhóm phát triển. Mọi yêu cầu kỹ thuật gửi trực tiếp cho chị ⟦HO_TEN|Châu⟧. Thẻ công ty số ⟦$SO_THE#moi⟧ chuyển cho chị ⟦HO_TEN|Châu⟧ quản lý.
+3. Ông ⟦HO_TEN|Trần Quang Vinh⟧ (⟦EMAIL|vinhtq@hacandien-group.vn⟧, điện thoại ⟦$SDT#pm:quocte⟧) tiếp tục làm quản lý dự án; bà ⟦HO_TEN|Nguyễn Kim Trâm⟧ (⟦EMAIL|nguyen.tram@hacandien-group.vn⟧) phụ trách kiểm thử.
+Tài liệu dự án ⟦MA_DU_AN|HD26-CT⟧ chỉ chia sẻ trong nhóm, không gửi ra ngoài công ty; tên mã ⟦MA_DU_AN|Hải Đăng⟧ không dùng trong email gửi đối tác.
+Mã số thuế: ⟦$MST#cty⟧
+
+Nơi nhận:    GIÁM ĐỐC
+- Các thành viên dự án;
+- Lưu: VT, HCNS.    ⟦HO_TEN|Huỳnh Bảo Thuận⟧

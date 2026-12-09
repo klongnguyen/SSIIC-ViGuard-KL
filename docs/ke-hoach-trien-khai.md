@@ -2,6 +2,8 @@
 
 Nguồn: Chương 4 (Bảng 4.1) và Chương 6 (Bảng 6.1, 6.2, 6.3) của báo cáo đề xuất, cùng các mã việc đã ghi trong code khung.
 
+Tiến độ đối chiếu ngày **09/12/2026** ở [tien-do.md](tien-do.md). Q16 và sửa hộp chữ Word nằm trên `fix/docx-hop-chu-trung`, chưa gộp vào `dev`; image Docker chưa build lại. Từ 07/12 trưởng nhóm phụ trách toàn bộ Vòng Loại với công cụ AI hỗ trợ; các cột TV1–TV3 dưới đây giữ chuyên môn ban đầu và nhu cầu duyệt độc lập.
+
 - **TV1**: AI và nhận diện (`engine/`, `eval/`)
 - **TV2**: Backend, CSDL, triển khai (`backend/`, `deploy/`)
 - **TV3**: Frontend, dữ liệu, sản phẩm (`web/`, `extension/`, báo cáo, slide)
@@ -29,10 +31,10 @@ Nguồn: Chương 4 (Bảng 4.1) và Chương 6 (Bảng 6.1, 6.2, 6.3) của bá
 
 | Mã | Việc | Phụ trách | Hạn | Tiêu chí xong | Trạng thái |
 |---|---|---|---|---|---|
-| VL01* | Chạy thử 4 mô hình (gliner_multi-v2.1, gliner_multi_pii-v1, GLiNER2 của AITeamUIT, NER của NlpHUST) trên tài liệu mẫu; thử cách đặt tên nhãn và ngưỡng 0,40–0,55 | TV1 | 06/12 | Bảng so sánh Recall/độ trễ, chọn được mô hình và ngưỡng cho từng nhãn | Chưa làm |
+| VL01* | Chạy thử 4 mô hình (gliner_multi-v2.1, gliner_multi_pii-v1, GLiNER2 của AITeamUIT, NER của NlpHUST) trên tài liệu mẫu; thử cách đặt tên nhãn và ngưỡng 0,40–0,55 | TV1 | 06/12 | Bảng so sánh Recall/độ trễ, chọn được mô hình và ngưỡng cho từng nhãn | Đang làm: đã chọn gliner_multi-v2.1, có đối chứng hai mô hình GLiNER ở VL19; GLiNER2 không nạp được, NlpHUST/underthesea chưa đo đầy đủ; Q13 còn mở |
 | VL02 | Chốt ERD (7 bảng, Mục 3.5), `docs/openapi.yaml`, `engine/viguard_engine/entities.py` | Trưởng nhóm duyệt (07/12) | 06/12 | Trưởng nhóm duyệt (đổi 07/12 theo phân công mới; TV1, TV2 góp ý nếu muốn) | **Xong (07/12)**: 7 bảng + migration 0001, 0002; openapi khớp API đang chạy. Giữ nguyên hai bảng khôi phục (`anonymization_sessions`, `encrypted_mappings`): Vòng Loại không ghi dữ liệu vào (H2), mở lại khi phát triển khôi phục (CK08) |
 | VL03 | Soạn 10 tài liệu mẫu (khoảng 150 thực thể) và tệp `.labels.json` | TV3 (TV1 gán nhãn chéo) | 10/12 | 10 cặp `.txt` + `.labels.json` trong `eval/data/` | **Xong (07/12)**, trưởng nhóm (Claude soạn): 12 tài liệu, 3.392 từ, 204 thực thể, 11 loại; bản .txt, .docx, đáp án (`eval/`). Gán nhãn chéo ở CK10 |
-| VL04* | Chốt đề tài với giảng viên; ký phiếu duyệt nội bộ; lập lịch thi cuối kỳ của từng người | Trưởng nhóm | 06/12 | GV duyệt; lịch bận của 3 người có trong nhóm chat | Chưa làm |
+| VL04* | Chốt đề tài với giảng viên; ký phiếu duyệt nội bộ; lập lịch thi cuối kỳ của từng người | Trưởng nhóm | 06/12 | GV duyệt; lịch bận của 3 người có trong nhóm chat | Đã có đề cương; chưa có xác nhận GVHD, C2 và lịch bận trong ngữ cảnh |
 
 **Điều kiện sang GĐ1:** hợp đồng API và `entities.py` đã gộp vào `dev`; đã chọn mô hình.
 
@@ -43,7 +45,7 @@ Nguồn: Chương 4 (Bảng 4.1) và Chương 6 (Bảng 6.1, 6.2, 6.3) của bá
 | VL05 | Lược đồ PostgreSQL theo ERD, migration, kết nối từ backend | TV2 | 08/12 | Bảng tạo được bằng một lệnh; backend đọc/ghi được | Xong 06/12 (PR #3) |
 | VL06 | Khởi tạo `web/` (Vite + React + Tailwind), định tuyến, màn hình đăng nhập | Trưởng nhóm (Claude làm) | 08/12 | `npm run dev` chạy, gọi được `/api/auth/login` | Xong 07/12: Vite 8 + React 19 + Tailwind 4, đăng nhập, vé chỉ trong bộ nhớ, tự đăng xuất khi hết hạn |
 | VL07 | Regex CCCD (mã tỉnh, chữ số thứ 4), STK theo từ khóa ngữ cảnh | TV1 | 08/12 | Test cho trường hợp hợp lệ và dãy 12 số giả CCCD | Xong 06/12 (PR #3) |
-| VL08* | Nộp đơn đăng ký dự thi | Trưởng nhóm | **08/12, 23:59** | Có email/xác nhận của BTC | Chưa làm |
+| VL08* | Nộp đơn đăng ký dự thi | Trưởng nhóm | **08/12, 23:59** | Có email/xác nhận của BTC | Chưa xác nhận đã nộp; hạn theo kế hoạch đã qua (kiểm tra 09/12) |
 | VL09 | Chuẩn hóa NFC, mở rộng viết tắt (P., Q., TP.), GLiNER, cắt đoạn gối đầu, giải quyết xung đột | TV1 | 10/12 | `detect()` trả họ tên, tổ chức, địa chỉ, nhãn tùy biến; có test | Xong 06/12 (PR #3) |
 | VL10 | Chạy suy luận trong threadpool, nạp mô hình một lần khi khởi động | TV2 | 08/12 | Hai yêu cầu đồng thời không chặn server | Xong 06/12 (PR #3) |
 
@@ -70,19 +72,20 @@ Q4–Q10 và các thuật toán mã hóa M1–M7 được chốt ngày 05/12/202
 | Q12 | Thông tin đăng ký và công khai repo | Gom họ tên, MSSV, lớp, khoa, trường, email, SĐT của 3 người và thông tin GVHD trước 07/12. Hồ sơ cần liên kết mã nguồn; repo đang công khai, nhóm quyết định giữ hay chuyển riêng tư | VL08 | |
 | Q14 | Hướng sản phẩm: có khôi phục giá trị gốc không? | Xem [phuong-an-huong-a.md](phuong-an-huong-a.md) | VL12, VL17, CK05, CK08, CK11 | Chốt **A** (07/12): che một chiều, xuất bản che, không khôi phục; tiện ích Chrome và khôi phục để Chung kết. H1 a, H2 a, H3 a (07/12). Làm xong che và xuất tài liệu rồi mới tới giai đoạn LLM |
 | Q15 | Web tập trung hay ứng dụng trên máy? | c: lai, máy trạm xử lý tài liệu, máy chủ quản trị chỉ giữ chính sách và nhật ký số lượng; xem [phuong-an-nen-tang.md](phuong-an-nen-tang.md) | VL06, VL18, CK17 | Chốt **c, g1** (07/12): Vòng Loại chạy cùng một máy, giao diện trong trình duyệt; tách máy chủ quản trị và tệp cài đặt ở Beta |
+| Q16 | Nhận số hộ chiếu, mã BHXH, số thẻ BHYT | Xem [phuong-an-ho-chieu-bhxh.md](phuong-an-ho-chieu-bhxh.md) | VL07, VL11, VL14, VL19 | Chốt **b** (09/12), đã triển khai trên `fix/docx-hop-chu-trung`: nhận theo nhãn và cột bảng chữ (cả STK/CMND), 27 test mới; chờ gộp và build lại image. Bảng Word nhiều cột chưa hỗ trợ đầy đủ; giới hạn tính độc lập của tập giữ riêng ở `eval/giu_rieng/README.md` |
 
 ## GĐ2. MVP (09/12 – 10/12)
 
 | Mã | Việc | Phụ trách | Hạn | Tiêu chí xong | Trạng thái |
 |---|---|---|---|---|---|
 | VL11 | Màn hình quét: dán văn bản/tải .docx, tô sáng theo loại, bỏ chọn thực thể bắt dư | Trưởng nhóm (Claude làm) | 10/12 | Ảnh chụp màn hình với tài liệu mẫu | Xong 07/12: dán văn bản hoặc tải .docx, tô sáng, bỏ chọn, bôi đen để tự che chỗ bị sót; ảnh trong `ViGuard-tai-nguyen/anh-demo/` |
-| VL12* | Tích hợp đầu cuối engine ↔ backend ↔ web: quét → che → xuất (sao chép, tải tệp) (Q14) | Trưởng nhóm (Claude làm) | 10/12 | Chạy hết luồng trên 3 tài liệu mẫu, không lỗi | Phần backend xong 07/12: `/api/files/scan`, `/api/files` (.docx), chạy thử trong Docker với GLiNER; còn phần web |
-| VL13 | Chính sách: thêm/sửa nhãn bí mật, quét lại áp dụng ngay | TV2 (Claude làm, TV2 duyệt; C8 = a) | 10/12 | Thêm nhãn "Mã dự án mật" rồi quét lại thì nhãn mới được bắt | Backend xong 07/12 theo D1 a (RE2), D2 g (từ khóa, không dấu), D3 c (bản nháp → quét thử → áp dụng); đạt tiêu chí cả khi không có GLiNER (nhờ ví dụ). Còn màn hình quản trị ở VL06 |
+| VL12* | Tích hợp đầu cuối engine ↔ backend ↔ web: quét → che → xuất (sao chép, tải tệp) (Q14) | Trưởng nhóm (Claude làm) | 10/12 | Chạy hết luồng trên 3 tài liệu mẫu, không lỗi | Xong 07/12: backend và web, sao chép/tải .txt/.docx; demo đầu cuối trên Edge với GLiNER thật đã qua, gộp qua PR #9/#11 |
+| VL13 | Chính sách: thêm/sửa nhãn bí mật, quét lại áp dụng ngay | TV2 (Claude làm, TV2 duyệt; C8 = a) | 10/12 | Thêm nhãn "Mã dự án mật" rồi quét lại thì nhãn mới được bắt | Xong backend và web 07/12 theo D1 a (RE2), D2 g (từ khóa, không dấu), D3 c (bản nháp → quét thử → áp dụng); demo thêm nhãn rồi quét đã qua, đã gộp. Còn nhu cầu TV2 duyệt độc lập |
 | VL14 | Xử lý .docx: đoạn văn, bảng, đầu/chân trang, gộp run bị tách | Trưởng nhóm (Claude làm) | 10/12 | Tệp xuất ra giữ bố cục; thực thể vắt qua nhiều run vẫn được thay | Xong 07/12 (`engine/viguard_engine/docx_mask.py`): thêm hộp chữ, chú thích, bình luận, thay đổi được theo dõi, liên kết, chữ thay thế, siêu dữ liệu; từ chối macro, đối tượng nhúng, biểu đồ; Word mở lại được |
 | VL15 | Đăng nhập JWT, nhật ký thao tác cơ bản | TV2 (Claude làm, TV2 duyệt; C8 = a) | 10/12 | Không có token thì bị từ chối; mỗi lần quét ghi một dòng nhật ký | Xong 06/12, chờ TV2 duyệt (thêm chuỗi HMAC của M3 sớm hơn CK09) |
 | VL16 | Màn hình quản trị chính sách: thêm, sửa, bật/tắt nhãn | Trưởng nhóm (Claude làm) | 10/12 | Ảnh chụp màn hình | Xong 07/12: bản nháp, thêm/sửa/xóa/bật tắt nhãn, cảnh báo tự kiểm, quét thử, áp dụng |
 | VL17 | Màn hình so sánh: văn bản gốc (tô sáng) và bản đã che, nút sao chép/tải về (Q14) | Trưởng nhóm (Claude làm) | 10/12 | Ảnh chụp màn hình với một hợp đồng mẫu | Xong 07/12: so sánh bản gốc và bản che, sao chép, tải .txt, tải .docx đã che |
-| VL18 | Docker Compose đủ db + api + web, chạy ngoại tuyến, mô hình gắn chỉ đọc (không đóng gói vào image) | Trưởng nhóm (Claude làm) | 10/12 | Tắt Wi-Fi, `docker compose up` trên máy demo vẫn chạy hết luồng | Xong 07/12: db + api + web (nginx, http://127.0.0.1:8080); api đã thử chạy không mạng, cả cụm chưa thử tắt Wi-Fi (làm ở VL21); kịch bản demo tự động `web/e2e/demo.mjs` chạy hết không lỗi |
+| VL18 | Docker Compose đủ db + api + web, chạy ngoại tuyến, mô hình gắn chỉ đọc (không đóng gói vào image) | Trưởng nhóm (Claude làm) | 10/12 | Tắt Wi-Fi, `docker compose up` trên máy demo vẫn chạy hết luồng | Đang làm: có db + api + web từ 07/12; API đã thử không mạng, demo tự động đã qua. Còn tổng duyệt cả cụm khi tắt Wi-Fi ở VL21; image chưa có sửa hộp chữ Word và Q16 (09/12) |
 
 **Điều kiện sang GĐ3:** MVP chạy ngoại tuyến trên máy demo. Nếu trễ, cắt theo Bảng 6.3: chỉ giữ văn bản + .docx, bỏ mã hóa và phân quyền đầy đủ.
 
@@ -91,7 +94,7 @@ Q4–Q10 và các thuật toán mã hóa M1–M7 được chốt ngày 05/12/202
 | Mã | Việc | Phụ trách | Hạn | Tiêu chí xong | Trạng thái |
 |---|---|---|---|---|---|
 | VL19 | `eval/metrics.py`: Precision, Recall, F2 theo từng loại; độ trễ, RAM trên 10 tài liệu | TV1 | 11/12 | Bảng kết quả trong `eval/results/`, ghi cấu hình máy | **Xong lần đo 1 (07/12)**: ViGuard F2 0,889, che kín 90,2%; so sánh 6 cấu hình, dò ngưỡng, độ bền, độ trễ (`docs/ket-qua-danh-gia.md`). Cải tiến sau này đo trên tập giữ riêng |
-| VL20* | Báo cáo ngắn, slide, video demo dự phòng | TV3 (cả nhóm duyệt) | 11/12 | Đủ hồ sơ theo thể lệ | Chưa làm |
+| VL20* | Báo cáo ngắn, slide, video demo dự phòng | Trưởng nhóm (AI hỗ trợ; cả nhóm duyệt) | 11/12 | Đủ hồ sơ theo thể lệ | Đang chuẩn bị: có báo cáo đề xuất v2, tờ giới thiệu, đề cương và tổng quan nghiên cứu; chưa hoàn tất báo cáo ngắn, slide, video dự phòng |
 | VL21* | Tổng duyệt demo trên máy thi, không Internet | Cả nhóm | 11/12 | Chạy trọn kịch bản trong thời gian quy định | Chưa làm |
 
 **12/12: Thi Vòng Loại.**
@@ -107,9 +110,9 @@ Q4–Q10 và các thuật toán mã hóa M1–M7 được chốt ngày 05/12/202
 | CK05 | Mã hóa bảng ánh xạ AES-256-GCM (khóa phiên bọc bởi KEK), tự hủy sau 24 giờ. Chỉ cần khi làm CK08 hoặc CK11 (Q14) | TV2 | Bản sao CSDL không đọc được giá trị gốc; phiên hết hạn thì bị xóa | Chưa làm |
 | CK06 | PDF có lớp chữ: che xóa vĩnh viễn bằng PyMuPDF | TV1 | Không trích lại được chữ đã che | Chưa làm |
 | CK07 | Kết hợp mô hình NER tiếng Việt + GLiNER, từ điển họ, danh mục hành chính (cũ và mới 2025), mẫu ngữ cảnh | TV1 | Recall nhóm phi cấu trúc tăng so với VL19 | Chưa làm |
-| CK09 | Nhật ký kiểm toán dạng chuỗi băm | TV2 | Sửa/xóa một dòng ở giữa thì hàm kiểm tra báo đứt chuỗi | Chưa làm |
+| CK09 | Nhật ký kiểm toán dạng chuỗi băm | TV2 | Sửa/xóa một dòng ở giữa thì hàm kiểm tra báo đứt chuỗi | Đã làm sớm phần HMAC-SHA256 ở VL15; còn nghiệm thu phạm vi Chung kết |
 | CK11 | LLM Gateway `/v1/chat/completions` tương thích OpenAI, áp chính sách theo khóa API. Cần khôi phục, xếp cùng nhóm CK08 (Q14) | TV2 | Client OpenAI chỉ đổi `base_url` là chạy qua bộ lọc | Chưa làm |
-| CK13 | Chính sách theo phòng ban, danh sách loại trừ, lưu phản hồi bắt dư/bỏ sót | TV2 (API) + TV3 (giao diện) | Hai phòng ban cho kết quả quét khác nhau | Chưa làm |
+| CK13 | Chính sách theo phòng ban, danh sách loại trừ, lưu phản hồi bắt dư/bỏ sót | TV2 (API) + TV3 (giao diện) | Hai phòng ban cho kết quả quét khác nhau | Đã có chính sách cơ bản theo dept_id ở VL13; danh sách loại trừ và lưu phản hồi chưa làm |
 | CK15* | Xuất GLiNER sang ONNX INT8 | TV1 | Độ trễ giảm, Recall không giảm quá mức đã thống nhất | Chưa làm |
 
 **Mốc: Bản Beta.** Xem lưu ý về ngày ở cuối tài liệu.

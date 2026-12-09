@@ -1,0 +1,203 @@
+{
+ "document": "B2_danh_sach_thanh_vien.txt",
+ "entities": [
+  {
+   "start": 170,
+   "end": 208,
+   "type": "TO_CHUC",
+   "text": "CÔNG TY TNHH TƯ VẤN ĐẦU TƯ MỘC GIA HÒA"
+  },
+  {
+   "start": 418,
+   "end": 429,
+   "type": "HO_TEN",
+   "text": "Võ Lan Hằng"
+  },
+  {
+   "start": 468,
+   "end": 508,
+   "type": "DIA_CHI",
+   "text": "Ấp Bình An, Xã Vĩnh Trạch, Tỉnh An Giang"
+  },
+  {
+   "start": 511,
+   "end": 523,
+   "type": "CCCD",
+   "text": "025073184954"
+  },
+  {
+   "start": 547,
+   "end": 558,
+   "type": "HO_TEN",
+   "text": "Lý Đình Lộc"
+  },
+  {
+   "start": 598,
+   "end": 649,
+   "type": "DIA_CHI",
+   "text": "Tổ 19, thôn Trung, Xã Thanh Sơn, Thành phố Đồng Nai"
+  },
+  {
+   "start": 652,
+   "end": 664,
+   "type": "CCCD",
+   "text": "001163034864"
+  },
+  {
+   "start": 689,
+   "end": 726,
+   "type": "TO_CHUC",
+   "text": "CÔNG TY CỔ PHẦN THỰC PHẨM LAM SƠN LÂM"
+  },
+  {
+   "start": 757,
+   "end": 768,
+   "type": "HO_TEN",
+   "text": "Lý Thu Loan"
+  },
+  {
+   "start": 789,
+   "end": 826,
+   "type": "DIA_CHI",
+   "text": "Thôn 6, Xã Quới Thiện, Tỉnh Vĩnh Long"
+  },
+  {
+   "start": 833,
+   "end": 843,
+   "type": "MST",
+   "text": "0163509643"
+  },
+  {
+   "start": 868,
+   "end": 881,
+   "type": "HO_TEN",
+   "text": "Phan Hoài Ánh"
+  },
+  {
+   "start": 920,
+   "end": 962,
+   "type": "DIA_CHI",
+   "text": "Tổ 2, thôn Hạ, Xã Núa Ngam, Tỉnh Điện Biên"
+  },
+  {
+   "start": 965,
+   "end": 980,
+   "type": "CCCD",
+   "text": "020 204 342 820"
+  },
+  {
+   "start": 1005,
+   "end": 1050,
+   "type": "TO_CHUC",
+   "text": "CÔNG TY CỔ PHẦN ĐIỆN TỬ VIỄN THÔNG TẢO NGUYÊN"
+  },
+  {
+   "start": 1081,
+   "end": 1095,
+   "type": "HO_TEN",
+   "text": "Huỳnh Duy Hưng"
+  },
+  {
+   "start": 1116,
+   "end": 1163,
+   "type": "DIA_CHI",
+   "text": "Thôn 12, Xã Phú Hoà Đông, Thành phố Hồ Chí Minh"
+  },
+  {
+   "start": 1170,
+   "end": 1180,
+   "type": "MST",
+   "text": "0391947300"
+  },
+  {
+   "start": 1205,
+   "end": 1216,
+   "type": "HO_TEN",
+   "text": "LÝ BẢO HIỀN"
+  },
+  {
+   "start": 1255,
+   "end": 1323,
+   "type": "DIA_CHI",
+   "text": "Tầng 6, tòa nhà số 150 Võ Văn Kiệt, Phường Nghĩa Lộ, Tỉnh Quảng Ngãi"
+  },
+  {
+   "start": 1326,
+   "end": 1338,
+   "type": "CCCD",
+   "text": "044190955777"
+  },
+  {
+   "start": 1362,
+   "end": 1405,
+   "type": "TO_CHUC",
+   "text": "CÔNG TY CỔ PHẦN KỸ THUẬT CƠ ĐIỆN PHONG ĐỈNH"
+  },
+  {
+   "start": 1436,
+   "end": 1448,
+   "type": "HO_TEN",
+   "text": "Hồ Lan Trang"
+  },
+  {
+   "start": 1469,
+   "end": 1509,
+   "type": "DIA_CHI",
+   "text": "Tổ 13, thôn Hạ, Xã Cao Sơn, Tỉnh Lào Cai"
+  },
+  {
+   "start": 1516,
+   "end": 1526,
+   "type": "MST",
+   "text": "3616588916"
+  },
+  {
+   "start": 1551,
+   "end": 1567,
+   "type": "HO_TEN",
+   "text": "Nguyễn Minh Oanh"
+  },
+  {
+   "start": 1606,
+   "end": 1650,
+   "type": "DIA_CHI",
+   "text": "Tổ 7, thôn Đông, Xã Đăk Plô, Tỉnh Quảng Ngãi"
+  },
+  {
+   "start": 1653,
+   "end": 1668,
+   "type": "CCCD",
+   "text": "015 063 950 353"
+  },
+  {
+   "start": 1693,
+   "end": 1737,
+   "type": "TO_CHUC",
+   "text": "CÔNG TY CỔ PHẦN KỸ THUẬT CƠ ĐIỆN LŨY SƠN LÂM"
+  },
+  {
+   "start": 1768,
+   "end": 1786,
+   "type": "HO_TEN",
+   "text": "Nguyễn Trọng Thắng"
+  },
+  {
+   "start": 1807,
+   "end": 1859,
+   "type": "DIA_CHI",
+   "text": "205/58 Lê Duẩn, Phường An Lạc, Thành phố Hồ Chí Minh"
+  },
+  {
+   "start": 1866,
+   "end": 1876,
+   "type": "MST",
+   "text": "0349122948"
+  },
+  {
+   "start": 1994,
+   "end": 2010,
+   "type": "HO_TEN",
+   "text": "Lương Trọng Hùng"
+  }
+ ]
+}

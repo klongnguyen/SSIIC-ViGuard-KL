@@ -1,0 +1,95 @@
+{
+ "document": "B5_hoa_don_GTGT.txt",
+ "entities": [
+  {
+   "start": 190,
+   "end": 231,
+   "type": "TO_CHUC",
+   "text": "CÔNG TY CỔ PHẦN THIẾT BỊ Y TẾ AN LẠC HƯNG"
+  },
+  {
+   "start": 244,
+   "end": 254,
+   "type": "MST",
+   "text": "3664678165"
+  },
+  {
+   "start": 289,
+   "end": 303,
+   "type": "MST",
+   "text": "3664678165-001"
+  },
+  {
+   "start": 313,
+   "end": 345,
+   "type": "DIA_CHI",
+   "text": "Thôn 9, Xã Tường Hạ, Tỉnh Sơn La"
+  },
+  {
+   "start": 382,
+   "end": 401,
+   "type": "EMAIL",
+   "text": "hoadon@anlachung.vn"
+  },
+  {
+   "start": 416,
+   "end": 426,
+   "type": "STK",
+   "text": "9483865503"
+  },
+  {
+   "start": 503,
+   "end": 516,
+   "type": "HO_TEN",
+   "text": "Bùi Đức Cường"
+  },
+  {
+   "start": 529,
+   "end": 575,
+   "type": "TO_CHUC",
+   "text": "Công ty TNHH Công nghệ Thông tin Quỳ Phúc Vinh"
+  },
+  {
+   "start": 588,
+   "end": 598,
+   "type": "MST",
+   "text": "0311775095"
+  },
+  {
+   "start": 608,
+   "end": 647,
+   "type": "DIA_CHI",
+   "text": "Ấp Mỹ Lợi, Xã Long Thuận, Tỉnh Tây Ninh"
+  },
+  {
+   "start": 673,
+   "end": 683,
+   "type": "SDT",
+   "text": "0396056347"
+  },
+  {
+   "start": 707,
+   "end": 737,
+   "type": "EMAIL",
+   "text": "bui.cuong@quyphucvinh-group.vn"
+  },
+  {
+   "start": 783,
+   "end": 797,
+   "type": "STK",
+   "text": "84952740254897"
+  },
+  {
+   "start": 822,
+   "end": 841,
+   "type": "SO_THE",
+   "text": "4521 8741 4169 4281"
+  },
+  {
+   "start": 1273,
+   "end": 1314,
+   "type": "TO_CHUC",
+   "text": "CÔNG TY CỔ PHẦN THIẾT BỊ Y TẾ AN LẠC HƯNG"
+  }
+ ]
+}

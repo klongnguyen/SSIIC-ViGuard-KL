@@ -31,7 +31,8 @@ sys.path.insert(0, str(ROOT.parent / "engine"))
 from viguard_engine import validators as v  # noqa: E402
 
 MARK = re.compile(r"⟦(\$?)([A-Z_]+)(?:\|([^⟧]*)|#(\w+)(?::(\w+))?)⟧")
-TYPES = {"HO_TEN", "TO_CHUC", "DIA_CHI", "EMAIL", "SDT", "CCCD", "CMND", "MST", "STK", "SO_THE", "MA_DU_AN"}
+TYPES = {"HO_TEN", "TO_CHUC", "DIA_CHI", "EMAIL", "SDT", "CCCD", "CMND", "MST", "STK", "SO_THE", "MA_DU_AN",
+         "HO_CHIEU", "BHXH", "BHYT"}
 
 _PROVINCES = sorted(v.CCCD_PROVINCE_CODES)
 _MOBILE = ("090", "091", "093", "094", "096", "097", "098", "086", "088", "089", "070", "076", "077", "079",
@@ -69,9 +70,16 @@ def _gen(kind: str, rng: random.Random) -> str:
                 d = int(ch) * (2 if i % 2 else 1)
                 total += d - 9 if d > 9 else d
             value = body + str((10 - total % 10) % 10)
+        elif kind == "HO_CHIEU":
+            value = rng.choice("BCKN") + _digits(rng, 7)
+        elif kind == "BHXH":
+            value = rng.choice(("01", "31", "48", "79", "92")) + _digits(rng, 8)
+        elif kind == "BHYT":
+            value = (rng.choice(("DN", "HC", "GD", "HT", "CN")) + str(rng.randint(1, 5))
+                     + rng.choice(("01", "31", "48", "79", "92")) + _digits(rng, 10))
         else:
             raise ValueError(f"Không sinh được loại {kind}")
-        if not v.is_dummy_number(value):
+        if not v.is_dummy_number(value.lstrip("BCKNDHGTCAZ")):
             return value
 
 

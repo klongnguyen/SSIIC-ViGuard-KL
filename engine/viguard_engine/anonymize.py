@@ -18,7 +18,7 @@ _REDACTED = "[DA_CHE]"
 _PLACEHOLDER = re.compile(r"\[([A-Z][A-Z0-9_]*_\d+)\]")
 
 # Loại chỉ gồm chữ số: "0912.345.678" và "0912345678" là cùng một số, nhận cùng một mã (Mục 3.4.4)
-_NUMERIC_TYPES = frozenset({"SDT", "CCCD", "CMND", "MST", "SO_THE", "STK"})
+_NUMERIC_TYPES = frozenset({"SDT", "CCCD", "CMND", "MST", "SO_THE", "STK", "BHXH"})
 
 
 def _key(e: Entity) -> tuple[str, str]:

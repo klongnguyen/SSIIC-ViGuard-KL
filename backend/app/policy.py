@@ -31,7 +31,7 @@ from . import db
 
 # Mã loại có sẵn của engine: nhãn tùy biến không được trùng, để không ghi đè nhận diện mặc định
 BUILTIN_CODES = frozenset({"HO_TEN", "TO_CHUC", "DIA_CHI", "CCCD", "CMND", "SDT", "EMAIL", "MST", "STK", "SO_THE",
-                           "DA_CHE"})
+                           "HO_CHIEU", "BHXH", "BHYT", "DA_CHE"})
 CODE_MAX = 40  # còn chỗ cho hậu tố _<số> trong mã giữ chỗ
 MAX_RULES = 50
 MAX_EXAMPLES = 2000      # mỗi nhãn (D2 = g: nhập hàng loạt)

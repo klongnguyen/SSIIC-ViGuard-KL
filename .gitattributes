@@ -7,3 +7,7 @@ eval/data/*.txt text eol=lf
 eval/data/*.json text eol=lf
 eval/nguon/*.txt text eol=lf
 eval/data/*.docx binary
+eval/giu_rieng/nguon/*.txt text eol=lf
+eval/giu_rieng/data/*.txt text eol=lf
+eval/giu_rieng/data/*.json text eol=lf
+eval/giu_rieng/data/*.docx binary

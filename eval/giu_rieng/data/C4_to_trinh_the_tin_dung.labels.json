@@ -1,0 +1,293 @@
+{
+ "document": "C4_to_trinh_the_tin_dung.txt",
+ "entities": [
+  {
+   "start": 0,
+   "end": 44,
+   "type": "TO_CHUC",
+   "text": "CÔNG TY CỔ PHẦN TƯ VẤN ĐẦU TƯ HƯNG MỘC THẠCH"
+  },
+  {
+   "start": 317,
+   "end": 327,
+   "type": "MST",
+   "text": "0334817834"
+  },
+  {
+   "start": 363,
+   "end": 370,
+   "type": "MA_DU_AN",
+   "text": "Sao Mai"
+  },
+  {
+   "start": 559,
+   "end": 566,
+   "type": "MA_DU_AN",
+   "text": "Sao Mai"
+  },
+  {
+   "start": 571,
+   "end": 578,
+   "type": "MA_DU_AN",
+   "text": "SM26-TT"
+  },
+  {
+   "start": 666,
+   "end": 679,
+   "type": "HO_TEN",
+   "text": "Phan Kim Diệp"
+  },
+  {
+   "start": 682,
+   "end": 692,
+   "type": "SDT",
+   "text": "0328966791"
+  },
+  {
+   "start": 695,
+   "end": 718,
+   "type": "EMAIL",
+   "text": "diep.pk@hungmocthach.vn"
+  },
+  {
+   "start": 721,
+   "end": 740,
+   "type": "SO_THE",
+   "text": "4275 7992 4531 9568"
+  },
+  {
+   "start": 743,
+   "end": 755,
+   "type": "STK",
+   "text": "140182174450"
+  },
+  {
+   "start": 760,
+   "end": 773,
+   "type": "HO_TEN",
+   "text": "Tô Quang Quân"
+  },
+  {
+   "start": 776,
+   "end": 786,
+   "type": "SDT",
+   "text": "0832090500"
+  },
+  {
+   "start": 789,
+   "end": 812,
+   "type": "EMAIL",
+   "text": "quan.tq@hungmocthach.vn"
+  },
+  {
+   "start": 815,
+   "end": 834,
+   "type": "SO_THE",
+   "text": "5785 8523 2715 0763"
+  },
+  {
+   "start": 837,
+   "end": 847,
+   "type": "STK",
+   "text": "3528197560"
+  },
+  {
+   "start": 852,
+   "end": 866,
+   "type": "HO_TEN",
+   "text": "Tô Phương Liên"
+  },
+  {
+   "start": 869,
+   "end": 881,
+   "type": "SDT",
+   "text": "0963.752.044"
+  },
+  {
+   "start": 884,
+   "end": 906,
+   "type": "EMAIL",
+   "text": "lientp@hungmocthach.vn"
+  },
+  {
+   "start": 909,
+   "end": 928,
+   "type": "SO_THE",
+   "text": "5450 7969 5602 8689"
+  },
+  {
+   "start": 931,
+   "end": 944,
+   "type": "STK",
+   "text": "4549833172559"
+  },
+  {
+   "start": 949,
+   "end": 966,
+   "type": "HO_TEN",
+   "text": "Nguyễn Hoàng Hưng"
+  },
+  {
+   "start": 969,
+   "end": 979,
+   "type": "SDT",
+   "text": "0322354666"
+  },
+  {
+   "start": 982,
+   "end": 1009,
+   "type": "EMAIL",
+   "text": "nguyen.hung@hungmocthach.vn"
+  },
+  {
+   "start": 1012,
+   "end": 1031,
+   "type": "SO_THE",
+   "text": "5379 0316 0526 1160"
+  },
+  {
+   "start": 1034,
+   "end": 1048,
+   "type": "STK",
+   "text": "79643568081638"
+  },
+  {
+   "start": 1053,
+   "end": 1066,
+   "type": "HO_TEN",
+   "text": "Trần Hữu Bình"
+  },
+  {
+   "start": 1069,
+   "end": 1079,
+   "type": "SDT",
+   "text": "0777800764"
+  },
+  {
+   "start": 1082,
+   "end": 1104,
+   "type": "EMAIL",
+   "text": "binhth@hungmocthach.vn"
+  },
+  {
+   "start": 1107,
+   "end": 1126,
+   "type": "SO_THE",
+   "text": "5657 8606 1414 3305"
+  },
+  {
+   "start": 1129,
+   "end": 1143,
+   "type": "STK",
+   "text": "90000792602768"
+  },
+  {
+   "start": 1148,
+   "end": 1163,
+   "type": "HO_TEN",
+   "text": "Trần Tường Thoa"
+  },
+  {
+   "start": 1166,
+   "end": 1176,
+   "type": "SDT",
+   "text": "0898307539"
+  },
+  {
+   "start": 1179,
+   "end": 1204,
+   "type": "EMAIL",
+   "text": "tran.thoa@hungmocthach.vn"
+  },
+  {
+   "start": 1207,
+   "end": 1226,
+   "type": "SO_THE",
+   "text": "4873 1385 7805 7253"
+  },
+  {
+   "start": 1229,
+   "end": 1239,
+   "type": "STK",
+   "text": "2273316920"
+  },
+  {
+   "start": 1244,
+   "end": 1257,
+   "type": "HO_TEN",
+   "text": "Văn Diệu Ngân"
+  },
+  {
+   "start": 1260,
+   "end": 1270,
+   "type": "SDT",
+   "text": "0890336799"
+  },
+  {
+   "start": 1273,
+   "end": 1297,
+   "type": "EMAIL",
+   "text": "van.ngan@hungmocthach.vn"
+  },
+  {
+   "start": 1300,
+   "end": 1319,
+   "type": "SO_THE",
+   "text": "4766 7679 3717 9794"
+  },
+  {
+   "start": 1322,
+   "end": 1332,
+   "type": "STK",
+   "text": "6882646683"
+  },
+  {
+   "start": 1337,
+   "end": 1353,
+   "type": "HO_TEN",
+   "text": "Đinh Tường Huyền"
+  },
+  {
+   "start": 1356,
+   "end": 1366,
+   "type": "SDT",
+   "text": "0765885593"
+  },
+  {
+   "start": 1369,
+   "end": 1395,
+   "type": "EMAIL",
+   "text": "dinh.huyen@hungmocthach.vn"
+  },
+  {
+   "start": 1398,
+   "end": 1417,
+   "type": "SO_THE",
+   "text": "4628 2335 4424 1160"
+  },
+  {
+   "start": 1420,
+   "end": 1433,
+   "type": "STK",
+   "text": "8969518239326"
+  },
+  {
+   "start": 1489,
+   "end": 1496,
+   "type": "MA_DU_AN",
+   "text": "SM26-TT"
+  },
+  {
+   "start": 1604,
+   "end": 1619,
+   "type": "HO_TEN",
+   "text": "Hoàng Minh Oanh"
+  },
+  {
+   "start": 1664,
+   "end": 1681,
+   "type": "HO_TEN",
+   "text": "Nguyễn Đình Trung"
+  }
+ ]
+}

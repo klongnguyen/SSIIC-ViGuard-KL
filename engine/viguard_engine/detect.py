@@ -2,6 +2,7 @@
 
 Hai nguồn kết quả:
   - Regex có kiểm tra hợp lệ (việc VL07): email, số di động, MST, CCCD, CMND, số thẻ, số tài khoản.
+  - Theo nhãn trường và tiêu đề cột (Q16, labeled_ids.py): số hộ chiếu, mã số BHXH, số thẻ BHYT.
   - Mô hình (việc VL09, ner.py): họ tên, tổ chức, địa chỉ, nhãn tùy biến. Chỉ chạy khi có truyền mô hình.
 Việc còn lại:
   - CK07: kết hợp mô hình NER tiếng Việt, từ điển, mẫu ngữ cảnh
@@ -15,6 +16,7 @@ from dataclasses import dataclass
 from typing import Any, Callable
 
 from .address import detect_labeled_addresses
+from .labeled_ids import detect_labeled_ids
 from .org import detect_company_names
 from .custom import detect_keywords, detect_regex_rules
 from .entities import Entity, EntitySource
@@ -60,7 +62,9 @@ _RULES: list[_Rule] = [
 # vừa đúng chữ số kiểm tra của MST, khoảng 9% số di động rơi vào trường hợp này),
 # loại có từ khóa ngữ cảnh gần hơn thắng; nếu không có, xét theo thứ hạng bên dưới.
 # CCCD xếp trên SO_THE: thẻ thanh toán 12 số rất hiếm, và "thẻ căn cước" chứa cả hai từ khóa.
-_TYPE_RANK = {"EMAIL": 7, "CCCD": 6, "CMND": 5, "STK": 4, "SO_THE": 3, "SDT": 2, "MST": 1}
+# BHYT, hộ chiếu có hình dạng riêng; BHXH (dãy số) xếp trên MST, STK: 10 số có nhãn BHXH thì là mã BHXH
+_TYPE_RANK = {"EMAIL": 9, "BHYT": 8, "HO_CHIEU": 8, "CCCD": 6, "CMND": 5, "BHXH": 4.5, "STK": 4, "SO_THE": 3,
+              "SDT": 2, "MST": 1}
 
 _BANKS = (
     "ngân hàng", "ngan hang", "bank", "vietcombank", "vcb", "vietinbank", "bidv", "agribank",
@@ -80,6 +84,10 @@ _CONTEXT_KEYWORDS: dict[str, tuple[str, ...]] = {
     "SO_THE": ("số thẻ", "so the", "thẻ", "card", "visa", "mastercard", "jcb"),
     "STK": ("stk", "số tài khoản", "so tai khoan", "tài khoản số", "tài khoản", "tk", "số tk", "account")
     + _BANKS,
+    # Chỉ dùng để xếp ưu tiên khi chồng lấn; luật nhận các loại này nằm ở labeled_ids.py
+    "HO_CHIEU": ("hộ chiếu", "ho chieu", "passport"),
+    "BHXH": ("bhxh", "bảo hiểm xã hội", "bao hiem xa hoi", "sổ bảo hiểm", "social insurance"),
+    "BHYT": ("bhyt", "bảo hiểm y tế", "bao hiem y te", "health insurance"),
 }
 # Từ khóa đứng SAU thực thể: "0123456789 tại Vietcombank"
 _CONTEXT_KEYWORDS_AFTER: dict[str, tuple[str, ...]] = {"STK": _BANKS}
@@ -210,7 +218,8 @@ def detect(text: str, policy: dict[str, Any] | None = None, model: Any | None = 
     policy = policy or {}
     # Địa chỉ sau nhãn ("Địa chỉ:", "Address:") và tên doanh nghiệp có loại hình pháp lý: bắt bằng quy tắc,
     # thắng các mảnh mô hình bắt được và không phụ thuộc điểm của mô hình
-    entities = _detect_regex(text) + detect_labeled_addresses(text) + detect_company_names(text)
+    entities = (_detect_regex(text) + detect_labeled_ids(text) + detect_labeled_addresses(text)
+                + detect_company_names(text))
     if policy.get("regex"):
         entities += detect_regex_rules(text, policy["regex"])
     if policy.get("keywords"):

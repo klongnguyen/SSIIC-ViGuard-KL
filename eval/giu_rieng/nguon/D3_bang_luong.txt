@@ -1,0 +1,26 @@
+Đơn vị: ⟦TO_CHUC|CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ VĨNH HÒA TÂN⟧
+Mã số thuế: ⟦$MST#cty⟧
+Bộ phận: Kỹ thuật - nhóm dự án ⟦MA_DU_AN|Sao Mai⟧
+(Mẫu tham khảo, Thông tư số 99/2025/TT-BTC)
+
+BẢNG THANH TOÁN TIỀN LƯƠNG
+Tháng 02 năm 2026    Số: BL-02/2026
+
+STT | Họ và tên | Số định danh cá nhân | Lương thực tế | Các khoản khấu trừ (BHXH, BHYT, BHTN) | Thực lĩnh | Số tài khoản nhận lương
+1 | ⟦HO_TEN|Nguyễn Duy Huy⟧ | ⟦$CCCD#n1⟧ | 9.200.000 | 966.000 | 8.234.000 | ⟦$STK#n1⟧
+2 | ⟦HO_TEN|Châu Minh Linh⟧ | ⟦$CCCD#n2⟧ | 9.200.000 | 966.000 | 8.234.000 | ⟦$STK#n2⟧
+3 | ⟦HO_TEN|Kiều Thành Tín⟧ | ⟦$CCCD#n3⟧ | 17.300.000 | 1.816.500 | 15.483.500 | ⟦$STK#n3⟧
+4 | ⟦HO_TEN|HÀ DIỆU HOA⟧ | ⟦$CCCD#n4⟧ | 17.300.000 | 1.816.500 | 15.483.500 | ⟦$STK#n4⟧
+5 | ⟦HO_TEN|Nguyễn Quang Tín⟧ | ⟦$CCCD#n5⟧ | 11.500.000 | 1.207.500 | 10.292.500 | ⟦$STK#n5⟧
+6 | ⟦HO_TEN|Nguyễn Tường Ngân⟧ | ⟦$CCCD#n6⟧ | 11.500.000 | 1.207.500 | 10.292.500 | ⟦$STK#n6⟧
+7 | ⟦HO_TEN|Phạm Minh Huy⟧ | ⟦$CCCD#n7⟧ | 11.500.000 | 1.207.500 | 10.292.500 | ⟦$STK#n7⟧
+8 | ⟦HO_TEN|Châu Đức Kiên⟧ | ⟦$CCCD#n8⟧ | 9.200.000 | 966.000 | 8.234.000 | ⟦$STK#n8⟧
+9 | ⟦HO_TEN|VÕ GIA PHONG⟧ | ⟦$CCCD#n9⟧ | 11.500.000 | 1.207.500 | 10.292.500 | ⟦$STK#n9⟧
+10 | ⟦HO_TEN|Tô Quỳnh Vy⟧ | ⟦$CCCD#n10⟧ | 22.000.000 | 2.310.000 | 19.690.000 | ⟦$STK#n10⟧
+11 | ⟦HO_TEN|Lâm Hồng Mai⟧ | ⟦$CCCD#n11⟧ | 22.000.000 | 2.310.000 | 19.690.000 | ⟦$STK#n11⟧
+12 | ⟦HO_TEN|Thái Lan Mai⟧ | ⟦$CCCD#n12⟧ | 11.500.000 | 1.207.500 | 10.292.500 | ⟦$STK#n12⟧
+Tổng cộng số tiền (viết bằng chữ): theo bảng kê chi tiết đính kèm.
+
+    Ngày 28 tháng 02 năm 2026
+Người lập biểu    Kế toán trưởng    Giám đốc
+⟦HO_TEN|Nguyễn Diệu My⟧    ⟦HO_TEN|Đoàn Minh Phúc⟧    ⟦HO_TEN|Hà Quang Vĩnh⟧

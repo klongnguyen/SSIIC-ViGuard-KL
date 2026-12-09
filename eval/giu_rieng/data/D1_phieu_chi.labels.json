@@ -1,0 +1,101 @@
+{
+ "document": "D1_phieu_chi.txt",
+ "entities": [
+  {
+   "start": 8,
+   "end": 51,
+   "type": "TO_CHUC",
+   "text": "CÔNG TY TNHH VẬT LIỆU XÂY DỰNG ĐIỀN GIA HÒA"
+  },
+  {
+   "start": 79,
+   "end": 124,
+   "type": "DIA_CHI",
+   "text": "Tổ 1, thôn Hạ, Xã Khâm Đức, Thành phố Đà Nẵng"
+  },
+  {
+   "start": 137,
+   "end": 147,
+   "type": "MST",
+   "text": "0303919963"
+  },
+  {
+   "start": 308,
+   "end": 322,
+   "type": "HO_TEN",
+   "text": "Huỳnh Thế Phúc"
+  },
+  {
+   "start": 332,
+   "end": 385,
+   "type": "DIA_CHI",
+   "text": "Ấp Phú Thạnh, Phường Lái Thiêu, Thành phố Hồ Chí Minh"
+  },
+  {
+   "start": 451,
+   "end": 458,
+   "type": "MA_DU_AN",
+   "text": "SM26-TT"
+  },
+  {
+   "start": 569,
+   "end": 583,
+   "type": "STK",
+   "text": "57196309508041"
+  },
+  {
+   "start": 634,
+   "end": 653,
+   "type": "SO_THE",
+   "text": "4122 3732 8429 1024"
+  },
+  {
+   "start": 682,
+   "end": 701,
+   "type": "SO_THE",
+   "text": "4191 2420 5309 9049"
+  },
+  {
+   "start": 726,
+   "end": 745,
+   "type": "SO_THE",
+   "text": "4664 8929 7370 4959"
+  },
+  {
+   "start": 775,
+   "end": 782,
+   "type": "MA_DU_AN",
+   "text": "Sao Mai"
+  },
+  {
+   "start": 911,
+   "end": 926,
+   "type": "HO_TEN",
+   "text": "Quách Khánh Ánh"
+  },
+  {
+   "start": 930,
+   "end": 941,
+   "type": "HO_TEN",
+   "text": "Võ Thế Vĩnh"
+  },
+  {
+   "start": 945,
+   "end": 960,
+   "type": "HO_TEN",
+   "text": "Nguyễn Kim Ngọc"
+  },
+  {
+   "start": 964,
+   "end": 979,
+   "type": "HO_TEN",
+   "text": "Nguyễn Kim Ngọc"
+  },
+  {
+   "start": 983,
+   "end": 997,
+   "type": "HO_TEN",
+   "text": "Huỳnh Thế Phúc"
+  }
+ ]
+}

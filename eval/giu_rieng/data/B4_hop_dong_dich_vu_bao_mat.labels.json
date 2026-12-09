@@ -1,0 +1,173 @@
+{
+ "document": "B4_hop_dong_dich_vu_bao_mat.txt",
+ "entities": [
+  {
+   "start": 292,
+   "end": 335,
+   "type": "TO_CHUC",
+   "text": "CÔNG TY CỔ PHẦN THIẾT BỊ Y TẾ CÁT TƯỜNG VÂN"
+  },
+  {
+   "start": 348,
+   "end": 358,
+   "type": "MST",
+   "text": "3131138455"
+  },
+  {
+   "start": 371,
+   "end": 432,
+   "type": "DIA_CHI",
+   "text": "421/38 Hai Bà Trưng, phường Tân Định, Quận 1, TP. Hồ Chí Minh"
+  },
+  {
+   "start": 444,
+   "end": 458,
+   "type": "STK",
+   "text": "71855514098678"
+  },
+  {
+   "start": 525,
+   "end": 541,
+   "type": "HO_TEN",
+   "text": "Hoàng Minh Trung"
+  },
+  {
+   "start": 561,
+   "end": 570,
+   "type": "CMND",
+   "text": "184661336"
+  },
+  {
+   "start": 583,
+   "end": 593,
+   "type": "SDT",
+   "text": "0903266510"
+  },
+  {
+   "start": 604,
+   "end": 631,
+   "type": "EMAIL",
+   "text": "trung.hm@cattuongvan.com.vn"
+  },
+  {
+   "start": 663,
+   "end": 707,
+   "type": "TO_CHUC",
+   "text": "Công ty TNHH Điện tử Viễn thông Quế Lâm Phát"
+  },
+  {
+   "start": 720,
+   "end": 734,
+   "type": "MST",
+   "text": "0366083505-001"
+  },
+  {
+   "start": 747,
+   "end": 812,
+   "type": "DIA_CHI",
+   "text": "Số 25 ngõ 191 Hàm Nghi, phường Thạc Gián, quận Thanh Khê, Đà Nẵng"
+  },
+  {
+   "start": 824,
+   "end": 834,
+   "type": "STK",
+   "text": "8707353767"
+  },
+  {
+   "start": 897,
+   "end": 909,
+   "type": "HO_TEN",
+   "text": "Hồ Diệu Hạnh"
+  },
+  {
+   "start": 933,
+   "end": 942,
+   "type": "CMND",
+   "text": "277499823"
+  },
+  {
+   "start": 955,
+   "end": 967,
+   "type": "SDT",
+   "text": "0763 700 366"
+  },
+  {
+   "start": 978,
+   "end": 1002,
+   "type": "EMAIL",
+   "text": "hanhhd@quelamphat.com.vn"
+  },
+  {
+   "start": 1078,
+   "end": 1085,
+   "type": "MA_DU_AN",
+   "text": "Sao Mai"
+  },
+  {
+   "start": 1097,
+   "end": 1105,
+   "type": "MA_DU_AN",
+   "text": "SM24-KHO"
+  },
+  {
+   "start": 1294,
+   "end": 1313,
+   "type": "SO_THE",
+   "text": "4846 6296 1603 3946"
+  },
+  {
+   "start": 1473,
+   "end": 1480,
+   "type": "MA_DU_AN",
+   "text": "Sao Mai"
+  },
+  {
+   "start": 1574,
+   "end": 1591,
+   "type": "HO_TEN",
+   "text": "Nguyễn Quang Kiên"
+  },
+  {
+   "start": 1601,
+   "end": 1610,
+   "type": "CMND",
+   "text": "240161431"
+  },
+  {
+   "start": 1623,
+   "end": 1638,
+   "type": "SDT",
+   "text": "+84 338 262 399"
+  },
+  {
+   "start": 1665,
+   "end": 1669,
+   "type": "HO_TEN",
+   "text": "Kiên"
+  },
+  {
+   "start": 1691,
+   "end": 1699,
+   "type": "MA_DU_AN",
+   "text": "SM24-KHO"
+  },
+  {
+   "start": 1732,
+   "end": 1740,
+   "type": "MA_DU_AN",
+   "text": "SM24-KHO"
+  },
+  {
+   "start": 1863,
+   "end": 1879,
+   "type": "HO_TEN",
+   "text": "Hoàng Minh Trung"
+  },
+  {
+   "start": 1883,
+   "end": 1895,
+   "type": "HO_TEN",
+   "text": "Hồ Diệu Hạnh"
+  }
+ ]
+}

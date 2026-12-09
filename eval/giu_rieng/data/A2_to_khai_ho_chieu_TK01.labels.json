@@ -1,0 +1,89 @@
+{
+ "document": "A2_to_khai_ho_chieu_TK01.txt",
+ "entities": [
+  {
+   "start": 188,
+   "end": 202,
+   "type": "HO_TEN",
+   "text": "PHAN THỊ HƯƠNG"
+  },
+  {
+   "start": 317,
+   "end": 332,
+   "type": "CCCD",
+   "text": "002 207 085 124"
+  },
+  {
+   "start": 390,
+   "end": 399,
+   "type": "CMND",
+   "text": "244166124"
+  },
+  {
+   "start": 457,
+   "end": 469,
+   "type": "SDT",
+   "text": "0769.426.849"
+  },
+  {
+   "start": 480,
+   "end": 502,
+   "type": "EMAIL",
+   "text": "huong.phan88@gmail.com"
+  },
+  {
+   "start": 534,
+   "end": 592,
+   "type": "DIA_CHI",
+   "text": "314/40 Lê Văn Thọ, phường 12, quận Gò Vấp, TP. Hồ Chí Minh"
+  },
+  {
+   "start": 621,
+   "end": 679,
+   "type": "DIA_CHI",
+   "text": "Số 72 Nam Kỳ Khởi Nghĩa, phường 7, quận 3, TP. Hồ Chí Minh"
+  },
+  {
+   "start": 755,
+   "end": 801,
+   "type": "TO_CHUC",
+   "text": "Công ty Cổ phần Kỹ thuật Cơ điện Hồng Lĩnh Sơn"
+  },
+  {
+   "start": 803,
+   "end": 871,
+   "type": "DIA_CHI",
+   "text": "Số 17 ngõ 172 Hai Bà Trưng, phường Tân Định, Quận 1, TP. Hồ Chí Minh"
+  },
+  {
+   "start": 901,
+   "end": 915,
+   "type": "HO_TEN",
+   "text": "Trịnh Đức Vĩnh"
+  },
+  {
+   "start": 969,
+   "end": 984,
+   "type": "HO_TEN",
+   "text": "Trịnh Minh Xuân"
+  },
+  {
+   "start": 1044,
+   "end": 1056,
+   "type": "HO_TEN",
+   "text": "Tô Đình Hiếu"
+  },
+  {
+   "start": 1131,
+   "end": 1139,
+   "type": "HO_CHIEU",
+   "text": "N5884952"
+  },
+  {
+   "start": 1377,
+   "end": 1391,
+   "type": "HO_TEN",
+   "text": "Phan Thị Hương"
+  }
+ ]
+}

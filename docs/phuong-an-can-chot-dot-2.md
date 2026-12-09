@@ -1,5 +1,7 @@
 # Tiến độ dự án và các điểm cần chốt, đợt 2 (06/12/2026)
 
+> Phần tiến độ dưới đây là ảnh chụp ngày 06/12. Xem [tien-do.md](tien-do.md) để biết trạng thái hiện hành; phần phương án C1–C9 vẫn dùng làm tài liệu tham chiếu quyết định.
+
 Tài liệu gồm hai phần:
 - **Phần 1. Tiến độ theo pipeline:** dự án đang ở đâu trên chuỗi giai đoạn GĐ0 → GĐ7, việc nào xong, việc nào đang chặn.
 - **Phần 2. Các điểm cần chốt (C1–C9):** những gì còn mở, xếp theo độ gấp, mỗi mục có phương án, ưu/nhược điểm và đề xuất.

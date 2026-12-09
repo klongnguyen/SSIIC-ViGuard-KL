@@ -1,0 +1,28 @@
+⟦TO_CHUC|CÔNG TY CỔ PHẦN VẬT LIỆU XÂY DỰNG DIÊN PHÚC VINH⟧    CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+    Độc lập - Tự do - Hạnh phúc
+Số: 07/BB-TCKT    TP. Hồ Chí Minh, ngày 05 tháng 3 năm 2026
+
+BIÊN BẢN
+Bàn giao thẻ thanh toán công ty cho nhân sự dự án ⟦MA_DU_AN|Hải Đăng⟧
+
+Thời gian bắt đầu: 9 giờ 00 phút, ngày 05/3/2026
+Địa điểm: Phòng họp tầng 6, trụ sở công ty
+Thành phần tham dự: Phòng Tài chính - Kế toán và các thành viên dự án có tên dưới đây
+Chủ trì (chủ tọa): Ông ⟦HO_TEN|Hoàng Công Tuấn⟧, Kế toán trưởng
+Thư ký (người ghi biên bản): Bà ⟦HO_TEN|Đoàn Thị Châu⟧
+Nội dung: Bàn giao thẻ ghi nợ mang tên công ty để chi phí công tác dự án ⟦MA_DU_AN|HD25-HQ⟧:
+STT | Họ và tên người nhận | Số điện thoại | Số thẻ | Hạn mức (đồng/tháng)
+1 | ⟦HO_TEN|Nguyễn Bảo Oanh⟧ | ⟦$SDT#n1:cach⟧ | ⟦$SO_THE#n1⟧ | 50.000.000
+2 | ⟦HO_TEN|Quách Thế Hưng⟧ | ⟦$SDT#n2⟧ | ⟦$SO_THE#n2⟧ | 50.000.000
+3 | ⟦HO_TEN|Trịnh Tường Thoa⟧ | ⟦$SDT#n3:cach⟧ | ⟦$SO_THE#n3⟧ | 50.000.000
+4 | ⟦HO_TEN|Phạm Tuấn Nhân⟧ | ⟦$SDT#n4⟧ | ⟦$SO_THE#n4⟧ | 50.000.000
+5 | ⟦HO_TEN|Lương Thanh My⟧ | ⟦$SDT#n5:cach⟧ | ⟦$SO_THE#n5⟧ | 50.000.000
+6 | ⟦HO_TEN|Dương Quỳnh Ngọc⟧ | ⟦$SDT#n6⟧ | ⟦$SO_THE#n6⟧ | 50.000.000
+7 | ⟦HO_TEN|Vũ Ngọc Trâm⟧ | ⟦$SDT#n7:cach⟧ | ⟦$SO_THE#n7⟧ | 50.000.000
+8 | ⟦HO_TEN|Trần Thị Linh⟧ | ⟦$SDT#n8⟧ | ⟦$SO_THE#n8⟧ | 50.000.000
+Người nhận thẻ chịu trách nhiệm bảo mật số thẻ, mã PIN và chỉ dùng cho chi phí dự án ⟦MA_DU_AN|Hải Đăng⟧.
+Thẻ đăng ký theo mã số thuế công ty ⟦$MST#cty⟧.
+Cuộc họp kết thúc vào 9 giờ 40 phút, ngày 05/3/2026./.
+
+THƯ KÝ    CHỦ TỌA
+⟦HO_TEN|Đoàn Thị Châu⟧    ⟦HO_TEN|Hoàng Công Tuấn⟧

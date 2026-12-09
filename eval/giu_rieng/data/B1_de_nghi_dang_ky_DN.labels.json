@@ -1,0 +1,113 @@
+{
+ "document": "B1_de_nghi_dang_ky_DN.txt",
+ "entities": [
+  {
+   "start": 299,
+   "end": 312,
+   "type": "HO_TEN",
+   "text": "LÂM TRỌNG NAM"
+  },
+  {
+   "start": 527,
+   "end": 573,
+   "type": "TO_CHUC",
+   "text": "CÔNG TY TNHH GIẢI PHÁP PHẦN MỀM HẠC HƯNG THỊNH"
+  },
+  {
+   "start": 606,
+   "end": 616,
+   "type": "MST",
+   "text": "0381514266"
+  },
+  {
+   "start": 692,
+   "end": 737,
+   "type": "TO_CHUC",
+   "text": "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ NAM THIÊN LỘC"
+  },
+  {
+   "start": 790,
+   "end": 840,
+   "type": "TO_CHUC",
+   "text": "NAM THIEN LOC TRADING AND SERVICES COMPANY LIMITED"
+  },
+  {
+   "start": 875,
+   "end": 895,
+   "type": "TO_CHUC",
+   "text": "NAMTHIENLOC CO., LTD"
+  },
+  {
+   "start": 975,
+   "end": 981,
+   "type": "DIA_CHI",
+   "text": "Thôn 7"
+  },
+  {
+   "start": 1127,
+   "end": 1152,
+   "type": "EMAIL",
+   "text": "info@namthienloc-group.vn"
+  },
+  {
+   "start": 1403,
+   "end": 1416,
+   "type": "HO_TEN",
+   "text": "LÂM TRỌNG NAM"
+  },
+  {
+   "start": 1525,
+   "end": 1537,
+   "type": "CCCD",
+   "text": "066170397184"
+  },
+  {
+   "start": 1559,
+   "end": 1614,
+   "type": "DIA_CHI",
+   "text": "233/60 Bà Triệu, Phường Tam Long, Thành phố Hồ Chí Minh"
+  },
+  {
+   "start": 1639,
+   "end": 1649,
+   "type": "SDT",
+   "text": "0585525829"
+  },
+  {
+   "start": 1675,
+   "end": 1701,
+   "type": "EMAIL",
+   "text": "namlt@namthienloc-group.vn"
+  },
+  {
+   "start": 1795,
+   "end": 1809,
+   "type": "HO_TEN",
+   "text": "Nguyễn Mỹ Liên"
+  },
+  {
+   "start": 1823,
+   "end": 1835,
+   "type": "SDT",
+   "text": "0968 665 905"
+  },
+  {
+   "start": 1859,
+   "end": 1871,
+   "type": "CCCD",
+   "text": "077185877113"
+  },
+  {
+   "start": 1909,
+   "end": 1944,
+   "type": "DIA_CHI",
+   "text": "Thôn 12, Xã Đan Điền, Thành phố Huế"
+  },
+  {
+   "start": 2160,
+   "end": 2173,
+   "type": "HO_TEN",
+   "text": "Lâm Trọng Nam"
+  }
+ ]
+}

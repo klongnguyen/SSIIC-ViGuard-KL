@@ -11,10 +11,13 @@ export const TYPE_LABELS: Record<string, string> = {
   MST: "Mã số thuế",
   STK: "Số tài khoản",
   SO_THE: "Số thẻ",
+  HO_CHIEU: "Số hộ chiếu",
+  BHXH: "Mã số BHXH",
+  BHYT: "Số thẻ BHYT",
 };
 
 // Loại người dùng chọn khi tự đánh dấu chỗ hệ thống bỏ sót
-export const MANUAL_TYPES = ["HO_TEN", "TO_CHUC", "DIA_CHI", "SDT", "EMAIL", "CCCD", "STK", "MST", "BI_MAT"];
+export const MANUAL_TYPES = ["HO_TEN", "TO_CHUC", "DIA_CHI", "SDT", "EMAIL", "CCCD", "STK", "MST", "HO_CHIEU", "BHXH", "BHYT", "BI_MAT"];
 TYPE_LABELS.BI_MAT = "Thông tin mật khác";
 
 export const label = (type: string) => TYPE_LABELS[type] ?? type;
