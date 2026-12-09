@@ -7,6 +7,7 @@
 #   VIGUARD_GLINER_PATH=... sh scripts/kiem_thu.sh                 # chạy thêm test mô hình thật
 #
 # Python: biến VIGUARD_PYTHON, nếu không có thì .venv của repo, cuối cùng là python trong PATH.
+# Cài thêm eval/requirements-test.txt cùng constraints.txt để test bảng/biểu đồ.
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 if [ -n "$VIGUARD_PYTHON" ]; then PY=$VIGUARD_PYTHON

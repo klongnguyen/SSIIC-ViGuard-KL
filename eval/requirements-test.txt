@@ -1,0 +1,4 @@
+# Chỉ phục vụ kiểm thử bảng/biểu đồ bằng dữ liệu giả; không tải model.
+# Giữ cùng phiên bản với requirements-benchmark.txt.
+pandas==2.3.3
+matplotlib==3.10.8

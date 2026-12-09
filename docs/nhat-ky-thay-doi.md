@@ -5,6 +5,14 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 10/12/2026: Sửa CI thiếu thư viện kiểm thử bảng và biểu đồ
+
+- Trưởng nhóm gửi ảnh GitHub Actions PR #16, run `48404473040`: eval **39 qua/1 bỏ qua/1 lỗi**, lỗi `ModuleNotFoundError: No module named 'matplotlib'` tại test dữ liệu giả `test_synthetic_end_to_end_outputs_real_stats_and_plots`. Phần suy luận giả đã chạy; lỗi ở bước tạo biểu đồ, không phải kết quả chất lượng model.
+- Nguyên nhân: đã cài thư viện vào QA local trong phiên trước nhưng workflow chỉ cài `backend/requirements.txt`; chưa khai báo các thư viện phân tích mà test mới cần. Codex nhận thiếu sót cấu hình CI.
+- Thêm `eval/requirements-test.txt` ghim pandas 2.3.3 và matplotlib 3.10.8 cùng phiên bản notebook; workflow cài file này và đưa nó vào khóa cache pip. Không cài toàn bộ môi trường Torch/GLiNER/Paddle cho test giả, không bỏ qua test lỗi. Bổ sung hướng dẫn dependency trong script kiểm thử.
+- Đang xác minh trong môi trường QA sạch trước commit/push; chưa khẳng định GitHub Actions đã xanh. Giữ notebook/output người dùng, dữ liệu thực/holdout và số VL03/17 việc VL.
+- Đã tạo `.qa/venv-ci` mới (Python 3.11.15, không kế thừa QA cũ), cài đúng requirements backend + eval test với constraints từ cache, không cài model. Toàn bộ script qua: engine **186/1 bỏ qua**, eval **40/1 bỏ qua**, backend **100/3 bỏ qua**, web **6**, TypeScript sạch. Local không chạy PostgreSQL thật; kết quả GitHub còn chờ sau khi push. Không chỉ chạy lại test trong môi trường đã được bổ sung thủ công.
+
 ## 10/12/2026: Đã commit và push mã đa định dạng cùng kế hoạch kiểm định
 
 - Commit **`afee8b5`** — `VL14: mở rộng PDF/OCR, quét Excel và kế hoạch kiểm định`, gồm 55 tệp. Hook chạy đầy đủ: engine **186 qua/1 bỏ qua**, eval **40 qua/1 bỏ qua**, backend **100 qua/3 bỏ qua**, web **6 qua**, TypeScript sạch; build web riêng cũng qua. Không bỏ qua hook.

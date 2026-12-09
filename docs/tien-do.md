@@ -2,6 +2,7 @@
 
 ## Kiểm định đa định dạng và lưu phiên làm việc 10/12
 
+- Sửa lỗi GitHub Actions PR #16 thiếu matplotlib: khai báo requirements kiểm thử bảng/biểu đồ và cài trong workflow. Môi trường QA sạch theo đúng danh sách CI đã qua engine 186, eval 40, backend 100 và web 6; số bỏ qua 1/1/3. Đang đẩy bản vá, chưa xác nhận lại kết quả GitHub hoặc PostgreSQL thật.
 - Đã lập [kế hoạch kiểm định đa định dạng](ke-hoach-kiem-dinh-da-dinh-dang.md): đánh giá OCR/PII/định vị/bản xuất, dữ liệu theo nhóm nguồn, KTC/so sánh cặp/hoán vị/Holm và 12 biểu đồ. Phương án 20 nguồn phát triển/40 kiểm tra cần đối chiếu lực kiểm định trước đo.
 - Chưa triển khai bộ chấm/notebook đa định dạng mới hoặc có kết quả kiểm định mới. Trưởng nhóm tiếp tục trực tiếp chạy benchmark; giữ nguyên số VL03 và 17/21 việc hoàn tất.
 - Theo yêu cầu trưởng nhóm, đã commit và push **`afee8b5`** (55 tệp) lên `origin/fix/docx-hop-chu-trung`. Notebook trên máy giữ output; bản Git chỉ lưu mã và nội dung hướng dẫn, không lưu output/metadata phiên chạy. Chưa gộp vào `dev`/`main`. Commit tài liệu tiếp theo ghi lại kết quả lưu Git này.
