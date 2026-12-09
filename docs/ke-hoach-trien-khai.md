@@ -34,7 +34,7 @@ Tiến độ đối chiếu ngày **09/12/2026** ở [tien-do.md](tien-do.md). Q
 | VL01* | Chạy thử 4 mô hình (gliner_multi-v2.1, gliner_multi_pii-v1, GLiNER2 của AITeamUIT, NER của NlpHUST) trên tài liệu mẫu; thử cách đặt tên nhãn và ngưỡng 0,40–0,55 | TV1 | 06/12 | Bảng so sánh Recall/độ trễ, chọn được mô hình và ngưỡng cho từng nhãn | Đang làm: đã chọn gliner_multi-v2.1, có đối chứng hai mô hình GLiNER ở VL19; GLiNER2 không nạp được, NlpHUST/underthesea chưa đo đầy đủ; Q13 còn mở |
 | VL02 | Chốt ERD (7 bảng, Mục 3.5), `docs/openapi.yaml`, `engine/viguard_engine/entities.py` | Trưởng nhóm duyệt (07/12) | 06/12 | Trưởng nhóm duyệt (đổi 07/12 theo phân công mới; TV1, TV2 góp ý nếu muốn) | **Xong (07/12)**: 7 bảng + migration 0001, 0002; openapi khớp API đang chạy. Giữ nguyên hai bảng khôi phục (`anonymization_sessions`, `encrypted_mappings`): Vòng Loại không ghi dữ liệu vào (H2), mở lại khi phát triển khôi phục (CK08) |
 | VL03 | Soạn 10 tài liệu mẫu (khoảng 150 thực thể) và tệp `.labels.json` | TV3 (TV1 gán nhãn chéo) | 10/12 | 10 cặp `.txt` + `.labels.json` trong `eval/data/` | **Xong (07/12)**, trưởng nhóm (Claude soạn): 12 tài liệu, 3.392 từ, 204 thực thể, 11 loại; bản .txt, .docx, đáp án (`eval/`). Gán nhãn chéo ở CK10 |
-| VL04* | Chốt đề tài với giảng viên; ký phiếu duyệt nội bộ; lập lịch thi cuối kỳ của từng người | Trưởng nhóm | 06/12 | GV duyệt; lịch bận của 3 người có trong nhóm chat | Đã có đề cương; chưa có xác nhận GVHD, C2 và lịch bận trong ngữ cảnh |
+| VL04* | Chốt đề tài với giảng viên; ký phiếu duyệt nội bộ; lập lịch thi cuối kỳ của từng người | Trưởng nhóm | 06/12 | GV duyệt; lịch bận của 3 người có trong nhóm chat | **Xong** — trưởng nhóm xác nhận đã hoàn tất trong trao đổi ngày 09/12 |
 
 **Điều kiện sang GĐ1:** hợp đồng API và `entities.py` đã gộp vào `dev`; đã chọn mô hình.
 
@@ -45,7 +45,7 @@ Tiến độ đối chiếu ngày **09/12/2026** ở [tien-do.md](tien-do.md). Q
 | VL05 | Lược đồ PostgreSQL theo ERD, migration, kết nối từ backend | TV2 | 08/12 | Bảng tạo được bằng một lệnh; backend đọc/ghi được | Xong 06/12 (PR #3) |
 | VL06 | Khởi tạo `web/` (Vite + React + Tailwind), định tuyến, màn hình đăng nhập | Trưởng nhóm (Claude làm) | 08/12 | `npm run dev` chạy, gọi được `/api/auth/login` | Xong 07/12: Vite 8 + React 19 + Tailwind 4, đăng nhập, vé chỉ trong bộ nhớ, tự đăng xuất khi hết hạn |
 | VL07 | Regex CCCD (mã tỉnh, chữ số thứ 4), STK theo từ khóa ngữ cảnh | TV1 | 08/12 | Test cho trường hợp hợp lệ và dãy 12 số giả CCCD | Xong 06/12 (PR #3) |
-| VL08* | Nộp đơn đăng ký dự thi | Trưởng nhóm | **08/12, 23:59** | Có email/xác nhận của BTC | Chưa xác nhận đã nộp; hạn theo kế hoạch đã qua (kiểm tra 09/12) |
+| VL08* | Nộp đơn đăng ký dự thi | Trưởng nhóm | **08/12, 23:59** | Có email/xác nhận của BTC | **Xong** — trưởng nhóm xác nhận đã hoàn tất trong trao đổi ngày 09/12 |
 | VL09 | Chuẩn hóa NFC, mở rộng viết tắt (P., Q., TP.), GLiNER, cắt đoạn gối đầu, giải quyết xung đột | TV1 | 10/12 | `detect()` trả họ tên, tổ chức, địa chỉ, nhãn tùy biến; có test | Xong 06/12 (PR #3) |
 | VL10 | Chạy suy luận trong threadpool, nạp mô hình một lần khi khởi động | TV2 | 08/12 | Hai yêu cầu đồng thời không chặn server | Xong 06/12 (PR #3) |
 

@@ -20,6 +20,8 @@ eval/
 
 Kết quả và phân tích: [docs/ket-qua-danh-gia.md](../docs/ket-qua-danh-gia.md).
 
+**Tự chạy trên Colab trong VS Code:** mở [notebook benchmark](notebooks/ViGuard_Benchmark_Colab.ipynb), làm theo [hướng dẫn](notebooks/README.md). Có chế độ đọc số chính thức và chế độ đánh giá mới với checkpoint, bootstrap cặp, hoán vị theo tài liệu, Holm và biểu đồ PNG/SVG. Phần suy luận do trưởng nhóm trực tiếp chạy; kết quả mới ở `eval/runs/` (gitignore), không ghi đè số chính thức.
+
 ## Định dạng nhãn
 
 Mỗi tài liệu có một tệp `.labels.json` cùng tên, vị trí tính theo ký tự sau chuẩn hóa NFC:

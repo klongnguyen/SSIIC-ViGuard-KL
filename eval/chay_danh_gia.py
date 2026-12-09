@@ -21,7 +21,6 @@ import io
 import json
 import os
 import platform
-import resource
 import sys
 import time
 import unicodedata
@@ -202,6 +201,8 @@ def docx_leaks(docs, model):
 
 
 def maxrss_mb() -> float:
+    import resource  # chỉ cần khi chạy phép đo Linux; cho phép import cấu hình từ notebook Windows
+
     return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
 
 
