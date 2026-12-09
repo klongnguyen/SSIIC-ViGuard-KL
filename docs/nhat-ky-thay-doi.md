@@ -5,6 +5,18 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 09/12/2026: Trưởng nhóm xác nhận VL04 và VL08 đã hoàn tất
+
+| | |
+|---|---|
+| Nhánh | `fix/docx-hop-chu-trung` |
+| File | `docs/tien-do.md`, `docs/ke-hoach-trien-khai.md`; ngữ cảnh ở `../NGU-CANH-DU-AN.md` (ngoài repo) |
+
+- Theo xác nhận trực tiếp của trưởng nhóm, đánh dấu **VL04** (chốt đề tài với giảng viên và việc nội bộ) và **VL08** (đăng ký dự thi) là **Xong**; bỏ hai việc khỏi danh sách chờ xác nhận.
+- Tiến độ Vòng Loại tăng từ 15 lên **17/21 việc hoàn tất**. Còn VL01, VL18 (kiểm tra ngoại tuyến toàn cụm), VL20 và VL21.
+- C2 về quy định dùng AI là mục riêng; xác nhận VL04/VL08 không cung cấp kết luận cho C2. Giữ mục này chờ ghi nhận kết luận.
+- Chỉ cập nhật tài liệu, không đổi mã nguồn hoặc dữ liệu. Kiểm tra diff và tính nhất quán giữa tiến độ, kế hoạch, ngữ cảnh; giữ kết quả kiểm thử của commit `4bc00d0`.
+
 ## 09/12/2026: Codex tiếp nhận ngữ cảnh, đối chiếu tiến độ và rà soát trước khi đồng bộ GitHub
 
 | | |

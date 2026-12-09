@@ -11,10 +11,11 @@
 
 ## Vòng Loại
 
-15/21 việc đã có triển khai gộp vào `dev` và kiểm chứng chức năng. VL18 đã có cụm Docker nhưng còn kiểm tra ngoại tuyến toàn cụm; 5 việc khác đang làm hoặc chưa xác nhận hoàn tất. Chỉ tính hoàn tất theo tiêu chí của [CONTRIBUTING.md](../CONTRIBUTING.md), không tính một bản nháp hay việc đã viết code là xong toàn bộ.
+**17/21 việc đã hoàn tất:** 15 việc đã có triển khai gộp vào `dev` và kiểm chứng chức năng; VL04 và VL08 được trưởng nhóm xác nhận đã hoàn tất trong trao đổi ngày 09/12. VL18 đã có cụm Docker nhưng còn kiểm tra ngoại tuyến toàn cụm; 3 việc khác đang làm hoặc chưa hoàn tất. Việc kỹ thuật được tính theo tiêu chí của [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 | Nhóm | Việc đã có |
 |---|---|
+| Tổ chức và đăng ký | VL04 (chốt đề tài với GVHD và việc nội bộ), VL08 (đăng ký dự thi): trưởng nhóm xác nhận đã hoàn tất |
 | Thiết kế và dữ liệu | VL02 (ERD, API), VL03 (12 tài liệu giả, 204 thực thể) |
 | Lõi và CSDL | VL05, VL07, VL09, VL10 |
 | Giao diện | VL06, VL11, VL16, VL17 |
@@ -24,8 +25,6 @@
 | Việc còn lại | Trạng thái thực tế | Mốc theo kế hoạch |
 |---|---|---|
 | VL01: so sánh mô hình | Đã đo hai mô hình GLiNER và các cấu hình trên VL03; NlpHUST/underthesea chưa đo đầy đủ | 10/12 |
-| VL04: chốt đề tài với GVHD, quy định dùng AI (C2) | Đã có đề cương; chưa có xác nhận GVHD hoặc kết luận C2 trong ngữ cảnh | Cần trưởng nhóm xác nhận |
-| VL08: đăng ký dự thi | Chưa có xác nhận đã nộp; hạn trong kế hoạch đã qua | 08/12, 23:59 |
 | VL18: triển khai ngoại tuyến | Có db + api + web; cần build lại image hiện hành và thử toàn cụm khi tắt Wi-Fi cùng VL21 | 10–11/12 |
 | VL20: hồ sơ Vòng Loại | Có báo cáo đề xuất v2, tờ giới thiệu, tài liệu nghiên cứu; chưa hoàn tất báo cáo ngắn, slide, video dự phòng | 11/12 |
 | VL21: tổng duyệt | Có kịch bản tự động đã chạy trước đây; chưa tổng duyệt khi tắt Wi-Fi | 11/12 |
@@ -43,7 +42,7 @@
 
 Trưởng nhóm tiếp tục phụ trách Vòng Loại với công cụ AI hỗ trợ theo phân công đã chốt 07/12. TV2 còn cần duyệt các phần backend; dữ liệu bổ sung độc lập có thể giao TV3, chưa coi là đã giao hoặc đã hoàn thành.
 
-1. Trưởng nhóm xác nhận VL08, làm việc với GVHD về VL04/C2; duyệt nhãn tập giữ riêng và các biểu mẫu nguồn còn thiếu.
+1. Trưởng nhóm duyệt nhãn tập giữ riêng và các biểu mẫu nguồn còn thiếu. VL04 và VL08 đã được xác nhận hoàn tất; C2 (quy định dùng AI) vẫn là mục riêng chưa có kết luận được ghi lại.
 2. Build lại image hiện hành; tổng duyệt VL21 ngoại tuyến; hoàn tất VL20. Chưa thực hiện build Docker trong đợt cập nhật Git này.
 3. Chốt X/P/T trong [phương án PDF/Excel](phuong-an-pdf-excel.md), C3 (công khai repo), C5/Q13 (NER tiếng Việt), C7 (ngày Beta); quét lỗ hổng thư viện theo Q11 trước khi nộp hồ sơ.
 4. Chuẩn bị tập bảng độc lập; chỉ đo sau khi nhãn được duyệt và mã đo được chốt. Không sửa engine theo lỗi trên tập giữ riêng rồi gọi đó là kết quả độc lập.
