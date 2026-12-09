@@ -19,10 +19,10 @@ function byValue(list: Entity[]): [string, Entity[]][] {
   return [...m.values()].map((items) => [items[0].text, items]);
 }
 
-type Props = { entities: Entity[]; excluded: Set<string>; onChange: (excluded: Set<string>) => void };
+type Props = { entities: Entity[]; excluded: Set<string>; onChange: (excluded: Set<string>) => void; scanOnly?: boolean };
 
 /** Danh sách thực thể theo loại, có ô chọn: bỏ chọn chỗ bắt nhầm trước khi xuất (VL11). */
-export function EntityList({ entities, excluded, onChange }: Props) {
+export function EntityList({ entities, excluded, onChange, scanOnly = false }: Props) {
   const groups = new Map<string, Entity[]>();
   for (const e of entities) groups.set(e.type, [...(groups.get(e.type) ?? []), e]);
   const chosen = entities.filter((e) => !excluded.has(keyOf(e))).length;
@@ -37,12 +37,12 @@ export function EntityList({ entities, excluded, onChange }: Props) {
   }
 
   if (entities.length === 0) {
-    return <p className="text-sm text-slate-600">Không phát hiện thông tin cần che. Bạn vẫn có thể bôi đen để tự đánh dấu.</p>;
+    return <p className="text-sm text-slate-600">{scanOnly ? "Không phát hiện PII trong phạm vi đã quét." : "Không phát hiện thông tin cần che. Bạn vẫn có thể bôi đen để tự đánh dấu."}</p>;
   }
   return (
     <div className="space-y-3 text-sm">
       <p className="font-medium">
-        Sẽ che {chosen}/{entities.length} chỗ
+        {scanOnly ? "Đang xem" : "Sẽ che"} {chosen}/{entities.length} chỗ
       </p>
       {[...groups.entries()].map(([type, list]) => {
         const keys = list.map(keyOf);

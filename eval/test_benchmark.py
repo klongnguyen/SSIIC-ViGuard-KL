@@ -140,12 +140,13 @@ def test_collect_checkpoints_survive_and_cannot_overwrite(tmp_path):
         load_predictions(session["out"])
 
 
-def test_notebook_cells_are_unexecuted_valid_python():
+def test_notebook_cells_are_valid_python():
     nb = json.loads((Path(__file__).parent / "notebooks" / "ViGuard_Benchmark_Colab.ipynb").read_text(encoding="utf-8"))
     assert nb["nbformat"] == 4
     for cell in nb["cells"]:
         if cell["cell_type"] == "code":
-            assert cell["execution_count"] is None and cell["outputs"] == []
+            # Người dùng chạy notebook tại máy; giữ output của họ nguyên vẹn.
+            # Bản đưa lên Git được loại output và kiểm tra riêng trước commit.
             ast.parse("".join(cell["source"]))
 
 

@@ -32,6 +32,7 @@ Mật khẩu sinh ra chỉ in một lần: ghi lại ngay.
 
 - API và tài liệu Swagger: http://127.0.0.1:8000/docs. Kiểm tra: http://127.0.0.1:8000/health phải trả `"model": "gliner_multi-v2.1"` và `"db": "ok"`.
 - **Giao diện: http://127.0.0.1:8080** (nhân viên: che văn bản và tệp .docx; quản trị viên chính sách: thêm tab Chính sách phòng).
+- Bản đa định dạng 10/12 có PDF R1, ảnh và XLSX E1 chỉ quét. Để giữ OCR, dùng `docker compose -f docker-compose.yml -f docker-compose.ocr.yml up -d`; lần đầu build thêm `build api web` với cùng hai file. Xem [hướng dẫn và giới hạn](../docs/huong-dan-da-dinh-dang.md). Bản hiện đang chạy cho trưởng nhóm test đã dùng override OCR.
 - Dừng: `docker compose down`. Dữ liệu CSDL nằm trong volume `viguard_pgdata`; xóa hẳn: `docker compose down -v`.
 
 ## Bảo mật đã áp dụng

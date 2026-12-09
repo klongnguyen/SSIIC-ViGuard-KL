@@ -77,12 +77,15 @@ paths:
 
   /api/files/scan:
     post:
-      summary: Quét tệp .docx, trả chữ của tài liệu và thực thể để tô sáng (VL14, VL12)
+      summary: Quét DOCX, PDF, PNG/JPEG hoặc XLSX E1
       description: |
         Chữ gồm thân bài, bảng, hộp chữ, đầu/chân trang, chú thích, bình luận, chữ thay thế của hình, địa chỉ
         liên kết, tiêu đề tệp (thay đổi được theo dõi đã được chấp nhận). Vị trí thực thể khớp với /api/files
         của cùng tệp: giao diện cho người dùng bỏ chọn rồi gửi danh sách còn lại vào /api/files.
         Tệp giữ trong RAM, không lưu, không ghi tệp tạm. Tối đa VIGUARD_MAX_UPLOAD_MB (mặc định 20 MB).
+        PDF/ảnh/XLSX trả scan_id, hash, đơn vị nguồn và trang. Phiên xem trước chỉ trong RAM, TTL 5 phút,
+        tối đa hai phiên/người và 64 MiB dữ liệu nén toàn kho; ảnh/chữ bị xóa sau xuất hoặc DELETE/TTL.
+        PDF xuất R1 ảnh sạch; XLSX E1 chỉ quét, can_export=false. OCR Latin có thể thiếu dấu, bắt buộc duyệt ảnh từng trang.
       requestBody:
         required: true
         content:
@@ -104,21 +107,49 @@ paths:
                   - type: object
                     properties:
                       warnings: { type: array, items: { type: string } }
+                      file_type: { type: string, enum: [docx, pdf, png, jpeg, xlsx] }
+                      scan_id: { type: [string, "null"] }
+                      source_hash: { type: [string, "null"] }
+                      can_export: { type: boolean }
+                      units:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            start: { type: integer }
+                            end: { type: integer }
+                            text: { type: string }
+                            page: { type: [integer, "null"] }
+                            box: { type: [array, "null"], items: { type: number }, minItems: 4, maxItems: 4 }
+                            location: { type: [string, "null"] }
+                            score: { type: [number, "null"] }
+                      pages:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            width: { type: integer }
+                            height: { type: integer }
+                            blocked: { type: boolean }
+                            ocr_limited: { type: boolean }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { description: policy_id không thuộc phòng mình }
         "411": { description: Thiếu Content-Length }
         "413": { description: Tệp quá lớn }
-        "415": { description: Không phải tệp .docx }
+        "415": { description: Không phải DOCX/PDF/PNG/JPEG/XLSX theo nội dung }
         "422": { description: "Tệp không che an toàn được: macro, đối tượng nhúng, biểu đồ, SmartArt, ActiveX, phần lạ, XML có DOCTYPE, zip hỏng hoặc quá lớn khi giải nén" }
 
   /api/files:
     post:
-      summary: Che tệp .docx, trả tệp đã che (VL14, VL12; .xlsx ở CK02, .pdf ở CK06)
+      summary: Xuất DOCX hoặc PDF R1 đã che; từ chối xuất Excel E1
       description: |
         Che cả những chỗ dễ sót: thực thể vắt qua nhiều run, bảng, hộp chữ, đầu/chân trang, chú thích,
         bình luận, mã trường, địa chỉ liên kết, chữ thay thế của hình, watermark, customXml, tiêu đề tệp.
         Xóa hẳn: phần đã xóa của thay đổi được theo dõi, tên tác giả và người sửa, công ty, thuộc tính tùy biến,
         ảnh thu nhỏ. Không đọc chữ trong hình: có hình thì trả cảnh báo. Không lưu tệp gốc hay giá trị gốc.
+        Phần mô tả trên áp dụng DOCX. PDF/ảnh cần scan_id từ bước quét, gửi lại cùng tệp và danh sách trang
+        đã duyệt/vùng che. Kiểm tra chủ phiên, hash nguồn và chính sách. PDF mới chỉ chứa ảnh đã thay pixel,
+        che cả dòng chứa thực thể; trang blocked phải có vùng [0,0,1,1] che toàn trang. Xóa phiên sau xuất.
       requestBody:
         required: true
         content:
@@ -133,21 +164,50 @@ paths:
                 entities:
                   type: string
                   description: "JSON: danh sách Entity người dùng đã duyệt trên kết quả /api/files/scan; bỏ trống để tự quét"
+                scan_id: { type: string, description: Bắt buộc với PDF/ảnh }
+                regions: { type: string, description: 'JSON array: mỗi vùng có page (từ 0), box [x0,y0,x1,y1] trong [0,1]' }
+                reviewed_pages: { type: string, description: 'JSON array chỉ số mọi trang đã được người dùng duyệt' }
       responses:
         "200":
           description: |
-            Tệp đã che. Tên tệp cố định tai-lieu-da-che.docx (không lặp tên gốc, vì tên tệp có thể chứa tên người);
+            Tệp đã che. Tên tệp cố định tai-lieu-da-che.docx hoặc tai-lieu-da-che.pdf (không lặp tên gốc);
             giao diện tự đặt tên khi lưu. Header X-ViGuard-So-Thuc-The (số thực thể đã che),
             X-ViGuard-Canh-Bao (mảng JSON đã mã hóa URL). Cache-Control no-store.
           content:
             application/vnd.openxmlformats-officedocument.wordprocessingml.document:
               schema: { type: string, format: binary }
+            application/pdf:
+              schema: { type: string, format: binary }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { description: policy_id không thuộc phòng mình }
         "411": { description: Thiếu Content-Length }
         "413": { description: Tệp quá lớn }
-        "415": { description: Không phải tệp .docx }
+        "415": { description: Định dạng không hỗ trợ }
         "422": { description: "Như /api/files/scan; thêm: mode sai, entities không hợp lệ hoặc không khớp chữ của tệp" }
+
+  /api/files/preview/{scan_id}/{page}:
+    get:
+      summary: Ảnh PNG trang xem trước, chỉ chủ phiên
+      parameters:
+        - { name: scan_id, in: path, required: true, schema: { type: string } }
+        - { name: page, in: path, required: true, schema: { type: integer, minimum: 0 } }
+      responses:
+        "200":
+          description: PNG trong RAM, Cache-Control no-store
+          content:
+            image/png:
+              schema: { type: string, format: binary }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "410": { description: Phiên/trang không tồn tại, hết hạn hoặc khác chủ }
+
+  /api/files/preview/{scan_id}:
+    delete:
+      summary: Giải phóng phiên xem trước của người dùng
+      parameters:
+        - { name: scan_id, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Đã xử lý xóa, không tiết lộ phiên của người khác }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/policies/{dept_id}/rules:
     description: |

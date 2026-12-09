@@ -1,5 +1,7 @@
 # Kiểm định thống kê: thông số và biểu đồ cần có
 
+> **Mở rộng 10/12/2026:** xem [kế hoạch kiểm định đa định dạng](ke-hoach-kiem-dinh-da-dinh-dang.md) cho PDF/ảnh/OCR/XLSX và hồi quy DOCX. Kế hoạch bổ sung nhãn/vị trí nguồn, nhóm nguồn, CER, chất lượng bản xuất và biểu đồ M1–M12; chưa có kết quả đo mới. Nội dung bên dưới vẫn mô tả phiên VL03 và bộ công cụ đã có.
+
 > Soạn 08/12/2026, phục vụ báo cáo Vòng Loại (12/12). Số liệu "đã có" lấy từ lần đo 1
 > (`eval/results/ket_qua.json`, commit `a3b1be7`, 07/12/2026). Cột **Trạng thái**: ✅ đã có · 🟡 tính được
 > ngay từ số liệu hiện có · 🔴 cần chạy lại lần đo (lưu dự đoán từng tài liệu) · ⚪ cần thêm dữ liệu/người gán nhãn.

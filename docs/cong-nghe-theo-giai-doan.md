@@ -14,7 +14,7 @@ Trạng thái trong bảng:
 
 Phiên bản lấy từ `constraints.txt` và [tai-nguyen.md](tai-nguyen.md).
 
-Trạng thái đối chiếu ngày 09/12/2026 theo [tiến độ hiện hành](tien-do.md). Q16 và sửa hộp chữ Word đã có trên nhánh `fix/docx-hop-chu-trung`, chưa gộp; image demo chưa build lại. X/P/T cho Excel/PDF còn chờ quyết định, xem [phương án](phuong-an-pdf-excel.md).
+Trạng thái đối chiếu ngày 10/12/2026 theo [tiến độ hiện hành](tien-do.md). Q16 và đa định dạng nằm trên `fix/docx-hop-chu-trung`, chưa gộp; image API/web đã build/chạy với OCR. Đã chốt PyMuPDF/PaddleOCR/PDF R1/Excel E1; xem [hướng dẫn hiện hành](huong-dan-da-dinh-dang.md). Launcher không build đã có; desktop Tauri độc lập vẫn ở kế hoạch Beta theo Q15, chưa đổi lịch.
 
 ## 1. Nền tảng, backend, CSDL
 
@@ -66,17 +66,20 @@ Trạng thái đối chiếu ngày 09/12/2026 theo [tiến độ hiện hành](t
 | ---------------- | ------------------------ | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `lxml` (BSD-3) | 6.2.1                    | VL14              | Đọc, ghi thẳng XML của .docx (thấy cả hộp chữ, chú thích, bình luận, thay đổi được theo dõi, siêu dữ liệu mà python-docx không thấy); parser không nạp DTD, không giải thực thể | **Đang dùng**                                                                             |
 | `python-docx`  | 1.2.0                    | Kế hoạch (VL14) | Thay bằng lxml; chỉ dùng trong test để mở lại tệp đã che                                                                                                                                            | Chỉ dùng trong test                                                                             |
-| `openpyxl` | 3.1.5 | Kế hoạch (CK02), X chưa chốt | Phương án cũ cho .xlsx; có đề xuất đọc XML bằng lxml | **Chờ chốt X/T**, chưa triển khai |
-| PyMuPDF | 2.2 (**AGPL-3.0**) | Kế hoạch (CK06), P chưa chốt | Phương án cũ cho PDF; có đề xuất raster hóa bằng pypdfium2 | **Chờ chốt P/T**, chưa triển khai |
+| `openpyxl` | 3.1.5 | Chốt E1 10/12 (CK02) | Quét/cảnh báo XLSX theo sheet/ô; không sửa hoặc xuất workbook | **Đã triển khai và chạy test** trên nhánh, chưa gộp/nghiệm thu toàn bộ |
+| PyMuPDF | 2.2 (**AGPL-3.0**) | Chốt R1 10/12 (CK06) | PDF/ảnh mới từ pixel đã che; xem trước và duyệt từng trang | **Đã triển khai và smoke Linux**, chưa gộp/nghiệm thu toàn bộ |
+| PaddleOCR / PaddleX / PaddlePaddle CPU | 3.8.0 / 3.8.0 / 3.3.1 | Chốt OCR cơ sở 10/12 | Worker venv riêng, model cục bộ có revision/hash | **Đã chạy offline dữ liệu giả**; Latin v5 còn thiếu dấu tiếng Việt, bắt buộc duyệt tay |
+| Granite-Docling / Surya / Vintern | Chưa ghim bản triển khai | Chốt đưa vào roadmap 10/12 | Đọc tài liệu nâng cao; [kế hoạch](ke-hoach-model-nang-cao.md) | **Kế hoạch phát triển**, chưa tích hợp |
 
 ## 5. Giao diện và triển khai
 
 | Công nghệ                                                                       | Phiên bản                         | Chốt ở          | Dùng cho                                                                                   | Trạng thái                                         |
 | --------------------------------------------------------------------------------- | ----------------------------------- | ----------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Vite + React + TypeScript + Tailwind, react-router | 8.4.1, 19.3.1, 7.0.2, 4.3.5, 7.18.7 | Kế hoạch (VL06) | Đăng nhập, quét, chính sách, so sánh bản gốc và bản che (VL06, VL11, VL16, VL17) | **Đang dùng** (07/12); Q16 bổ sung tên loại và lựa chọn che thủ công trên nhánh công việc |
+| Vite + React + TypeScript + Tailwind | 8.4.1, 19.3.1, 7.0.2, 4.3.5 | Kế hoạch (VL06) | Đăng nhập, quét, chính sách, so sánh bản gốc và bản che; chưa dùng react-router trong package hiện tại | **Đang dùng**; đã thêm PDF/ảnh và Excel E1 ngày 10/12 trên nhánh công việc |
 | recharts                                                                          | 3.11.3                              | Kế hoạch (CK14) | Dashboard thống kê kiểm toán                                                            | **Che–xuất, chưa làm** (GĐ5)              |
 | Docker Compose: db + api + web | Docker 29.9.3 | Kế hoạch | Chạy hệ thống, nginx ở 127.0.0.1:8080 | **Đang dùng** (07/12) |
-| Mô hình gắn chỉ đọc, torch bản CPU; API đã thử không mạng | image 2 GB | Kế hoạch (VL18) | Demo không cần Internet | **Đang dùng**, còn tổng duyệt toàn cụm tắt Wi-Fi (VL21); image chưa build lại với sửa hộp chữ Word/Q16 |
+| Mô hình gắn chỉ đọc, torch bản CPU; OCR venv riêng | Kích thước image cần đo lại sau bổ sung OCR | Kế hoạch (VL18) | Demo dùng bản đã chuẩn bị | **Đã build/chạy 10/12**, còn tổng duyệt toàn cụm tắt Wi-Fi VL21 |
+| Launcher PowerShell + CMD | `Mo-ViGuard.cmd` | Demo Vòng Loại | Mở bản có sẵn, không build/pull/recreate | **Đã kiểm tra khi dịch vụ sẵn**, chưa phải desktop độc lập |
 | Git hook pre-commit, GitGuardian                                                  |                                     | Quy trình nhóm  | Bắt buộc ghi nhật ký; chặn chuỗi bí mật                                             | **Đang dùng**                                |
 
 ## 6. Giai đoạn LLM (làm sau phần che–xuất)

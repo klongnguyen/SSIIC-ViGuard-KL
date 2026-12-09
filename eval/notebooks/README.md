@@ -1,5 +1,7 @@
 # Benchmark trên Colab trong VS Code
 
+**Tài liệu thực Hiền Phát: chuyển sang [ViGuard_HienPhat_Benchmark.ipynb](ViGuard_HienPhat_Benchmark.ipynb) — bản v2, môi trường riêng, mã nhúng, kiểm tra tokenizer/mô hình trước khi đọc dữ liệu.** Xem [hướng dẫn riêng](README_HienPhat.md). Các mục dưới mô tả notebook VL03 cũ, không phải luồng tài liệu thực v2.
+
 Mở [ViGuard_Benchmark_Colab.ipynb](ViGuard_Benchmark_Colab.ipynb). Notebook có 45 ô giải thích và thao tác; mọi output được để trống. Bạn chạy từng ô và đọc kết quả trước khi tiếp tục. Đây là đánh giá mô hình đã có, chưa có bước huấn luyện.
 
 ## Dữ liệu và nơi lưu đã cấu hình
@@ -11,6 +13,8 @@ Theo yêu cầu trưởng nhóm, `SAVE_TO_DRIVE=True`, `DRIVE_PARENT_ID=10nAwUDn
 Agent chưa xác thực/ghi vào Drive thật; tài khoản Colab phải có quyền thêm tệp vào thư mục cha. Khi kiểm thử local đặt `SAVE_TO_DRIVE=False`. Nếu kernel đang dùng ZIP cũ, mở runtime mới và upload ZIP mới để có `benchmark_drive.py`; file trên ổ D: không tự đồng bộ vào runtime.
 
 ## Kết nối và đưa tệp lên kernel
+
+**Cách hiện hành:** ZIP đầu vào đã được trưởng nhóm upload lên Drive, ID `14c9vXHQ-4CKABH0qQgPPXDB8Q2ENXZro` ([liên kết](https://drive.google.com/file/d/14c9vXHQ-4CKABH0qQgPPXDB8Q2ENXZro/view)). Chạy ô “Nạp mã và dữ liệu từ Google Drive”; khi kernel chưa có repo/ZIP, ô xác thực tài khoản Google, tải trực tiếp theo ID, kiểm tra ZIP/checksum và hash nội dung rồi giải nén. Dùng tài khoản có quyền đọc tệp; không cần bật chia sẻ công khai. Nếu kernel đã có repo thì tiếp tục dùng repo đó. Các bước upload thủ công dưới đây là cách dự phòng.
 
 1. Tiện ích chính thức `Google.colab` và Jupyter đã có trong VS Code của trưởng nhóm (kiểm tra 09/12).
 2. Trong notebook chọn **Select Kernel → Colab → Auto Connect** và đăng nhập Google qua giao diện.

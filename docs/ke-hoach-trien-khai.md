@@ -2,9 +2,10 @@
 
 Nguồn: Chương 4 (Bảng 4.1) và Chương 6 (Bảng 6.1, 6.2, 6.3) của báo cáo đề xuất, cùng các mã việc đã ghi trong code khung.
 
-Tiến độ đối chiếu ngày **09/12/2026** ở [tien-do.md](tien-do.md). Q16 và sửa hộp chữ Word nằm trên `fix/docx-hop-chu-trung`, chưa gộp vào `dev`; image Docker chưa build lại. Từ 07/12 trưởng nhóm phụ trách toàn bộ Vòng Loại với công cụ AI hỗ trợ; các cột TV1–TV3 dưới đây giữ chuyên môn ban đầu và nhu cầu duyệt độc lập.
+Tiến độ đối chiếu ngày **10/12/2026** ở [tien-do.md](tien-do.md). Q16 và sửa hộp chữ Word nằm trên `fix/docx-hop-chu-trung`, chưa gộp vào `dev`; image Docker đã build/chạy lại cùng đa định dạng và OCR để test, chưa tổng duyệt VL21. Từ 07/12 trưởng nhóm phụ trách toàn bộ Vòng Loại với công cụ AI hỗ trợ; các cột TV1–TV3 dưới đây giữ chuyên môn ban đầu và nhu cầu duyệt độc lập.
 
 - **TV1**: AI và nhận diện (`engine/`, `eval/`)
+- **Bổ sung đã chốt 10/12:** [PDF R1, PaddleOCR và Excel E1](huong-dan-da-dinh-dang.md); [Granite/Surya/Vintern trong kế hoạch phát triển](ke-hoach-model-nang-cao.md). Triển khai trên nhánh công việc, chưa gộp/nghiệm thu toàn cụm; không tăng số việc VL hoàn tất.
 - **TV2**: Backend, CSDL, triển khai (`backend/`, `deploy/`)
 - **TV3**: Frontend, dữ liệu, sản phẩm (`web/`, `extension/`, báo cáo, slide)
 - Mã có dấu `*` chưa xuất hiện trong repo, được gán thêm để lấp chỗ trống. Nếu nhóm đã có bảng mã gốc thì đối chiếu và sửa lại.
@@ -72,7 +73,7 @@ Q4–Q10 và các thuật toán mã hóa M1–M7 được chốt ngày 05/12/202
 | Q12 | Thông tin đăng ký và công khai repo | Gom họ tên, MSSV, lớp, khoa, trường, email, SĐT của 3 người và thông tin GVHD trước 07/12. Hồ sơ cần liên kết mã nguồn; repo đang công khai, nhóm quyết định giữ hay chuyển riêng tư | VL08 | |
 | Q14 | Hướng sản phẩm: có khôi phục giá trị gốc không? | Xem [phuong-an-huong-a.md](phuong-an-huong-a.md) | VL12, VL17, CK05, CK08, CK11 | Chốt **A** (07/12): che một chiều, xuất bản che, không khôi phục; tiện ích Chrome và khôi phục để Chung kết. H1 a, H2 a, H3 a (07/12). Làm xong che và xuất tài liệu rồi mới tới giai đoạn LLM |
 | Q15 | Web tập trung hay ứng dụng trên máy? | c: lai, máy trạm xử lý tài liệu, máy chủ quản trị chỉ giữ chính sách và nhật ký số lượng; xem [phuong-an-nen-tang.md](phuong-an-nen-tang.md) | VL06, VL18, CK17 | Chốt **c, g1** (07/12): Vòng Loại chạy cùng một máy, giao diện trong trình duyệt; tách máy chủ quản trị và tệp cài đặt ở Beta |
-| Q16 | Nhận số hộ chiếu, mã BHXH, số thẻ BHYT | Xem [phuong-an-ho-chieu-bhxh.md](phuong-an-ho-chieu-bhxh.md) | VL07, VL11, VL14, VL19 | Chốt **b** (09/12), đã triển khai trên `fix/docx-hop-chu-trung`: nhận theo nhãn và cột bảng chữ (cả STK/CMND), 27 test mới; chờ gộp và build lại image. Bảng Word nhiều cột chưa hỗ trợ đầy đủ; giới hạn tính độc lập của tập giữ riêng ở `eval/giu_rieng/README.md` |
+| Q16 | Nhận số hộ chiếu, mã BHXH, số thẻ BHYT | Xem [phuong-an-ho-chieu-bhxh.md](phuong-an-ho-chieu-bhxh.md) | VL07, VL11, VL14, VL19 | Chốt **b** (09/12), đã triển khai trên `fix/docx-hop-chu-trung`: nhận theo nhãn và cột bảng chữ (cả STK/CMND), 27 test mới; image đã build/chạy 10/12, còn chờ gộp. Bảng Word nhiều cột chưa hỗ trợ đầy đủ; giới hạn tính độc lập của tập giữ riêng ở `eval/giu_rieng/README.md` |
 
 ## GĐ2. MVP (09/12 – 10/12)
 
@@ -85,7 +86,7 @@ Q4–Q10 và các thuật toán mã hóa M1–M7 được chốt ngày 05/12/202
 | VL15 | Đăng nhập JWT, nhật ký thao tác cơ bản | TV2 (Claude làm, TV2 duyệt; C8 = a) | 10/12 | Không có token thì bị từ chối; mỗi lần quét ghi một dòng nhật ký | Xong 06/12, chờ TV2 duyệt (thêm chuỗi HMAC của M3 sớm hơn CK09) |
 | VL16 | Màn hình quản trị chính sách: thêm, sửa, bật/tắt nhãn | Trưởng nhóm (Claude làm) | 10/12 | Ảnh chụp màn hình | Xong 07/12: bản nháp, thêm/sửa/xóa/bật tắt nhãn, cảnh báo tự kiểm, quét thử, áp dụng |
 | VL17 | Màn hình so sánh: văn bản gốc (tô sáng) và bản đã che, nút sao chép/tải về (Q14) | Trưởng nhóm (Claude làm) | 10/12 | Ảnh chụp màn hình với một hợp đồng mẫu | Xong 07/12: so sánh bản gốc và bản che, sao chép, tải .txt, tải .docx đã che |
-| VL18 | Docker Compose đủ db + api + web, chạy ngoại tuyến, mô hình gắn chỉ đọc (không đóng gói vào image) | Trưởng nhóm (Claude làm) | 10/12 | Tắt Wi-Fi, `docker compose up` trên máy demo vẫn chạy hết luồng | Đang làm: có db + api + web từ 07/12; API đã thử không mạng, demo tự động đã qua. Còn tổng duyệt cả cụm khi tắt Wi-Fi ở VL21; image chưa có sửa hộp chữ Word và Q16 (09/12) |
+| VL18 | Docker Compose đủ db + api + web, chạy ngoại tuyến, mô hình gắn chỉ đọc (không đóng gói vào image) | Trưởng nhóm (Claude/Codex hỗ trợ) | 10/12 | Tắt Wi-Fi, bản đã chuẩn bị chạy hết luồng | Đang làm: image hiện hành đã build/chạy 10/12 với Word/Q16, PDF/ảnh, Excel E1 và OCR; smoke Linux qua. Còn tổng duyệt cả cụm khi tắt Wi-Fi ở VL21; không cần build khi mở demo |
 
 **Điều kiện sang GĐ3:** MVP chạy ngoại tuyến trên máy demo. Nếu trễ, cắt theo Bảng 6.3: chỉ giữ văn bản + .docx, bỏ mã hóa và phân quyền đầy đủ.
 
@@ -104,11 +105,11 @@ Q4–Q10 và các thuật toán mã hóa M1–M7 được chốt ngày 05/12/202
 | Mã | Việc | Phụ trách | Tiêu chí xong | Trạng thái |
 |---|---|---|---|---|
 | CK01 | Phân quyền 3 vai trò: Staff, PolicyAdmin, SysAdmin | TV2 | Test cho từng vai trò; SysAdmin không xem được dữ liệu gốc | Chưa làm |
-| CK02 | Xử lý .xlsx, bỏ qua ô công thức | TV1 | Sổ tính có công thức mở lại không lỗi | Chưa làm |
+| CK02 | XLSX E1: quét/cảnh báo theo sheet/ô, không sửa/xuất workbook | Trưởng nhóm (Codex hỗ trợ) | Quét cả ô số/ẩn, cảnh báo công thức; không xuất nhầm bản che | Đang làm trên nhánh công việc theo chốt 10/12; E2 xuất bản tĩnh mới để sau |
 | CK03 | Soạn thêm 10 tài liệu tay (đủ 20: hợp đồng, danh sách KH, báo giá, email, bảng lương) | TV3 | Có `.labels.json`, gồm ca khó (không dấu, viết tắt, số giống CCCD) | Chưa làm |
 | CK04 | Sinh 20 tài liệu tổng hợp bằng Faker vi_VN + LLM | TV3 (TV1 hỗ trợ script) | Vị trí thực thể ghi tự động khi chèn | Chưa làm |
 | CK05 | Mã hóa bảng ánh xạ AES-256-GCM (khóa phiên bọc bởi KEK), tự hủy sau 24 giờ. Chỉ cần khi làm CK08 hoặc CK11 (Q14) | TV2 | Bản sao CSDL không đọc được giá trị gốc; phiên hết hạn thì bị xóa | Chưa làm |
-| CK06 | PDF có lớp chữ: che xóa vĩnh viễn bằng PyMuPDF | TV1 | Không trích lại được chữ đã che | Chưa làm |
+| CK06 | PDF/ảnh R1 bằng PyMuPDF và PaddleOCR cục bộ | Trưởng nhóm (Codex hỗ trợ) | Thay pixel trước dựng PDF mới; kiểm tra vùng che, duyệt trang và dữ liệu ẩn | Đang làm theo chốt 10/12; OCR Latin còn giới hạn dấu tiếng Việt, cần duyệt tay; chưa gộp/nghiệm thu toàn cụm |
 | CK07 | Kết hợp mô hình NER tiếng Việt + GLiNER, từ điển họ, danh mục hành chính (cũ và mới 2025), mẫu ngữ cảnh | TV1 | Recall nhóm phi cấu trúc tăng so với VL19 | Chưa làm |
 | CK09 | Nhật ký kiểm toán dạng chuỗi băm | TV2 | Sửa/xóa một dòng ở giữa thì hàm kiểm tra báo đứt chuỗi | Đã làm sớm phần HMAC-SHA256 ở VL15; còn nghiệm thu phạm vi Chung kết |
 | CK11 | LLM Gateway `/v1/chat/completions` tương thích OpenAI, áp chính sách theo khóa API. Cần khôi phục, xếp cùng nhóm CK08 (Q14) | TV2 | Client OpenAI chỉ đổi `base_url` là chạy qua bộ lọc | Chưa làm |

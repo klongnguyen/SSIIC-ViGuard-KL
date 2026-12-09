@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
-import { ApiError, anonymizeText, maskFile, scanFile, scanText, type Entity, type MaskedFile, type Mode } from "../api";
+import { useEffect, useRef, useState } from "react";
+import { ApiError, anonymizeText, maskFile, releasePreview, scanFile, scanText, type Entity, type FileScanResult, type MaskedFile, type Mode, type Region } from "../api";
 import { addManual, keyOf } from "../entities";
 import { EntityList } from "./EntityList";
 import { Highlighted } from "./Highlighted";
+import { DocumentPreview } from "./DocumentPreview";
 
 type Source = "text" | "file";
 type Result = { text?: string; file?: MaskedFile };
@@ -26,9 +27,13 @@ function download(blob: Blob, ext: string) {
 }
 
 export function Workspace() {
+  const generation = useRef(0);
   const [source, setSource] = useState<Source>("text");
   const [input, setInput] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const [fileScan, setFileScan] = useState<FileScanResult | null>(null);
+  const [regions, setRegions] = useState<Region[]>([]);
+  const [reviewedPages, setReviewedPages] = useState<Set<number>>(new Set());
   const [text, setText] = useState<string | null>(null); // chữ đã chuẩn hóa từ máy chủ; vị trí tính trên chuỗi này
   const [entities, setEntities] = useState<Entity[]>([]);
   const [warnings, setWarnings] = useState<string[]>([]);
@@ -41,9 +46,17 @@ export function Workspace() {
 
   // Rời màn hình (đăng xuất) thì xóa nội dung khỏi bộ nhớ của trang
   useEffect(() => () => reset(true), []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const id = fileScan?.scan_id;
+    return () => { if (id) void releasePreview(id).catch(() => {}); };
+  }, [fileScan?.scan_id]);
 
   function reset(all = false) {
+    generation.current++;
     setText(null);
+    setFileScan(null);
+    setRegions([]);
+    setReviewedPages(new Set());
     setEntities([]);
     setWarnings([]);
     setExcluded(new Set());
@@ -69,25 +82,33 @@ export function Workspace() {
 
   async function scan() {
     reset();
+    const current = generation.current;
     const r = await run("Đang quét…", () => (source === "text" ? scanText(input) : scanFile(file!)));
+    if (current !== generation.current) {
+      if (r && "scan_id" in r && r.scan_id) void releasePreview(String(r.scan_id)).catch(() => {});
+      return;
+    }
     if (!r) return;
     setText(r.text);
     setEntities(r.entities);
     setWarnings(r.warnings ?? []);
+    if ("file_type" in r) setFileScan(r as FileScanResult);
   }
 
   const chosen = entities.filter((e) => !excluded.has(keyOf(e)));
 
   async function mask() {
     if (text === null) return;
+    const current = generation.current;
     if (source === "text") {
       const masked = await run("Đang che…", () => anonymizeText(text, chosen, mode));
-      if (masked !== undefined) setResult({ text: masked });
+      if (masked !== undefined && current === generation.current) setResult({ text: masked });
     } else {
-      const out = await run("Đang che tệp…", () => maskFile(file!, chosen, mode));
-      if (out) {
+      const review = fileScan?.scan_id ? { scanId: fileScan.scan_id, regions, reviewedPages: [...reviewedPages] } : undefined;
+      const out = await run("Đang che tệp…", () => maskFile(file!, chosen, fileScan?.pages.length ? "redact" : mode, review));
+      if (out && current === generation.current) {
         setResult({ file: out });
-        download(out.blob, "docx");
+        download(out.blob, out.ext);
       }
     }
   }
@@ -98,12 +119,14 @@ export function Workspace() {
     if (next.has(k)) next.delete(k);
     else next.add(k);
     setExcluded(next);
+    setResult(null);
   }
 
   function pickFile(f: File | undefined) {
     reset();
+    setFile(null);
     if (!f) return setFile(null);
-    if (!f.name.toLowerCase().endsWith(".docx")) return setError("Vòng Loại chỉ nhận tệp .docx");
+    if (!/\.(docx|pdf|xlsx|png|jpe?g)$/i.test(f.name)) return setError("Chỉ nhận DOCX, PDF, XLSX, PNG hoặc JPEG");
     if (f.size > MAX_MB * 1024 * 1024) return setError(`Tệp tối đa ${MAX_MB} MB`);
     setFile(f);
   }
@@ -126,7 +149,7 @@ export function Workspace() {
               }}
               className={`rounded-full px-3 py-1 text-sm ${source === s ? "bg-teal-700 text-white" : "bg-slate-100 text-slate-700"}`}
             >
-              {s === "text" ? "Dán văn bản" : "Tải tệp .docx"}
+              {s === "text" ? "Dán văn bản" : "Tải tài liệu"}
             </button>
           ))}
         </div>
@@ -150,11 +173,11 @@ export function Workspace() {
             }}
             className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-slate-300 p-8 text-center hover:border-teal-600"
           >
-            <input type="file" accept=".docx" className="hidden" onChange={(e) => pickFile(e.target.files?.[0])} />
-            <span className="font-medium">{file ? file.name : "Kéo thả tệp .docx vào đây hoặc bấm để chọn"}</span>
+            <input type="file" accept=".docx,.pdf,.xlsx,.png,.jpg,.jpeg" className="hidden" onChange={(e) => pickFile(e.target.files?.[0])} />
+            <span className="font-medium">{file ? file.name : "Chọn hoặc kéo thả DOCX, PDF, XLSX, PNG/JPEG"}</span>
             <span className="text-sm text-slate-500">
-              Tệp được xử lý ngay trên máy này, không lưu lại. Tối đa {MAX_MB} MB. Che cả đầu/chân trang, bảng, chú thích,
-              bình luận, siêu dữ liệu.
+              Xử lý tại máy này, tối đa {MAX_MB} MB. PDF/ảnh xuất thành PDF ảnh đã che; Excel chỉ quét/cảnh báo.
+              Phiên xem trước giữ trong RAM tối đa 5 phút hoặc đến khi xóa/xuất.
             </span>
           </label>
         )}
@@ -178,30 +201,40 @@ export function Workspace() {
       {/* Bước 2: xem lại */}
       {text !== null && (
         <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <h2 className="mb-1 text-lg font-semibold">2. Xem lại trước khi che</h2>
+          <h2 className="mb-1 text-lg font-semibold">{fileScan?.file_type === "xlsx" ? "2. Kết quả quét Excel" : "2. Xem lại trước khi che"}</h2>
           <p className="mb-3 text-sm text-slate-600">
-            Bấm vào chỗ tô màu để bỏ chọn nếu hệ thống bắt nhầm. Bôi đen để tự đánh dấu chỗ bị bỏ sót.
+            {fileScan?.file_type === "xlsx" ? "Xem vị trí thông tin nhạy cảm theo sheet/ô. Có thể lọc danh sách; thao tác này không sửa tệp Excel."
+              : "Bấm vào chỗ tô màu để bỏ chọn nếu hệ thống bắt nhầm. Bôi đen để tự đánh dấu chỗ bị bỏ sót."}
           </p>
           {warnings.map((w) => (
             <p key={w} className="mb-2 rounded bg-amber-50 p-2 text-sm text-amber-900">
               ⚠ {w}
             </p>
           ))}
+          {fileScan && fileScan.pages.length > 0 && !result?.file && <DocumentPreview scan={fileScan} chosen={chosen}
+            regions={regions} reviewed={reviewedPages} onRegions={(next) => { setRegions(next); setResult(null); }}
+            onReviewed={setReviewedPages} />}
+          {fileScan?.file_type === "xlsx" && <div className="mb-3 rounded bg-sky-50 p-3 text-sm">
+            <p className="font-medium">Excel chỉ quét và cảnh báo; tệp nguồn không bị sửa.</p>
+            <ul className="mt-2 max-h-64 overflow-auto">{fileScan.units.filter((u) => chosen.some((e) => u.start < e.end && e.start < u.end)).slice(0, 200)
+              .map((u, i) => <li key={i}><b>{u.location}</b>: {u.text}</li>)}</ul>
+          </div>}
           <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
             <Highlighted
               text={text}
               entities={entities}
               excluded={excluded}
               onToggle={toggle}
-              onAdd={(s, e, t) => {
+              onAdd={fileScan?.file_type === "xlsx" ? undefined : (s, e, t) => {
                 setEntities(addManual(text, entities, s, e, t));
                 setResult(null);
               }}
             />
-            <EntityList entities={entities} excluded={excluded} onChange={setExcluded} />
+            <EntityList entities={entities} excluded={excluded} scanOnly={fileScan?.file_type === "xlsx"}
+              onChange={(next) => { setExcluded(next); setResult(null); }} />
           </div>
-          <div className="mt-4 flex flex-wrap items-center gap-4">
-            <fieldset className="flex gap-4 text-sm">
+          {fileScan?.can_export !== false && <div className="mt-4 flex flex-wrap items-center gap-4">
+            {!fileScan?.pages.length && <fieldset className="flex gap-4 text-sm">
               <label className="flex items-center gap-1">
                 <input type="radio" checked={mode === "reversible"} onChange={() => setMode("reversible")} />
                 Thay bằng mã theo loại <code className="rounded bg-slate-100 px-1">[HO_TEN_1]</code>
@@ -210,16 +243,16 @@ export function Workspace() {
                 <input type="radio" checked={mode === "redact"} onChange={() => setMode("redact")} />
                 Che kín <code className="rounded bg-slate-100 px-1">[DA_CHE]</code>
               </label>
-            </fieldset>
+            </fieldset>}
             <button
               type="button"
-              disabled={busy !== null}
+              disabled={busy !== null || (!!fileScan?.pages.length && (reviewedPages.size !== fileScan.pages.length || !!result?.file))}
               onClick={mask}
               className="ml-auto rounded-lg bg-teal-700 px-4 py-2 font-medium text-white disabled:opacity-40"
             >
-              {source === "text" ? `Che ${chosen.length} chỗ` : `Che ${chosen.length} chỗ và tải tệp .docx`}
+              {source === "text" ? `Che ${chosen.length} chỗ` : `Che và tải tệp ${fileScan?.pages.length ? ".pdf" : ".docx"}`}
             </button>
-          </div>
+          </div>}
         </section>
       )}
 
@@ -266,7 +299,7 @@ export function Workspace() {
           {result.file && (
             <div className="space-y-2 text-sm">
               <p>
-                Đã che <b>{result.file.count}</b> chỗ và tải về tệp <code>viguard-da-che-….docx</code>. Tên tệp không
+                Đã che <b>{result.file.count}</b> chỗ và tải về tệp <code>viguard-da-che-….{result.file.ext}</code>. Tên tệp không
                 lặp tên gốc, vì tên gốc có thể chứa tên khách hàng.
               </p>
               {result.file.warnings.map((w) => (
@@ -277,7 +310,7 @@ export function Workspace() {
               <button
                 type="button"
                 className="rounded-lg border border-slate-300 px-4 py-2"
-                onClick={() => download(result.file!.blob, "docx")}
+                onClick={() => download(result.file!.blob, result.file!.ext)}
               >
                 Tải lại tệp
               </button>

@@ -1,4 +1,21 @@
-# Tiến độ ViGuard (cập nhật 09/12/2026)
+# Tiến độ ViGuard (cập nhật 10/12/2026)
+
+## Kiểm định đa định dạng và lưu phiên làm việc 10/12
+
+- Đã lập [kế hoạch kiểm định đa định dạng](ke-hoach-kiem-dinh-da-dinh-dang.md): đánh giá OCR/PII/định vị/bản xuất, dữ liệu theo nhóm nguồn, KTC/so sánh cặp/hoán vị/Holm và 12 biểu đồ. Phương án 20 nguồn phát triển/40 kiểm tra cần đối chiếu lực kiểm định trước đo.
+- Chưa triển khai bộ chấm/notebook đa định dạng mới hoặc có kết quả kiểm định mới. Trưởng nhóm tiếp tục trực tiếp chạy benchmark; giữ nguyên số VL03 và 17/21 việc hoàn tất.
+- Theo yêu cầu trưởng nhóm, đang chuẩn bị commit/push toàn bộ mã và tài liệu hiện hành trên `fix/docx-hop-chu-trung`. Notebook trên máy giữ output; bản Git chỉ lưu mã và nội dung hướng dẫn, không lưu output/metadata phiên chạy. Chưa gộp vào `dev`/`main`.
+- Kiểm tra trước commit: engine 186 qua/1 bỏ qua, eval 40 qua/1 bỏ qua (gồm test payload LF/CRLF mới), backend 100 qua/3 bỏ qua, web 6 qua, TypeScript/build qua. Đồng bộ payload notebook theo mã hiện hành và giữ nguyên output trên máy; đây là kiểm thử tổng hợp, không phải kết quả kiểm định đa định dạng mới.
+
+## Nâng cấp đa định dạng được chốt 10/12
+
+- Trưởng nhóm đã chốt PyMuPDF, PaddleOCR cơ sở, PDF R1 ảnh sạch, Excel E1 chỉ quét/cảnh báo; Granite/Surya/Vintern đưa vào [kế hoạch phát triển](ke-hoach-model-nang-cao.md). Không còn chờ chốt X/P/T/bộ công cụ ở phạm vi này.
+- Đã có mã engine/API/web trên nhánh công việc: xem trước PDF/ảnh, duyệt trang, tự thêm vùng, xuất PDF từ pixel đã che; XLSX hiển thị sheet/ô và không xuất workbook. Kho xem trước RAM có TTL/chủ sở hữu/quota và ràng buộc nguồn/chính sách.
+- OCR chạy trong venv riêng, model chính thức ngoài repo có revision/SHA-256. Thử trên ảnh giả đọc đúng số điện thoại nhưng thiếu một số dấu tiếng Việt dù confidence cao; UI cảnh báo và bắt buộc duyệt ảnh. Không coi là đã nghiệm thu nhận diện tự động tên/địa chỉ trên scan.
+- [Hướng dẫn chạy và giới hạn](huong-dan-da-dinh-dang.md); override Docker OCR đã build/chạy và smoke dữ liệu giả, còn tổng duyệt VL21. Chưa gộp vào dev/main, không tăng số việc VL/CK hoàn tất hoặc thay benchmark VL03.
+- Kiểm thử cục bộ mới nhất 10/12 (Python 3.11.15, dữ liệu giả): engine **186 qua/1 bỏ qua**, backend **100 qua/3 bỏ qua**, web **6 qua**, TypeScript/build qua; kiểm tra browser Edge PDF/Excel E1 qua. Không xác nhận GLiNER/PostgreSQL thật, eval hoặc Docker trong lần này.
+- **Khởi chạy test tiếp theo 10/12:** Docker API/web đã build với override OCR, db giữ nguyên; health xác nhận GLiNER và PostgreSQL hoạt động. Smoke dữ liệu giả trong container qua PDF R1/OCR CPU/XLSX E1, browser thấy bundle mới; mở http://127.0.0.1:8080 cho trưởng nhóm test. Chưa tổng duyệt tắt Wi-Fi VL21, không thay benchmark hoặc trạng thái gộp nhánh.
+- **Mở demo/desktop:** `Mo-ViGuard.cmd` dùng bản có sẵn, không build/pull/recreate; kiểm tra không mở cửa sổ khoảng 4,3 giây khi dịch vụ đã sẵn. Chưa đo khởi động nguội; chưa có app desktop độc lập. Q15 Tauri ở Beta chưa đổi; xem [phương án desktop/demo](phuong-an-desktop-demo.md).
 
 Đây là tiến độ hiện hành, đối chiếu với mã nguồn, lịch sử Git và kiểm thử ngày 09/12. Bảng việc chi tiết ở [kế hoạch triển khai](ke-hoach-trien-khai.md); lịch sử ở [nhật ký thay đổi](nhat-ky-thay-doi.md). [Phương án đợt 2](phuong-an-can-chot-dot-2.md) ghi trạng thái ngày 06/12, không dùng để đọc tiến độ hiện tại.
 
@@ -7,8 +24,10 @@
 - GitHub đã được kiểm tra ngày 09/12: `dev` ở `3e4302c`, `main` ở `37aed65`. Hai nhánh có cùng nội dung sau PR #13 hoàn tác PR #12. Hướng dẫn đo lường trên `feat/huong-dan-do-luong` chưa có trong hai nhánh này.
 - Đợt cập nhật hiện tại nằm trên `fix/docx-hop-chu-trung`, tách từ `dev`: sửa hộp chữ Word bị đọc hai lần, Q16 = b, tập giữ riêng, tài liệu nghiên cứu và tiến độ. Chưa gộp vào `dev`/`main`.
 - `sh scripts/kiem_thu.sh` ngày 09/12: **engine 170 qua, 1 bỏ qua; eval 5 qua; backend 90 qua, 3 bỏ qua; web TypeScript sạch, 6 test qua**. Các ca bỏ qua cần GLiNER thật hoặc PostgreSQL thử; lần này không xác nhận lại hai phần đó hay demo trên trình duyệt.
-- Image Docker đang chạy **chưa build lại** với sửa hộp chữ Word và Q16. Chưa tổng duyệt toàn cụm khi tắt Wi-Fi.
+- Image Docker đang chạy **đã build lại 10/12** với mã hiện hành, gồm sửa hộp chữ Word/Q16 và đa định dạng. Chưa tổng duyệt toàn cụm khi tắt Wi-Fi.
 - **Notebook benchmark (09/12):** đã chuẩn bị [45 ô cho Colab trong VS Code](../eval/notebooks/ViGuard_Benchmark_Colab.ipynb) và [hướng dẫn](../eval/notebooks/README.md), hỗ trợ bảng/biểu đồ, bootstrap cặp, hoán vị theo tài liệu và Holm. Có kiểm kê dữ liệu VL03 trong ZIP và lưu kết quả vào `benchmark/<phiên>` trong thư mục Drive trưởng nhóm chỉ định; người chạy phải xác thực và có quyền ghi. Đã kiểm tra phần tính toán bằng số cũ/API giả/dữ liệu QA; trưởng nhóm sẽ trực tiếp chạy suy luận mới. Chưa có bộ kết quả kiểm định mô hình mới để thay số chính thức.
+- **Notebook tài liệu thực v2 (09/12):** theo yêu cầu xây lại sau lỗi import/tokenizer, đã tạo [26 ô mới](../eval/notebooks/ViGuard_HienPhat_Benchmark.ipynb): mã nhúng, venv CPU riêng, SentencePiece/AutoTokenizer và warm-up trước dữ liệu, 5 cấu hình do trưởng nhóm tự chạy, bảng/biểu đồ và kiểm định chỉ khi có nhãn đã duyệt, lưu Drive có checksum/trạng thái. Bản cũ giữ nguyên để bảo toàn output, không dùng tiếp. Tokenizer công khai đã qua kiểm tra trong môi trường QA sạch; luồng/checkpoint/thống kê kiểm tra bằng dữ liệu tổng hợp. Chưa xác nhận lần chạy Colab mới hoặc kết quả tài liệu thật hoàn tất; không đổi số liệu chính thức hay tăng số việc VL hoàn tất.
+- **Lần chạy Colab v2 do trưởng nhóm thực hiện:** 5/5 cấu hình đã hoàn tất trên 5 nhóm nguồn/4069 từ, 0 tệp trích lỗi và lưu Drive đã xác minh checksum. Số dự đoán Regex 13, GLiNER thuần 109, GLiNER hậu xử lý 63, Regex+GLiNER 76, ViGuard 76; thời gian CPU mô tả tương ứng ~0,017/80,02/75,49/75,26/74,94 giây. Chưa có nhãn đáp án được duyệt, nên **chưa có chỉ số chất lượng hoặc kiểm định trên dữ liệu thật**. Đây là suy luận, không huấn luyện; không thay số VL03.
 
 ## Vòng Loại
 
@@ -26,7 +45,7 @@
 | Việc còn lại | Trạng thái thực tế | Mốc theo kế hoạch |
 |---|---|---|
 | VL01: so sánh mô hình | Đã đo hai mô hình GLiNER và các cấu hình trên VL03; NlpHUST/underthesea chưa đo đầy đủ | 10/12 |
-| VL18: triển khai ngoại tuyến | Có db + api + web; cần build lại image hiện hành và thử toàn cụm khi tắt Wi-Fi cùng VL21 | 10–11/12 |
+| VL18: triển khai ngoại tuyến | Image hiện hành đã build/chạy cùng OCR; còn thử toàn cụm khi tắt Wi-Fi cùng VL21 | 10–11/12 |
 | VL20: hồ sơ Vòng Loại | Có báo cáo đề xuất v2, tờ giới thiệu, tài liệu nghiên cứu; chưa hoàn tất báo cáo ngắn, slide, video dự phòng | 11/12 |
 | VL21: tổng duyệt | Có kịch bản tự động đã chạy trước đây; chưa tổng duyệt khi tắt Wi-Fi | 11/12 |
 
@@ -45,8 +64,8 @@ Trưởng nhóm tiếp tục phụ trách Vòng Loại với công cụ AI hỗ 
 
 1. Trưởng nhóm duyệt nhãn tập giữ riêng và các biểu mẫu nguồn còn thiếu. VL04 và VL08 đã được xác nhận hoàn tất; C2 (quy định dùng AI) vẫn là mục riêng chưa có kết luận được ghi lại.
    Phần benchmark: trưởng nhóm tự chạy notebook từ chế độ `historical` để hiểu số liệu, rồi chuyển `new` khi sẵn sàng; agent giải thích và cùng đọc kết quả từng bước.
-2. Build lại image hiện hành; tổng duyệt VL21 ngoại tuyến; hoàn tất VL20. Chưa thực hiện build Docker trong đợt cập nhật Git này.
-3. Chốt X/P/T trong [phương án PDF/Excel](phuong-an-pdf-excel.md), C3 (công khai repo), C5/Q13 (NER tiếng Việt), C7 (ngày Beta); quét lỗ hổng thư viện theo Q11 trước khi nộp hồ sơ.
+2. Image hiện hành đã build/chạy; không build lại khi chỉ mở demo. Còn tổng duyệt VL21 ngoại tuyến, nghiệm thu tính năng và hoàn tất VL20. Thay đổi mới chưa commit/push/gộp.
+3. Nghiệm thu/gộp nâng cấp đa định dạng đã chốt theo [hướng dẫn hiện hành](huong-dan-da-dinh-dang.md); C3 (công khai repo), C5/Q13 (NER tiếng Việt), C7 (ngày Beta) vẫn còn mở. Quét lỗ hổng thư viện theo Q11 trước khi nộp hồ sơ.
 4. Chuẩn bị tập bảng độc lập; chỉ đo sau khi nhãn được duyệt và mã đo được chốt. Không sửa engine theo lỗi trên tập giữ riêng rồi gọi đó là kết quả độc lập.
 
 Chung kết chưa được nghiệm thu trọn việc nào trong CK01–CK23. Nhật ký HMAC của CK09 và chính sách phòng ban cơ bản của CK13 đã làm sớm ở Vòng Loại; phần còn lại theo [kế hoạch](ke-hoach-trien-khai.md). Khôi phục, tiện ích Chrome và Gateway vẫn để sau che–xuất theo Q14.

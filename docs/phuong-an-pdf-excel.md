@@ -1,6 +1,8 @@
 # Phương án: nhận tệp Excel (.xlsx) và PDF
 
-> Soạn 08/12/2026. Trạng thái: **chờ trưởng nhóm chốt X, P, T**.
+> Soạn 08/12/2026. **Bản lưu lịch sử; dùng [phương án cập nhật 09/12/2026](phuong-an-nang-cap-pdf-excel-20261209.md) để lựa chọn.**
+> Bản mới sửa các nhận định về số 0 đầu/định dạng `@`, công thức và bộ đệm, giới hạn an toàn của PDF ảnh,
+> nghĩa vụ giấy phép và lịch triển khai. Các khẳng định tuyệt đối, ước lượng và khuyến nghị ở bản cũ dưới đây không còn là căn cứ triển khai.
 > Hiện tại `/api/files` chỉ nhận .docx (trả 415 với loại khác). Bảng `audit_logs` đã có sẵn loại nguồn `xlsx`, `pdf`.
 
 Nguyên tắc giữ nguyên như .docx (VL14, Q14, H3): **che trên máy, không ghi tệp tạm, không giữ giá trị gốc;

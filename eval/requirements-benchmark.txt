@@ -1,0 +1,19 @@
+# Môi trường riêng của notebook thực tế v2; dùng cùng -c constraints.txt.
+# Không cài audio/vision extras; không dùng system-site-packages.
+gliner
+torch
+transformers
+tokenizers
+huggingface_hub
+safetensors
+numpy
+google-re2
+lxml
+openpyxl
+pypdf==6.4.1
+sentencepiece==0.2.1
+protobuf==5.29.5
+pandas==2.3.3
+matplotlib==3.10.8
+scipy==1.16.3
+psutil==7.1.3

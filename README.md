@@ -30,6 +30,12 @@ Mọi thay đổi hợp đồng phải được cả nhóm duyệt trong một P
 
 ## Chạy thử
 
+Máy demo đã chuẩn bị sẵn: nhấp đúp [`Mo-ViGuard.cmd`](Mo-ViGuard.cmd) để mở bản hiện có, không build/tải lại.
+Đây là launcher còn dùng Docker; xem [phân biệt build, demo và desktop](docs/phuong-an-desktop-demo.md).
+
+Đa định dạng chốt 10/12: DOCX, PDF/ảnh xuất PDF R1 và Excel E1 chỉ quét/cảnh báo.
+Xem [cài đặt, phạm vi và giới hạn OCR](docs/huong-dan-da-dinh-dang.md) và [kế hoạch model nâng cao](docs/ke-hoach-model-nang-cao.md).
+
 ```bash
 # Engine
 cd engine && pip install -e ".[dev]" && pytest

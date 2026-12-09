@@ -14,6 +14,7 @@ Các việc còn lại:
 from __future__ import annotations
 
 import dataclasses
+import hashlib
 import json
 import logging
 import os
@@ -36,8 +37,10 @@ from starlette.formparsers import MultiPartParser
 
 from viguard_engine import Entity as EngineEntity
 from viguard_engine import DocxRejected, EntitySource, Mode, anonymize, detect, mask_docx, normalize, read_docx, restore
+from viguard_engine.document import DocumentRejected, file_kind
 
 from . import auth, db, policy
+from .file_documents import sessions as file_sessions, read_file, export_file, policy_hash
 from .audit import AuditSink, counts_by_type, get_audit_sink, new_record
 from .auth import CurrentUser, UserStore, current_user, get_user_store
 from .policy import PolicyStore, get_policy_store
@@ -343,7 +346,7 @@ async def anonymize_text(
     )
 
 
-# --- Tệp .docx (VL14, VL12): che trên máy, không lưu tệp, không ghi tệp tạm ra đĩa ---
+# --- Tệp tại máy trạm: DOCX, PDF/ảnh R1, XLSX E1 ---
 
 DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 MAX_UPLOAD_BYTES = int(os.environ.get("VIGUARD_MAX_UPLOAD_MB", "20")) * 1024 * 1024
@@ -355,17 +358,23 @@ _ENTITY_LIST = TypeAdapter(list[Entity])
 
 class FileScanResponse(ScanResponse):
     warnings: list[str] = Field(default_factory=list, description="Ví dụ: tài liệu có hình (không đọc chữ trong hình)")
+    file_type: str = "docx"
+    scan_id: str | None = None
+    source_hash: str | None = None
+    can_export: bool = True
+    units: list[dict[str, Any]] = Field(default_factory=list)
+    pages: list[dict[str, Any]] = Field(default_factory=list)
 
 
-async def _docx_form(request: Request) -> tuple[bytes, dict[str, str]]:
-    """Đọc biểu mẫu multipart: trường file (.docx) và các trường chữ. Kiểm tra kích thước trước khi đọc thân."""
+async def _file_form(request: Request) -> tuple[bytes, dict[str, str]]:
+    """Đọc multipart trong RAM, kiểm tra kích thước và loại theo nội dung."""
     try:
         length = int(request.headers["content-length"])
     except (KeyError, ValueError):
         raise HTTPException(status_code=411, detail="Cần header Content-Length") from None
     if length > MAX_UPLOAD_BYTES + (1 << 20):
         raise HTTPException(status_code=413, detail=f"Tệp tối đa {MAX_UPLOAD_BYTES >> 20} MB")
-    form = await request.form(max_files=1, max_fields=4, max_part_size=4 << 20)
+    form = await request.form(max_files=1, max_fields=8, max_part_size=4 << 20)
     try:
         upload = form.get("file")
         if not isinstance(upload, UploadFile):
@@ -376,8 +385,10 @@ async def _docx_form(request: Request) -> tuple[bytes, dict[str, str]]:
         await form.close()
     if len(data) > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail=f"Tệp tối đa {MAX_UPLOAD_BYTES >> 20} MB")
-    if not data.startswith(b"PK"):
-        raise HTTPException(status_code=415, detail="Vòng Loại chỉ nhận tệp .docx")
+    try:
+        file_kind(data)
+    except DocumentRejected as exc:
+        raise HTTPException(status_code=415, detail=str(exc)) from None
     return data, fields
 
 
@@ -386,9 +397,24 @@ async def scan_file(
     request: Request, user: CurrentUser = Depends(current_user), sink: AuditSink = Depends(get_audit_sink),
     store: PolicyStore = Depends(get_policy_store),
 ) -> FileScanResponse:
-    """Quét tệp .docx: trả chữ của tài liệu và thực thể để tô sáng. Vị trí khớp với /api/files của cùng tệp."""
-    data, fields = await _docx_form(request)
+    """Quét tài liệu tại máy; PDF/ảnh/XLSX kèm phiên và vị trí nguồn để duyệt."""
+    data, fields = await _file_form(request)
     rules, decision = await _rules(user, fields.get("policy_id"), store)
+    kind = file_kind(data)
+    if kind != "docx":
+        try:
+            document = await run_in_threadpool(read_file, data, kind)
+            found = await _detect(document.text, rules)
+            scan_id = file_sessions.put(user.user_id, data, document, fields.get("policy_id"), rules)
+        except DocumentRejected as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from None
+        await run_in_threadpool(sink.write, new_record("file_scan", user.user_id, user.dept_id,
+                                                       counts_by_type(found), decision))
+        return FileScanResponse(text=document.text, entities=[_to_api(e) for e in found], warnings=document.warnings,
+                                file_type=kind, scan_id=scan_id, source_hash=hashlib.sha256(data).hexdigest(),
+                                can_export=kind != "xlsx", units=[dataclasses.asdict(u) for u in document.units],
+                                pages=[{"width": p.width, "height": p.height, "blocked": p.blocked, "ocr_limited": p.ocr_limited}
+                                       for p in document.pages])
     try:
         text, warnings = await run_in_threadpool(read_docx, data)
     except DocxRejected as exc:
@@ -399,19 +425,48 @@ async def scan_file(
 
 
 @app.post("/api/files", response_class=Response,
-          responses={200: {"content": {DOCX_MIME: {}}, "description": "Tệp .docx đã che"},
+          responses={200: {"content": {DOCX_MIME: {}, "application/pdf": {}}, "description": "DOCX hoặc PDF R1 đã che"},
                      411: {}, 413: {}, 415: {}, 422: {}})
 async def anonymize_file(
     request: Request, user: CurrentUser = Depends(current_user), sink: AuditSink = Depends(get_audit_sink),
     store: PolicyStore = Depends(get_policy_store),
 ) -> Response:
-    """Che tệp .docx, trả tệp đã che. Không lưu tệp gốc hay giá trị gốc (Q14, H2).
+    """Xuất DOCX hoặc PDF R1 đã che. XLSX E1 không có chức năng xuất.
 
     Trường mode: reversible (mã giữ chỗ, mặc định) hoặc redact. Trường entities (JSON, tùy chọn): danh sách
     người dùng đã duyệt trên kết quả /api/files/scan; bỏ trống thì hệ thống tự quét theo chính sách.
     Tên tệp trả về cố định, không lặp lại tên tệp gốc (tên tệp có thể chứa tên người).
     """
-    data, fields = await _docx_form(request)
+    data, fields = await _file_form(request)
+    if file_kind(data) != "docx":
+        try:
+            entry = file_sessions.get(fields.get("scan_id"), user.user_id)
+            if entry.digest != hashlib.sha256(data).hexdigest():
+                raise DocumentRejected("Tệp đã thay đổi sau khi quét; hãy quét lại.")
+            rules, _ = await _rules(user, entry.policy_id, store)
+            if policy_hash(rules) != entry.policy_digest:
+                raise DocumentRejected("Chính sách đã thay đổi; hãy quét lại.")
+            if "entities" not in fields:
+                raise DocumentRejected("Cần gửi danh sách thực thể đã duyệt, kể cả khi danh sách rỗng.")
+            reviewed = [_to_engine(e) for e in _ENTITY_LIST.validate_json(fields.get("entities", "[]"))]
+            regions = json.loads(fields.get("regions", "[]"))
+            pages = json.loads(fields.get("reviewed_pages", "[]"))
+            if (not isinstance(regions, list) or len(regions) > 2000 or not all(isinstance(r, dict) for r in regions)
+                    or not isinstance(pages, list) or not all(type(p) is int for p in pages)):
+                raise DocumentRejected("Danh sách vùng/trang duyệt không hợp lệ.")
+            content = await run_in_threadpool(export_file, entry.document, reviewed, regions, pages)
+            warnings = entry.document.warnings
+        except (ValueError, TypeError, KeyError) as exc:
+            message = str(exc) if isinstance(exc, DocumentRejected) else "Dữ liệu duyệt không hợp lệ."
+            raise HTTPException(status_code=422, detail=message) from None
+        file_sessions.remove(fields.get("scan_id"))
+        await run_in_threadpool(sink.write, new_record("file_anonymize", user.user_id, user.dept_id,
+                                                       counts_by_type(reviewed), "pdf_raster"))
+        return Response(content, media_type="application/pdf", headers={
+            "Content-Disposition": 'attachment; filename="tai-lieu-da-che.pdf"', "Cache-Control": "no-store",
+            "X-ViGuard-So-Thuc-The": str(len(reviewed) + len(regions)),
+            "X-ViGuard-Canh-Bao": quote(json.dumps(warnings, ensure_ascii=False)),
+        })
     mode = fields.get("mode", "reversible")
     if mode not in ("reversible", "redact"):
         raise HTTPException(status_code=422, detail="mode phải là reversible hoặc redact")
@@ -437,6 +492,27 @@ async def anonymize_file(
         "X-ViGuard-So-Thuc-The": str(len(result.entities)),
         "X-ViGuard-Canh-Bao": quote(json.dumps(result.warnings, ensure_ascii=False)),
     })
+
+
+@app.get("/api/files/preview/{scan_id}/{page}")
+def preview_file(scan_id: str, page: int, user: CurrentUser = Depends(current_user)):
+    try:
+        entry = file_sessions.get(scan_id, user.user_id)
+        if not 0 <= page < len(entry.document.pages):
+            raise DocumentRejected("Không tìm thấy trang.")
+        return Response(entry.document.pages[page].png, media_type="image/png", headers={"Cache-Control": "no-store"})
+    except DocumentRejected:
+        raise HTTPException(status_code=410, detail="Phiên hoặc trang không tồn tại; hãy quét lại.") from None
+
+
+@app.delete("/api/files/preview/{scan_id}", status_code=204)
+def delete_file_preview(scan_id: str, user: CurrentUser = Depends(current_user)):
+    try:
+        file_sessions.get(scan_id, user.user_id)
+        file_sessions.remove(scan_id)
+    except DocumentRejected:
+        pass
+    return Response(status_code=204)
 
 
 restore_router = APIRouter()

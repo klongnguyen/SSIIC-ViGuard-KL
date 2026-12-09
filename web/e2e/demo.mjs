@@ -113,7 +113,7 @@ try {
   // 4. Nhân viên che tệp .docx
   const docx = process.env.VG_DOCX;
   if (docx) {
-    await page.getByRole("button", { name: "Tải tệp .docx" }).click();
+    await page.getByRole("button", { name: "Tải tài liệu" }).click();
     await page.locator("input[type=file]").setInputFiles(docx);
     await page.getByRole("button", { name: "Quét thông tin nhạy cảm" }).click();
     await page.getByText("2. Xem lại trước khi che").waitFor();

@@ -5,6 +5,188 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 10/12/2026: Lưu tiến độ và chuẩn bị commit/push phiên đa định dạng
+
+- Trưởng nhóm yêu cầu lưu tiến độ, log rồi commit/push. Phạm vi gồm các thay đổi mã/tài liệu/notebook cơ sở đang có trên `fix/docx-hop-chu-trung`, kèm kế hoạch kiểm định mới; không tạo PR/gộp nhánh hoặc chạy benchmark tài liệu thực.
+- Lượt kiểm tra trước commit: engine 186 qua/1 bỏ qua; eval 36 qua/1 bỏ qua và 3 lỗi. Nguyên nhân: test notebook cũ yêu cầu chưa thực thi, môi trường QA thiếu matplotlib, và test đọc AST dùng `t.value` thay cho `n.value`. Sửa kiểm tra cú pháp để giữ notebook/output người dùng; sửa truy cập AST. Bản Git của notebook phải loại output và metadata phiên chạy, kiểm tra riêng trước commit, không thay bản người dùng đang chạy.
+- Cài matplotlib 3.10.8 vào `.qa/venv` theo constraints để chạy test tổng hợp. Tải trong sandbox bị chặn socket; lần dùng quyền mạng được xét duyệt đã cài thành công. Không đổi môi trường model/GLiNER hoặc dịch vụ Docker.
+- Lượt tiếp theo xác định thiếu pandas và payload notebook cũ không khớp mã nguồn. Đã đồng bộ pandas 2.3.3/scipy 1.16.3 theo bộ benchmark, sửa generator và script đồng bộ để chuẩn hóa LF trước hash/đóng gói, đồng bộ 28 tệp nguồn vào notebook v2. Kiểm tra bảo toàn xác nhận output người dùng không đổi; thêm test payload giống nhau giữa LF/CRLF.
+- Kiểm thử sau sửa bằng dữ liệu giả: engine **186 qua/1 bỏ qua**, eval **39 qua/1 bỏ qua** cùng test LF/CRLF mới **1 qua** (tổng 40 ca eval qua), backend **100 qua/3 bỏ qua**, web **6 qua**, TypeScript và build Vite qua. Các ca bỏ qua phụ thuộc model/DB hoặc công cụ chưa có; chưa xác nhận lại GLiNER/PostgreSQL thật hoặc tổng duyệt offline. Hook commit sẽ chạy lại bộ bắt buộc, không bỏ qua hook.
+- Chuẩn bị 55 tệp mã/tài liệu; 3 notebook có bản đưa lên Git đã bỏ toàn bộ output, execution count, cell metadata và metadata phiên chạy. Notebook gốc không bị xóa output. Không thêm dữ liệu thực, trọng số, `.env`, khóa hoặc kết quả benchmark vào commit.
+- Trạng thái commit/push và kiểm thử cuối sẽ ghi theo kết quả thực tế; chưa coi việc chuẩn bị này là đã lưu lên GitHub hoặc hoàn tất kiểm định chất lượng mới.
+
+## 10/12/2026: Lập kế hoạch kiểm định chất lượng đa định dạng
+
+- Trưởng nhóm xác nhận thay đổi đọc file/OCR chưa được kiểm định thống kê lại và yêu cầu kế hoạch có chỉ số chất lượng, biểu đồ. Codex đối chiếu adapter PDF/ảnh/XLSX, bộ chấm và phương pháp thống kê hiện có; không đọc tài liệu thực, holdout, notebook/output hoặc chạy benchmark.
+- Thêm `docs/ke-hoach-kiem-dinh-da-dinh-dang.md`: thiết kế 20 nguồn phát triển/40 nguồn kiểm tra ban đầu, nhóm nguồn/họ mẫu để tránh tính trùng DOCX/PDF/ảnh, nhãn gốc và duyệt độc lập, 5 cấu hình nhận diện, đo OCR/PII/định vị/bản xuất và công duyệt tay. Cỡ mẫu và các ngưỡng là đề xuất cần chốt trước đo, chưa bảo đảm lực kiểm định.
+- Đề xuất F2 từ nguồn gốc, Recall, CER/WER, đúng chuỗi PII, che kín/rò rỉ/che thừa và tỷ lệ chặn/xuất; bootstrap theo nhóm, so sánh cặp, hoán vị và Holm cho 12 so sánh chính; 12 biểu đồ M1–M12. Ghi rõ bộ so sánh hiện tại yêu cầu chữ/gold giống nhau nên phải bổ sung căn chỉnh và chấm theo nguồn khi OCR khác nhau.
+- Trưởng nhóm tiếp tục trực tiếp chạy notebook; kế hoạch chưa triển khai runner/notebook mới, chưa có số đo/biểu đồ kết quả mới. Giữ số VL03, 17/21 việc VL và trạng thái Git; không commit/push/gộp, không thay dịch vụ hoặc model.
+
+## 10/12/2026: Rà soát đồng bộ log, ngữ cảnh và tài liệu hiện hành
+
+- Theo câu hỏi trưởng nhóm, kiểm tra chéo nhật ký, ngữ cảnh, tiến độ/kế hoạch, bảng công nghệ, tài nguyên và desktop/demo. Log/ngữ cảnh đã được cập nhật qua các lượt; phát hiện một số dòng bảng vẫn ghi chưa build/chờ chốt PDF/Excel.
+- Sửa các dòng trạng thái cũ theo bằng chứng đã có: bộ công cụ đã chốt, image đã build/chạy và smoke Linux, launcher không build đã kiểm tra. Thêm tóm tắt hiện hành đầu `NGU-CANH-DU-AN.md`, đánh dấu phần ghi nhận trước là lịch sử, sửa việc còn chờ để không tiếp tục yêu cầu build bản hiện tại.
+- Giữ nguyên giới hạn OCR tiếng Việt, desktop Tauri chưa triển khai/chưa đổi lịch Q15, VL21 chưa tổng duyệt tắt Wi-Fi, 17/21 việc VL và kết quả VL03 không đổi. Xác nhận nhánh `fix/docx-hop-chu-trung`, HEAD `0d85c89`; working tree còn nhiều thay đổi/tệp mới, **chưa commit/push/gộp**.
+- Chỉ đối chiếu/sửa Markdown và kiểm tra diff/liên kết; không mở tài liệu thực/notebook/output, không thay dịch vụ đang chạy hoặc chạy lại benchmark/test ứng dụng.
+
+## 10/12/2026: Làm rõ build/demo và chuẩn bị launcher không build
+
+- Trưởng nhóm lo thời gian build khi demo và hỏi có thể làm desktop không. Đối chiếu Q15: đã chọn kiến trúc lai, desktop ở Beta. Giải thích build chuẩn bị phiên bản khác với mở ứng dụng/nạp model và xử lý từng tệp; không cần build trước hội đồng.
+- Thêm `Mo-ViGuard.cmd` và `scripts/mo_demo.ps1`: tìm/chờ Docker, kiểm tra image sẵn có, compose với override OCR và `--no-build --pull never --wait`, kiểm tra health rồi mở cửa sổ Edge app/trình duyệt. Không tải/cài/build hoặc xóa dữ liệu khi mở; đây là launcher còn phụ thuộc Docker, không gọi là desktop độc lập.
+- Viết `docs/phuong-an-desktop-demo.md`: D0 launcher, D1 vỏ Tauri vẫn Docker, D2 Tauri + Python đi kèm theo Q15; các việc runtime/model/IPC/quản trị/offline. Đã hỏi ưu tiên lịch D2, chưa coi là chốt chuyển desktop lên Vòng Loại. Không đọc tài liệu thực hoặc đổi dịch vụ đang chạy để làm desktop.
+- Kiểm tra `scripts/mo_demo.ps1 -KhongMoCuaSo` qua, khoảng 4,3 giây trong điều kiện Docker/dịch vụ đã chạy; cả db/api/web báo khỏe, không build/pull/recreate container. Đây không phải số đo khởi động nguội hoặc thời gian suy luận. Thêm `--no-recreate` để nút mở không thay phiên bản container đang dùng; chưa làm bộ cài Tauri và vẫn chờ ưu tiên lịch từ trưởng nhóm.
+
+## 10/12/2026: Khởi chạy bản đa định dạng cho trưởng nhóm test
+
+- Trưởng nhóm yêu cầu chạy dự án để test. Đã xác nhận Docker Desktop 29.9.3; cụm db/api/web hiện có đang chạy bản cũ trên 127.0.0.1:8000/8080. Không đọc tài liệu thực hoặc thay tài khoản/dữ liệu hiện có.
+- Docker CLI ngoài sandbox cần quyền truy cập đã được xét duyệt. Chuẩn bị build API/web bằng override OCR, giữ volume PostgreSQL. Thêm thư viện hệ thống Linux cho OpenCV/Paddle CPU trong lớp OCR tùy chọn.
+- Đang build/kiểm tra khởi động; chỉ ghi thành công khi health và chức năng mới chạy được. Không coi build hoặc cập nhật container là hoàn tất benchmark/VL21.
+- **Đã chạy thành công:** build API/web với override OCR, `compose up -d --no-build --wait` thành công. db/api khỏe, web phục vụ tại **http://127.0.0.1:8080**; `/health` trả `status=ok`, `model=gliner_multi-v2.1`, `db=ok`. Container db/volume và tài khoản được giữ nguyên; không tạo/đổi mật khẩu.
+- Kiểm tra trên container Linux bằng dữ liệu sinh trong RAM qua **PDF R1, PaddleOCR CPU offline và XLSX E1** (`CONTAINER_SMOKE_PASS`). Edge thấy trang đăng nhập và bundle đa định dạng mới; đã mở URL bằng trình duyệt mặc định cho trưởng nhóm test. Không mở tài liệu thực hoặc chạy benchmark/VL21; giới hạn dấu tiếng Việt của recognizer vẫn giữ nguyên.
+
+## 10/12/2026: Trưởng nhóm chốt công cụ đa định dạng; bắt đầu triển khai
+
+- Trưởng nhóm chốt bộ công cụ PyMuPDF/PaddleOCR, PDF R1 và Excel E1 theo khuyến nghị; các model nâng cao đưa vào kế hoạch phát triển. Không còn chờ lựa chọn bộ công cụ/OCR/PDF/Excel. Không suy ra quyền đọc tài liệu thực hoặc chạy benchmark trên tập chưa duyệt.
+- Bắt đầu adapter PDF/ảnh R1 (thay pixel, dựng PDF mới), XLSX chỉ quét theo ô, PaddleOCR tiến trình riêng với model cục bộ; phiên xem trước RAM 5 phút, quota/chủ sở hữu/hash nguồn/chính sách; web chọn đa định dạng, duyệt trang và vùng che. Trang OCR thiếu/lỗi bị chặn xuất trừ che kín cả trang.
+- `.venv` hiện trỏ tới Python đã mất. Đã tải Python 3.11.15 và cài môi trường QA riêng trong `.qa/`, không thay môi trường GLiNER. Lần tải trong sandbox bị chặn mạng; lần dùng quyền mạng được xét duyệt đã thành công. Cài PyMuPDF 2.2/openpyxl 3.1.5/Pillow 13.0.0 và bộ backend theo constraints. Không tải tài liệu thực hoặc trọng số mô hình.
+- Đang kiểm tra hồi quy/backend/web và bổ sung ca dữ liệu giả; chưa nghiệm thu, chưa build lại Docker, chưa commit/push. Không thay số liệu VL03 hay số việc VL hoàn tất.
+- Đã cài OCR CPU riêng (PaddleOCR/PaddleX 3.8.0, PaddlePaddle 3.3.1) và tải model chính thức detector v5 revision `ca867c897ecbca8873081573a802ad70d499cb94`, Latin v5 `ab2cd5cc5fa6309be2e5acdfe66eca2c2c127d57`; manifest SHA-256 ngoài repo. Thử thêm Latin v3 `d90a4c51cd2c2a4cf1237426c220330bbe698198` để chẩn đoán, không đổi mặc định.
+- OCR ảnh giả gặp cache mặc định ngoài vùng ghi và lỗi CPU MKLDNN `ConvertPirAttribute2RuntimeAttribute`; đã cấu hình cache tiến trình riêng và tắt MKLDNN. Model Latin v5 đọc đúng số điện thoại nhưng bỏ một số dấu tiếng Việt dù score cao; từ điển thiếu ký tự tương ứng, v3 cũng thiếu. Không đổi từ điển vào trọng số hoặc coi là đã hỗ trợ đầy đủ: thêm `ocr_limited`, cảnh báo và bắt buộc đọc ảnh gốc/duyệt trang. Trang chưa đọc được/điểm thấp vẫn chặn xuất trừ che cả trang.
+- Kiểm tra trình duyệt Edge với backend QA và dữ liệu tự sinh đã qua xem trước PDF, vẽ vùng, duyệt, tải bản che; Excel có vị trí ô và không có nút xuất. Đã render/xem ảnh bản che và kiểm tra PDF đầu ra không có lớp chữ/đính kèm. Lần thử route forwarding Playwright trước đó bỏ byte nội dung file nên lỗi 415; đã chuyển QA sang proxy Vite thực, không sửa parser để chấp nhận tệp lỗi. Thêm tùy chọn VIGUARD_API_URL cho dev proxy.
+- Đã chuẩn bị override Docker OCR riêng và [hướng dẫn](huong-dan-da-dinh-dang.md); chưa build Linux/container. Granite-Docling/Surya/Vintern đã có [kế hoạch phát triển](ke-hoach-model-nang-cao.md) theo yêu cầu, chưa tích hợp.
+- Kiểm tra cuối Python 3.11.15: **engine 186 qua/1 bỏ qua, backend 100 qua/3 bỏ qua; TypeScript sạch, web 6 qua, build Vite qua**. Ca bỏ qua cần GLiNER/PostgreSQL thật. Browser Edge và API backend QA qua luồng PDF/vùng tự chọn/duyệt/tải và Excel E1; OpenAPI YAML đọc được, bản PDF từ browser đã render/kiểm tra. Chưa chạy eval/benchmark, không mở notebook/output người dùng, không build Docker hoặc gộp nhánh. Dịch vụ QA tạm được dừng sau kiểm tra.
+
+## 10/12/2026: Thu gọn khuyến nghị công cụ cho Vòng Loại
+
+- Trưởng nhóm muốn chưa ưu tiên vấn đề thương mại và hỏi nên chọn mã nguồn nào. Bổ sung khuyến nghị cụ thể vào tài liệu: DOCX/engine giữ nguyên, PyMuPDF cho PDF, PaddleOCR PP-OCRv5 Latin/vi cho scan/ảnh; openpyxl chỉ quét Excel E1 nếu có thời gian. Granite/Surya/Vintern để thử sau.
+- Phân biệt lựa chọn công cụ với mức hỗ trợ đã kiểm chứng: hồ sơ 11–12/12 sát, chưa hứa hoàn tất tất cả định dạng trước nộp; demo DOCX là nền. Chưa có quyết định chốt công nghệ/triển khai từ trưởng nhóm, không mua dịch vụ/giấy phép, không sửa mã/cài gói/chạy model.
+- Đối chiếu lại tài liệu công khai PyMuPDF, PaddleOCR và openpyxl; giữ nguyên cấm đọc dữ liệu thực, không đổi benchmark hoặc tiến độ VL. Chỉ cập nhật tài liệu và ngữ cảnh.
+
+## 10/12/2026: Làm rõ chi phí và giấy phép công cụ đề xuất
+
+- Trưởng nhóm hỏi vì tưởng các công cụ đều dùng miễn phí. Kiểm tra lại nguồn chính thức và bổ sung tài liệu: PyMuPDF có lựa chọn miễn phí AGPL, kể cả thương mại nếu đáp ứng nghĩa vụ; không mặc định phải mua giấy phép thương mại. Phân biệt phí bản quyền với chi phí hạ tầng/API.
+- Giữ nguyên lưu ý Vintern CC BY-NC 4.0 và điều kiện trọng số Surya; PaddleOCR/openpyxl/Granite có giấy phép cho phép dùng miễn phí theo điều kiện tương ứng. Chưa quyết định mua hoặc triển khai công cụ. Chỉ sửa tài liệu, không đọc dữ liệu thực hoặc chạy model.
+
+## 10/12/2026: Đánh giá công cụ và đề xuất nâng cấp đa định dạng
+
+- Trưởng nhóm đề xuất PyMuPDF cho PDF chữ; PaddleOCR/Surya/Granite-Docling-258M/Vintern-1B-v3_5 cho scan; openpyxl cho Excel. Đọc nguồn công khai GitHub/Hugging Face và tài liệu chính thức, đối chiếu `main.py`, extra `files`, constraints; không đọc tài liệu thực/output, cài thư viện/model hoặc chạy benchmark.
+- Thêm `docs/de-xuat-da-dinh-dang-20261210.md`: đánh giá vai trò, tọa độ, giấy phép, môi trường, nguồn dẫn; kiến trúc adapter/worker tại máy, PDF chữ → scan/ảnh → Excel tùy chọn; giai đoạn và tiêu chí nghiệm thu. Giữ engine Regex/GLiNER/chính sách hiện có.
+- Ghi nhận Vintern hiện CC BY-NC 4.0 từ 11/2026; Surya mã Apache-2.0 nhưng trọng số hạn chế và README cảnh báo tokenizer Transformers >=5.18, trong khi repo ghim 5.22.2. PyMuPDF có AGPL/thương mại; dependency đã liệt kê không đồng nghĩa chức năng PDF đã triển khai. Đề xuất PaddleOCR làm OCR cơ sở, backend còn lại thử nghiệm có điều kiện; chưa khẳng định chất lượng qua đo.
+- Excel được mở lại để đánh giá theo đề xuất mới; chưa tự coi đã chốt sửa/xuất Excel. Đề xuất E1 quét/cảnh báo trước, E2 workbook tĩnh mới nếu cần. Trưởng nhóm chưa rõ câu hỏi cấu hình; đã giải thích CPU/RAM/GPU và lập kế hoạch CPU trước, chưa có thông số máy, không đặt yêu cầu mua GPU.
+- Cập nhật liên kết bản phương án cũ và ngữ cảnh; chỉ kiểm tra tài liệu, không chạy test ứng dụng, không đổi tiến độ VL, không sửa constraints/mã/notebook, không commit/push.
+
+## 09/12/2026: Điều chỉnh phạm vi đề xuất theo ý kiến không che tệp Excel
+
+- Trưởng nhóm nhận định không nên che dữ liệu trên tệp Excel. Ghi nhận hướng điều chỉnh: tạm đưa che–xuất Excel ra khỏi đợt nâng cấp, tập trung PDF; không suy ra loại Excel vĩnh viễn hoặc tự bổ sung chế độ chỉ quét Excel.
+- Cập nhật tài liệu phương án và ngữ cảnh; giữ phần Excel làm tham khảo, bỏ X/F khỏi các mục cần chốt hiện tại, điều chỉnh trình tự sang PDF. P/P-scan/lịch vẫn chưa được trưởng nhóm chốt.
+- Chỉ thay tài liệu, không sửa mã ứng dụng hoặc notebook, không đọc dữ liệu thực, không chạy benchmark; kiểm tra diff tài liệu, không chạy test ứng dụng. Chưa triển khai, commit hoặc push.
+
+## 09/12/2026: Codex nạp ngữ cảnh và đề xuất nâng cấp Excel/PDF
+
+- Theo yêu cầu trưởng nhóm, đọc ngữ cảnh và đối chiếu có giới hạn mã nguồn engine, backend, web; xác nhận ứng dụng chỉ nhận/xuất DOCX. Notebook trích chữ XLSX không đồng nghĩa ứng dụng đã che/xuất XLSX. Không đọc tài liệu thực, tập giữ riêng, notebook/output chứa tài liệu; không chạy mô hình, Docker hoặc benchmark.
+- Thêm `docs/phuong-an-nang-cap-pdf-excel-20261209.md`, đánh dấu bản 08/12 là lịch sử. Giữ mã X/P/T; bổ sung F cho công thức và lựa chọn PDF scan, phạm vi tích hợp, tiêu chí nghiệm thu và ước lượng có điều kiện. Đề xuất X1/F1/P1/P-scan a/T1, **chưa có quyết định của trưởng nhóm, chưa triển khai chức năng**.
+- Đối chiếu tài liệu chính thức openpyxl, pypdfium2 và PyMuPDF; sửa các khẳng định quá mức về raster hóa, AGPL, mất số 0 đầu và thời gian làm. Ghi rõ dữ liệu dùng chung/bộ đệm Excel, pixel PDF, phát hiện sót và giới hạn thread của PDFium.
+- Git ban đầu báo khác chủ sở hữu; đọc trạng thái bằng `git -c safe.directory=...` cho từng lệnh, không đổi cấu hình global. Giữ nguyên các thay đổi có sẵn; không commit/push. Kiểm tra tài liệu bằng diff và liên kết nội bộ, không chạy test ứng dụng vì chỉ thay tài liệu phương án.
+
+## 09/12/2026: Trưởng nhóm chạy xong benchmark mô tả trên Colab v2
+
+- Chỉ đọc **output tổng hợp** trong notebook v2 theo yêu cầu giải thích kết quả; không mở văn bản tài liệu, nhãn, checkpoint dự đoán chi tiết hoặc ảnh chứa nội dung. Phiên Colab đã qua import, SentencePiece/AutoTokenizer, hash tokenizer, nạp/warm-up mô hình bằng câu tổng hợp.
+- Đầu vào trích được **5 tài liệu/5 nhóm nguồn, 0 tệp chưa xử lý**; 3 DOCX (1036, 251, 1835 từ), 1 DOC cũ qua antiword (278 từ), 1 XLSX qua openpyxl (669 từ), tổng 4069 từ. Đây là trích chữ để nhận diện, chưa xác nhận che xuất nguyên tệp DOC/PDF/XLSX.
+- Cả 5 cấu hình hoàn tất trên 5 tài liệu: Regex **13** dự đoán (~0,017 giây cộng các tài liệu); GLiNER thuần **109** (~80,02 giây); GLiNER hậu xử lý **63** (~75,49 giây); Regex+GLiNER **76** (~75,26 giây); ViGuard **76** (~74,94 giây). Thời gian CPU một lượt, loại nạp/warm-up, chưa đủ kết luận độ trễ phân phối. Con số là số dự đoán, chưa biết đúng/sai.
+- Ô chấm ghi “BỎ QUA CHẤM: chưa có nhãn đáp án”; `run_status` báo cả 5 cấu hình hoàn tất nhưng `has_labeled_analysis=False`. Kết quả đã lưu Drive vào `benchmark/<phiên>` và xác minh checksum. **Không có Precision/Recall/F1/F2, KTC hay p-value trên bộ thật này.** Đây là suy luận mô hình có sẵn, không phải một lượt huấn luyện. Không thay số VL03 chính thức hoặc tăng số việc VL hoàn tất.
+
+## 09/12/2026: Sửa lỗi Colab tạo venv ở bước ensurepip
+
+- Trưởng nhóm chạy notebook thực tế v2 và báo `venv.EnvBuilder(with_pip=True)` thất bại ở `ensurepip` trên Colab Python 3.13, exit 1. Lỗi xảy ra trước nạp mô hình/đọc tài liệu; traceback bị cắt nên không kết luận chính xác vì sao ensurepip hỏng trong runtime đó.
+- Sửa ô môi trường trong generator và notebook đang dùng: tạo venv `with_pip=False`, kiểm tra `pip` trong venv, dùng `python -m pip --python <venv> install pip` từ kernel nếu thiếu, rồi cài bộ ghim vào venv. Cách này theo tài liệu pip về quản lý venv chưa có pip. Giữ lại venv dở dang, không yêu cầu xóa runtime. Mã nhúng đã đồng bộ cùng `eval/chinh_sach.json` cần cho module đối chứng.
+- Đã chạy script đồng bộ PowerShell, xác nhận notebook 26 ô và 25 tệp mã/cấu hình nhúng; giữ output người dùng. Chưa có lần chạy lại trên Colab, chưa xác nhận cài đủ thư viện hay benchmark hoàn tất. Không đọc tài liệu, output dự đoán hoặc dùng Docker.
+
+## 09/12/2026: Xây lại notebook tài liệu thực sau lỗi tokenizer
+
+- Trưởng nhóm báo `spm.model` của mDeBERTa bị parser tiktoken đọc và lỗi `Error parsing line b'\\x0e'` khi nạp GLiNER; yêu cầu bỏ notebook cũ và xây lại bài bản. Đây là lỗi luồng tokenizer, không đủ bằng chứng kết luận tệp mô hình hỏng. Không đọc tài liệu, dự đoán hoặc output của người dùng.
+- Đã tạo `ViGuard_HienPhat_Benchmark.ipynb` (26 ô, output rỗng) với mã nguồn nhúng từ danh sách cho phép, venv CPU riêng, kiểm tra SentencePiece/AutoTokenizer và SHA trước khi tải trọng số rồi warm-up bằng câu tổng hợp trước khi đọc dữ liệu. Bản notebook cũ được giữ để bảo toàn output. Người dùng trực tiếp chạy 5 cấu hình và lưu Drive.
+- `eval/notebook_worker.py` chốt protocol/hash, lưu checkpoint mỗi tài liệu, không ghi đè phiên, tạo bảng/biểu đồ mô tả. Chỉ tính P/R/F1/F2, bootstrap theo tài liệu, hoán vị và Holm khi nhãn từng tài liệu được duyệt, hash khớp và nguồn không trùng biến thể; không coi nhãn trống chưa duyệt là âm tính. `run_status.json` phân biệt lưu Drive với hoàn tất benchmark.
+- Kiểm tra cục bộ: tokenizer công khai đúng revision nạp bằng SentencePiece và AutoTokenizer trên câu tổng hợp, `SPM_OK 25`, `AUTO_OK DebertaV2Tokenizer True 27`; 26 kiểm thử pipeline/loader/thống kê trên dữ liệu tổng hợp qua. Torch CPU đã cài vào venv QA riêng. Lần thử cài phần còn lại gặp lỗi pip Windows `cp1258` khi đọc requirements; mã notebook đã thêm `-X utf8`, nhưng **chưa kiểm thử lại được** vì automatic approval review hết credits. Chưa chạy mô hình thật/Colab hoặc xác minh dữ liệu thật; không thay số VL03.
+- Hướng dẫn v2 đã đánh dấu ở README, nhưng mã nhúng sau sửa cuối cần được dựng lại và kiểm tra bằng công cụ khi quyền chạy khôi phục. Không coi notebook là đã xác nhận chạy hết trên Colab.
+
+## 09/12/2026: Xác định xung đột CUDA Torch/TorchAudio gây lỗi import GLiNER
+
+- Trưởng nhóm báo lại RuntimeError Transformers bị cắt. Chỉ xem traceback lỗi môi trường của ô nạp mô hình `real-015`, không đọc tài liệu hoặc output dự đoán. Nguyên nhân gốc xác nhận: **Torch CUDA 13.2, TorchAudio CUDA 13.0**, lỗi khi Transformers import thư viện âm thanh; thông báo ModernBertModel là lớp bọc bên ngoài. Không kết luận Python 3.13 là nguyên nhân.
+- Notebook tài liệu thực thêm ô người dùng chủ động chạy để gỡ riêng `torchaudio`, thư viện không dùng trong benchmark văn bản. Giữ Torch, constraints, trọng số và thuật toán. Sau khi gỡ phải Restart Kernel; đặt `INSTALL_PACKAGES=False` rồi chạy lại. Có cờ chặn chẩn đoán/nạp mô hình trong kernel vừa gỡ để tránh trạng thái import cũ.
+- Chẩn đoán in nguyên nhân ngắn gọn và ghi log thư viện vào tệp tạm `viguard-env-diagnostics.txt`, không chứa văn bản tài liệu. Giữ nguyên toàn bộ output đang có. Hướng dẫn notebook cập nhật theo lỗi đã xác định, không còn yêu cầu gửi lại traceback bị cắt.
+- **Kiểm chứng:** cú pháp 36 ô và chương trình Python chẩn đoán con hợp lệ; output cũ được giữ nguyên. Chưa thực thi thao tác gỡ hoặc import mô hình trên Colab, chưa xác nhận benchmark tiếp tục thành công. Không chạy Docker, suy luận hoặc sửa luật theo dữ liệu thật. Thay đổi đang ở working tree.
+- Kiểm tra tự động bằng mock bị bộ duyệt phê duyệt chặn do lo ngại một nhánh có thể chạy pip thật; lệnh chưa thực thi. Đã chuyển sang phân tích AST thuần, xác nhận lệnh gỡ chỉ nhắm `torchaudio` và hai ô có chặn yêu cầu restart; kiểm tra tĩnh qua, không gỡ gói cục bộ.
+
+## 09/12/2026: Chẩn đoán lỗi import Transformers trên kernel Colab Python 3.13
+
+- Trưởng nhóm báo RuntimeError trong lazy import của Transformers; traceback được gửi bị cắt mất nguyên nhân gốc. Chưa đủ bằng chứng kết luận thiếu thư viện, xung đột Torch/vision/audio, NumPy hoặc lỗi khác; không tự gỡ/hạ phiên bản theo phỏng đoán.
+- Chỉ đọc mã cài môi trường/nạp mô hình và constraints: bộ ghim được ghi đã kiểm thử Python 3.11, kernel người dùng là Python 3.13. Đây là điểm cần kiểm tra, chưa phải nguyên nhân được xác nhận. Đã yêu cầu người dùng cung cấp các dòng cuối traceback, không gửi nội dung tài liệu.
+- Thêm ô “Chẩn đoán môi trường trước khi nạp mô hình” vào notebook: liệt kê phiên bản đã cài/đang nạp, thử import Torch/Transformers/GLiNER trong tiến trình mới, chỉ in chuỗi nguyên nhân gốc và pip check. Không tải trọng số, không suy luận, không mở tài liệu. Cảnh báo cần Restart Kernel nếu bản trong bộ nhớ khác bản đã cài.
+- Kiểm tra cú pháp tĩnh notebook và chương trình Python con qua; agent chưa chạy chẩn đoán trên kernel Colab. Giữ output người dùng, chưa đổi constraints hoặc khẳng định đã sửa dứt điểm. Chờ kết quả chẩn đoán môi trường do người dùng cung cấp.
+
+## 09/12/2026: Giải thích phương pháp benchmark notebook theo yêu cầu trưởng nhóm
+
+- Trưởng nhóm hỏi cách chạy benchmark. Agent chỉ đối chiếu mã các ô cấu hình/chạy/chấm điểm; không đọc tài liệu, nhãn thật hoặc output. Cấu hình mã hiện tại: CPU, seed 2026, chính sách rỗng, 5 cấu hình Regex/GLiNER thuần/GLiNER hậu xử lý/kết hợp/ViGuard.
+- Làm rõ hai giai đoạn: chạy suy luận lưu dự đoán/thời gian và chấm chất lượng bằng nhãn đáp án đã duyệt. Các biểu đồ số dự đoán không phải Precision/Recall/F1. Không dùng dự đoán làm đáp án, không huấn luyện hoặc chỉnh ngưỡng theo tập kiểm tra trong phiên.
+- Phương pháp chấm khi có nhãn: khớp chặt vị trí/loại, khớp chồng lấn riêng, mức che kín/lộ; bootstrap cặp theo tài liệu, hoán vị đầu ra theo tài liệu và Holm. Số nguồn ít/cùng doanh nghiệp hạn chế suy luận; các cặp Word/PDF không được coi là nguồn độc lập.
+- Chưa xác nhận benchmark dữ liệu thật hoàn tất; giải thích quy trình không làm thay đổi tiến độ hoặc số liệu chính thức. Ràng buộc không đọc tài liệu và chỉ chạy bằng notebook vẫn giữ nguyên.
+
+## 09/12/2026: Sửa điều kiện gói đầu vào quá chặt khi người dùng chạy notebook tài liệu thực
+
+- Người dùng báo `ValueError: Sai gói dữ liệu hoặc gói vượt 100 MB` tại kiểm tra `set(archive.namelist()) != allowed`. Lỗi cũ gộp sai cấu trúc và dung lượng, chỉ nhận đúng ba JSON ở gốc. Không mở/tải/đọc ZIP hay output tài liệu để chẩn đoán; chỉ dựa trên traceback và mã nguồn.
+- Thêm `eval/real_input_loader.py`, nhúng mã vào ô dữ liệu của notebook để dùng ngay dù ZIP engine trên Drive chưa cập nhật. Nhận ZIP tài liệu gốc với thư mục con, gói JSON có thư mục bọc/README và Office DOCX/XLSX trực tiếp. Tách lỗi kích thước/mật khẩu/path traversal/symlink/hash; giữ giới hạn, không nới kiểm tra an toàn để bỏ qua lỗi.
+- Trích chữ khi chính người dùng chạy ô: DOCX qua engine, PDF qua pypdf, XLSX qua openpyxl (không tính công thức), DOC cũ qua antiword trên kernel Linux nếu bật cờ. PDF ảnh chưa có OCR, định dạng lạ hoặc đọc lỗi được báo riêng; không coi là đã xử lý đủ. Không dùng Docker. Chỉ loại biến thể PDF có Word cùng nhóm, giữ PDF đứng riêng.
+- Tạo thư mục đầu vào riêng mỗi lần, ghi trạng thái/hash, vô hiệu hóa `DOCS` cũ khi bắt đầu ô để tránh dùng nhầm đầu vào nếu lần nạp thất bại. Giữ output đang có của người dùng, không xem nội dung output.
+- **Kiểm chứng:** `test_real_input_loader.py` có **11 ca qua**, chỉ dùng ZIP/văn bản/DOCX/XLSX/PDF trắng được tạo trong test. Kiểm tra tĩnh cú pháp mọi ô qua; chưa chạy loader trên dữ liệu người dùng hoặc gọi Drive. Thêm suite vào `scripts/kiem_thu.sh`, chưa chạy lại toàn bộ bộ test trong lượt này.
+- Ràng buộc không đọc tài liệu vẫn có hiệu lực. Người dùng cần mở lại notebook và chạy lại ô nạp để kiểm tra kết quả thực tế; agent chưa khẳng định cấu trúc hoặc nội dung ZIP thật.
+
+## 09/12/2026: Gắn tệp Drive đầu vào mới; trưởng nhóm cấm agent đọc tài liệu
+
+- Trưởng nhóm cung cấp ID Drive `1xS8Rgw7JVx0ncj_thjtU6K0oODeFOQC4` và yêu cầu rõ **agent không được đọc tài liệu**. Từ yêu cầu này, không mở liên kết, tải/giải nén tệp, đọc bản trích/screenshot hoặc output chứa nội dung tài liệu; không chạy suy luận thay người dùng. Chỉ sửa mã cấu hình/hướng dẫn và ghi log. Không khẳng định đã kiểm tra nội dung/định dạng tệp Drive.
+- Notebook `ViGuard_HienPhat_ThucTe.ipynb`, ô `real-005`, đã gắn `REAL_DATA_DRIVE_ID` đúng ID trên, mặc định `USE_LOCAL_INPUTS=False`. Khi người dùng tự chạy ô, kernel dùng tài khoản của họ tải tệp và kiểm tra gói đầu vào; tên cache có ID để tránh lẫn ZIP cũ.
+- Giữ bước lưu kết quả vào Drive cha trước đó, `benchmark/<phiên>`. Thao tác tải, đọc và đánh giá thuộc người dùng thực hiện trong notebook; agent chưa thực thi các bước đó.
+- Kiểm tra tĩnh cú pháp mọi ô và các chuỗi cấu hình ID/đường dẫn: qua. Không kiểm tra bằng dữ liệu thật hoặc chạy ô đọc dữ liệu. Giữ output người dùng, sửa chưa commit khi notebook đang được sử dụng.
+
+## 09/12/2026: Chuyển kiểm tra tài liệu thực sang notebook theo yêu cầu trưởng nhóm
+
+- Trưởng nhóm chỉ định thư mục tài liệu thu thập ngoài repo và yêu cầu kiểm tra, sau đó sửa rõ phương thức: **dùng notebook, không chạy Docker**. Agent đã dùng sai phương thức khi bắt đầu một container cục bộ không mạng; đã dừng đúng container worker, không dừng các container demo khác. Lượt này chưa hoàn tất và không được dùng làm kết quả notebook hoặc kết luận benchmark.
+- Đã kiểm kê 8 tệp nguồn hợp lệ và 1 tệp khóa Office bỏ qua; có 3 cặp DOCX/PDF, một DOC cũ và một XLSX, tương ứng 5 nhóm nguồn. Trích chữ cục bộ, ghi hash; DOC cũ chuyển sang bản DOCX riêng bằng Word late binding, macro tắt, không sửa nguồn. Cách gọi COM ban đầu gặp lỗi type library, đã chuyển được bằng late binding. Kiểm tra hash sau chuẩn bị: nguồn không đổi.
+- Tạo `eval/notebooks/ViGuard_HienPhat_ThucTe.ipynb` (32 ô) và `README_HienPhat.md`: chạy trên kernel Windows/Colab, người dùng trực tiếp điều khiển từng cấu hình; mặc định 5 nguồn ưu tiên Word để tránh đếm trùng PDF. Không dùng dữ liệu VL03 hay dự đoán Docker làm đầu vào cho lần kiểm tra mới.
+- Đầu vào thực/checkpoint cục bộ ở thư mục kết quả ngoài Git. Gói `hien_phat_inputs.zip` chỉ có chữ trích, manifest nguồn và checksum, không có dự đoán; người dùng tự upload nếu chọn Colab. Không tự chuyển tài liệu thực lên Drive/Colab hoặc commit tài liệu vào repo.
+- Chưa có nhãn đáp án: notebook chỉ xuất số đếm, thời gian, trang duyệt và bản text che chưa duyệt; không báo P/R/F1/F2/p-value chất lượng. Có phần tính thống kê riêng khi đã cung cấp/duyệt nhãn và công bố việc người gán đã xem dự đoán hay chưa. PDF/XLSX chỉ là kiểm tra trên chữ trích, chưa chứng minh che xuất nguyên tệp.
+- **Kiểm chứng chuẩn bị:** cấu trúc notebook và cú pháp mọi ô qua; nhánh local và nhánh ZIP đều đọc đúng 8 biến thể/5 nhóm, SHA-256 hợp lệ; không chạy mô hình trong kiểm tra notebook. Đã mở notebook trong VS Code; quan sát 3 ô đầu có execution_count, các ô cài thư viện/suy luận chưa có execution_count tại lúc kiểm tra. Giữ output người dùng; chưa xác nhận lần suy luận notebook thật hoàn tất.
+- Lượt Docker dở dang được đánh dấu `aborted_by_user_method_correction` trong kết quả riêng ngoài Git; không tiếp tục. Quy ước notebook cho phần này được ghi vào ngữ cảnh. Các sửa notebook/tài liệu vẫn ở working tree, chưa commit output đang thao tác.
+
+## 09/12/2026: Trưởng nhóm đề xuất đánh giá thêm trên tài liệu tự thu thập
+
+- Trưởng nhóm nhận thấy nhiều F1/Recall theo loại đạt 100%, nghi ngờ ảnh hưởng của bộ nhỏ và dữ liệu giả; thông báo sẽ bổ sung tài liệu thu thập được để tính chỉ số trên tập này. **Chưa nhận tài liệu mới hoặc nhãn, chưa chạy đánh giá.**
+- Đối chiếu số chính thức VL03: 12 tài liệu/204 thực thể; CMND và số thẻ mỗi loại chỉ 2 đáp án, CCCD 9, email 21. Các trường số giả được sinh hợp lệ theo định dạng nên chưa đại diện đầy đủ tình huống thực tế. Không đồng nhất F1/Recall với điểm tin cậy của mô hình; ViGuard còn có thành phần regex.
+- Quy trình cho tập mới: ghi nguồn/phạm vi sử dụng, tách khỏi VL03 và tập giữ riêng hiện có, loại tài liệu trùng/gần trùng; gán nhãn và duyệt trước khi xem dự đoán; chốt mã nguồn/ngưỡng/chính sách rồi đo riêng trên cùng tập cho các cấu hình. Không dùng chính lỗi tập kiểm tra mới để chỉnh luật rồi báo lại như kiểm chứng độc lập.
+- Chưa có nhãn đáp án thì chỉ quét/kiểm tra đầu ra, chưa tính được P/R/F1/F2 đáng tin cậy. Cần báo số tài liệu, số thực thể theo loại, số tài liệu chứa loại, KTC và mức độ che kín/lộ. Bootstrap có thể suy biến ở loại toàn đúng; không diễn giải KTC [1,1] trên mẫu nhỏ là chắc chắn đúng 100% ngoài thực tế.
+- Không commit tài liệu chứa dữ liệu cá nhân thật; bản đưa lên Colab nên dùng dữ liệu công khai phù hợp hoặc thay giá trị nhạy cảm nhưng giữ cấu trúc/định dạng và ghi rõ cách thay. Giữ số liệu VL03 và tiến độ hiện tại cho đến khi có kết quả thực tế trên tập mới.
+
+## 09/12/2026: Chốt ghi log sau mỗi thao tác hệ thống; đối chiếu trạng thái Colab hiện tại
+
+- Trưởng nhóm yêu cầu ghi log thường xuyên sau mỗi thao tác được báo lại/quan sát được, không đợi nhắc. Đã đưa quy tắc vào `CONTRIBUTING.md` và ngữ cảnh ngoài repo; thử lại thì bổ sung kết quả vào mục tương ứng. Không ghi thành công khi mới có cấu hình/hướng dẫn, không lưu bí mật vào log.
+- **Đã quan sát:** người dùng mở notebook qua kernel Colab, output ghi Linux/Python 3.13.16, thư mục `/content`; gặp `FileNotFoundError` do kernel chưa có ZIP. Đã giải thích VS Code là giao diện trên Windows, Python thực thi trên máy Google; số đo hiệu năng ở Colab phải ghi là môi trường Colab.
+- **Người dùng đã cung cấp:** ZIP Drive ID `14c9vXHQ-4CKABH0qQgPPXDB8Q2ENXZro`; đã sửa ô nạp dữ liệu và hướng dẫn trong working tree để xác thực/tải ZIP bằng Colab. Đích lưu là Drive cha `10nAwUDnwoSxJvzAi2xsaewhoAc0QvkIE` → `benchmark/<phiên>`.
+- **Đang chờ kết quả thực tế:** chưa nhận xác nhận tải/giải nén ZIP, chạy đánh giá mô hình hoặc lưu kết quả Drive thành công. Không thay số chính thức VL03, không tăng tiến độ hoàn tất từ việc hướng dẫn/cấu hình.
+- Chỉ cập nhật quy ước và nhật ký trong lượt này; giữ trạng thái notebook người dùng đang thao tác. Các sửa sau `0d85c89` chưa commit/push.
+
+## 09/12/2026: Nạp ZIP benchmark trực tiếp từ tệp Drive trưởng nhóm đã upload
+
+- Trưởng nhóm cung cấp tệp Drive ID `14c9vXHQ-4CKABH0qQgPPXDB8Q2ENXZro`. Ô bootstrap của notebook dùng ID này khi kernel chưa có repo/ZIP: xác thực bằng tài khoản Colab, tải bằng Drive API, kiểm tra giới hạn kích thước/định dạng/MD5, sau đó kiểm tra đường dẫn và SHA-256 trong gói trước khi giải nén.
+- Tái dùng kết nối Drive cho bước lưu kết quả vào thư mục cha đã cấu hình, `benchmark/<phiên>`. Không đổi quyền chia sẻ; không cần dữ liệu công khai. Giữ `BUNDLE_PATH`/upload thủ công làm dự phòng.
+- Giữ output người dùng ở các ô khác; sao lưu notebook vào `eval/runs/notebook_backups/`. Sửa đang trong working tree khi người dùng thao tác; chưa commit output người dùng.
+- Kiểm tra cú pháp mọi ô, gọi đúng ID, giải nén/hash đủ 12 nhãn bằng mock tải mạng và ZIP local: qua. Chưa xác thực hoặc tải tệp Drive thật từ phiên agent; chưa chạy benchmark mô hình.
+
+## 09/12/2026: Sửa ô nạp ZIP khi người dùng chạy kernel Colab chưa có dữ liệu
+
+- Người dùng gặp `FileNotFoundError` tại `/content/viguard_colab.zip`: ZIP trên ổ D: chưa được upload vào server Colab đang chạy notebook.
+- Sửa riêng ô bootstrap: hiện danh sách mục trong `/content`, tìm ZIP tối đa hai cấp thư mục con, cho điền `BUNDLE_PATH`, thêm nút `ipywidgets.FileUpload` để chọn ZIP trực tiếp. Thiếu tệp thì hướng dẫn dừng và chạy lại ô sau khi upload; nhiều ZIP thì yêu cầu chọn rõ bản. Giữ kiểm tra đường dẫn, kích thước và SHA-256.
+- Sao lưu notebook có output người dùng ở `eval/runs/notebook_backups/`; giữ output các ô khác, xóa output lỗi đã lỗi thời của riêng ô vừa sửa. Bản sửa đang ở working tree khi người dùng tiếp tục thao tác notebook.
+- Kiểm tra cú pháp và thử phát hiện ZIP trong thư mục con, giải nén, kiểm tra hash đủ 12 tệp nhãn bằng thư mục tạm: qua. Không chạy mô hình hoặc ghi Drive.
+
 ## 09/12/2026: Làm rõ dữ liệu đầu vào và lưu kết quả Colab vào thư mục Drive được chỉ định
 
 - Theo yêu cầu trưởng nhóm, notebook tăng lên **45 ô**: thêm bảng kiểm kê 12 văn bản/204 thực thể VL03 trong `eval/data/` và hướng dẫn dữ liệu đã nằm trong ZIP; không dùng tập giữ riêng chưa duyệt.
