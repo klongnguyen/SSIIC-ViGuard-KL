@@ -5,6 +5,13 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 09/12/2026: Làm rõ dữ liệu đầu vào và lưu kết quả Colab vào thư mục Drive được chỉ định
+
+- Theo yêu cầu trưởng nhóm, notebook tăng lên **45 ô**: thêm bảng kiểm kê 12 văn bản/204 thực thể VL03 trong `eval/data/` và hướng dẫn dữ liệu đã nằm trong ZIP; không dùng tập giữ riêng chưa duyệt.
+- Thêm `eval/benchmark_drive.py`: dùng ID thư mục cha `10nAwUDnwoSxJvzAi2xsaewhoAc0QvkIE`, xác thực do người dùng trong Colab, kiểm tra quyền thêm tệp, tạo/tìm thư mục `benchmark`, lưu từng phiên vào thư mục con. Tải ảnh/CSV/báo cáo/checkpoint/ZIP, giữ cấu trúc, đối chiếu MD5, chạy lại cập nhật cùng phiên; không đổi quyền chia sẻ hoặc di chuyển dữ liệu.
+- Chỉnh notebook và `eval/notebooks/README.md`; `SAVE_TO_DRIVE=True` mặc định theo yêu cầu, chỉ báo đã lưu sau upload xác nhận thành công. Người dùng đang chạy ZIP cũ cần runtime/gói mới. Chưa tạo thư mục hay upload Drive thật từ phiên agent vì không có kết nối Drive đã xác thực.
+- Thêm `eval/test_benchmark_drive.py`, cập nhật `scripts/kiem_thu.sh`; **21 test eval qua** trên máy, gồm kiểm tra đúng thư mục cha, cập nhật không trùng và chặn tài khoản chỉ đọc bằng API giả. Không chạy mô hình thật, không dùng credential người dùng trong kiểm thử.
+
 ## 09/12/2026: Notebook benchmark Colab trong VS Code để trưởng nhóm trực tiếp chạy và quan sát
 
 | | |

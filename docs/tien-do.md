@@ -8,7 +8,7 @@
 - Đợt cập nhật hiện tại nằm trên `fix/docx-hop-chu-trung`, tách từ `dev`: sửa hộp chữ Word bị đọc hai lần, Q16 = b, tập giữ riêng, tài liệu nghiên cứu và tiến độ. Chưa gộp vào `dev`/`main`.
 - `sh scripts/kiem_thu.sh` ngày 09/12: **engine 170 qua, 1 bỏ qua; eval 5 qua; backend 90 qua, 3 bỏ qua; web TypeScript sạch, 6 test qua**. Các ca bỏ qua cần GLiNER thật hoặc PostgreSQL thử; lần này không xác nhận lại hai phần đó hay demo trên trình duyệt.
 - Image Docker đang chạy **chưa build lại** với sửa hộp chữ Word và Q16. Chưa tổng duyệt toàn cụm khi tắt Wi-Fi.
-- **Notebook benchmark (09/12):** đã chuẩn bị [41 ô cho Colab trong VS Code](../eval/notebooks/ViGuard_Benchmark_Colab.ipynb) và [hướng dẫn](../eval/notebooks/README.md), hỗ trợ bảng/biểu đồ, bootstrap cặp, hoán vị theo tài liệu và Holm. Đã kiểm tra phần tính toán bằng số cũ và dữ liệu QA; trưởng nhóm sẽ trực tiếp chạy suy luận mới. Chưa có bộ kết quả kiểm định mô hình mới để thay số chính thức.
+- **Notebook benchmark (09/12):** đã chuẩn bị [45 ô cho Colab trong VS Code](../eval/notebooks/ViGuard_Benchmark_Colab.ipynb) và [hướng dẫn](../eval/notebooks/README.md), hỗ trợ bảng/biểu đồ, bootstrap cặp, hoán vị theo tài liệu và Holm. Có kiểm kê dữ liệu VL03 trong ZIP và lưu kết quả vào `benchmark/<phiên>` trong thư mục Drive trưởng nhóm chỉ định; người chạy phải xác thực và có quyền ghi. Đã kiểm tra phần tính toán bằng số cũ/API giả/dữ liệu QA; trưởng nhóm sẽ trực tiếp chạy suy luận mới. Chưa có bộ kết quả kiểm định mô hình mới để thay số chính thức.
 
 ## Vòng Loại
 

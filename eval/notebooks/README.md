@@ -1,6 +1,14 @@
 # Benchmark trên Colab trong VS Code
 
-Mở [ViGuard_Benchmark_Colab.ipynb](ViGuard_Benchmark_Colab.ipynb). Notebook có 41 ô giải thích và thao tác; mọi output được để trống. Bạn chạy từng ô và đọc kết quả trước khi tiếp tục. Đây là đánh giá mô hình đã có, chưa có bước huấn luyện.
+Mở [ViGuard_Benchmark_Colab.ipynb](ViGuard_Benchmark_Colab.ipynb). Notebook có 45 ô giải thích và thao tác; mọi output được để trống. Bạn chạy từng ô và đọc kết quả trước khi tiếp tục. Đây là đánh giá mô hình đã có, chưa có bước huấn luyện.
+
+## Dữ liệu và nơi lưu đã cấu hình
+
+Dữ liệu **đã có trong ZIP**: 12 tệp `.txt` và 12 đáp án `.labels.json` trong `eval/data/`, tổng 204 thực thể giả, kèm `eval/chinh_sach.json`. Sau upload/giải nén trên Colab, dữ liệu nằm ở `/content/SSIIC-ViGuard-KL/eval/data/`. Ô “Dữ liệu đầu vào ở đâu?” liệt kê tài liệu, đếm nhãn và kiểm tra vị trí nhãn trước khi chạy mô hình.
+
+Theo yêu cầu trưởng nhóm, `SAVE_TO_DRIVE=True`, `DRIVE_PARENT_ID=10nAwUDnwoSxJvzAi2xsaewhoAc0QvkIE`. Ô xác thực dùng tài khoản Google của người chạy để tạo/tìm `benchmark` trong [thư mục cha](https://drive.google.com/drive/folders/10nAwUDnwoSxJvzAi2xsaewhoAc0QvkIE). Ô cuối tải ảnh, CSV, báo cáo, protocol, checkpoint và ZIP vào `benchmark/<tên phiên>/`; đối chiếu MD5 từng tệp rồi in liên kết đã lưu. Chạy lại ô cuối cập nhật cùng phiên, không tạo bản trùng. Không đổi quyền chia sẻ.
+
+Agent chưa xác thực/ghi vào Drive thật; tài khoản Colab phải có quyền thêm tệp vào thư mục cha. Khi kiểm thử local đặt `SAVE_TO_DRIVE=False`. Nếu kernel đang dùng ZIP cũ, mở runtime mới và upload ZIP mới để có `benchmark_drive.py`; file trên ổ D: không tự đồng bộ vào runtime.
 
 ## Kết nối và đưa tệp lên kernel
 
