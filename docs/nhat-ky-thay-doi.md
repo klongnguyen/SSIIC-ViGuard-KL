@@ -5,6 +5,13 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 10/12/2026: Đã commit và push mã đa định dạng cùng kế hoạch kiểm định
+
+- Commit **`afee8b5`** — `VL14: mở rộng PDF/OCR, quét Excel và kế hoạch kiểm định`, gồm 55 tệp. Hook chạy đầy đủ: engine **186 qua/1 bỏ qua**, eval **40 qua/1 bỏ qua**, backend **100 qua/3 bỏ qua**, web **6 qua**, TypeScript sạch; build web riêng cũng qua. Không bỏ qua hook.
+- Push lên `origin/fix/docx-hop-chu-trung` thành công, remote xác nhận `0d85c89..afee8b5`. Lần push trong sandbox không kết nối được GitHub; lần dùng quyền mạng được xét duyệt đã thành công. Không mở PR hoặc gộp vào `dev`/`main`.
+- Ba notebook trong commit không chứa output/execution count/metadata phiên chạy. Đối chiếu hash xác nhận các bản notebook người dùng trên máy không bị sửa khi chuẩn bị bản Git. Output cục bộ tiếp tục có thể hiện là thay đổi working tree và không được push.
+- Cập nhật tiến độ và ngữ cảnh theo kết quả đã quan sát. Chưa chạy kiểm định đa định dạng mới hoặc thay số VL03/17 việc VL; phần triển khai tiếp theo vẫn là bộ chấm/notebook theo kế hoạch.
+
 ## 10/12/2026: Lưu tiến độ và chuẩn bị commit/push phiên đa định dạng
 
 - Trưởng nhóm yêu cầu lưu tiến độ, log rồi commit/push. Phạm vi gồm các thay đổi mã/tài liệu/notebook cơ sở đang có trên `fix/docx-hop-chu-trung`, kèm kế hoạch kiểm định mới; không tạo PR/gộp nhánh hoặc chạy benchmark tài liệu thực.

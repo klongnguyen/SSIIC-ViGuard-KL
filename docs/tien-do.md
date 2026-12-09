@@ -4,8 +4,9 @@
 
 - Đã lập [kế hoạch kiểm định đa định dạng](ke-hoach-kiem-dinh-da-dinh-dang.md): đánh giá OCR/PII/định vị/bản xuất, dữ liệu theo nhóm nguồn, KTC/so sánh cặp/hoán vị/Holm và 12 biểu đồ. Phương án 20 nguồn phát triển/40 kiểm tra cần đối chiếu lực kiểm định trước đo.
 - Chưa triển khai bộ chấm/notebook đa định dạng mới hoặc có kết quả kiểm định mới. Trưởng nhóm tiếp tục trực tiếp chạy benchmark; giữ nguyên số VL03 và 17/21 việc hoàn tất.
-- Theo yêu cầu trưởng nhóm, đang chuẩn bị commit/push toàn bộ mã và tài liệu hiện hành trên `fix/docx-hop-chu-trung`. Notebook trên máy giữ output; bản Git chỉ lưu mã và nội dung hướng dẫn, không lưu output/metadata phiên chạy. Chưa gộp vào `dev`/`main`.
+- Theo yêu cầu trưởng nhóm, đã commit và push **`afee8b5`** (55 tệp) lên `origin/fix/docx-hop-chu-trung`. Notebook trên máy giữ output; bản Git chỉ lưu mã và nội dung hướng dẫn, không lưu output/metadata phiên chạy. Chưa gộp vào `dev`/`main`. Commit tài liệu tiếp theo ghi lại kết quả lưu Git này.
 - Kiểm tra trước commit: engine 186 qua/1 bỏ qua, eval 40 qua/1 bỏ qua (gồm test payload LF/CRLF mới), backend 100 qua/3 bỏ qua, web 6 qua, TypeScript/build qua. Đồng bộ payload notebook theo mã hiện hành và giữ nguyên output trên máy; đây là kiểm thử tổng hợp, không phải kết quả kiểm định đa định dạng mới.
+- Hook pre-commit đã chạy lại đầy đủ và qua cùng số ca trên khi tạo `afee8b5`, không dùng `--no-verify`. Các notebook có thể tiếp tục hiện thay đổi cục bộ vì output/metadata người dùng được giữ ngoài bản Git; không coi những output này là mã chưa được push.
 
 ## Nâng cấp đa định dạng được chốt 10/12
 
