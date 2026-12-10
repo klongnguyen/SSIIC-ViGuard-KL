@@ -9,7 +9,10 @@ import {
   discardDraft,
   getDraft,
   scanText,
+  suggestLabelNames,
+  suggestRegex,
   updateRule,
+  type RegexSuggestion,
   type Draft,
   type Entity,
   type Rule,
@@ -108,6 +111,9 @@ export function PolicyPage({ dept }: { dept: string }) {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [nameHints, setNameHints] = useState<string[]>([]);
+  const [negativeText, setNegativeText] = useState("");
+  const [regexHint, setRegexHint] = useState<RegexSuggestion | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -122,6 +128,30 @@ export function PolicyPage({ dept }: { dept: string }) {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // W3: gợi ý tên tiếng Anh cho AI khi đã nhập tên nhãn mà chưa có tên tiếng Anh
+  useEffect(() => {
+    const name = form.label_vi.trim();
+    if (form.rule_type !== "model" || name.length < 2 || form.label_en.trim()) {
+      setNameHints([]);
+      return;
+    }
+    const timer = setTimeout(() => {
+      suggestLabelNames(dept, name).then((c) => setNameHints(c.filter((x) => x.toLowerCase() !== name.toLowerCase())), () => setNameHints([]));
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [dept, form.label_vi, form.label_en, form.rule_type]);
+
+  async function suggestPattern() {
+    setError(null);
+    const examples = form.examples.split(/[\n;]/).map((x) => x.trim()).filter(Boolean);
+    try {
+      setRegexHint(await suggestRegex(dept, examples, negativeText.trim() ? [negativeText] : []));
+    } catch (e) {
+      setRegexHint(null);
+      setError(e instanceof ApiError ? e.message : "Không gợi ý được mẫu");
+    }
+  }
 
   async function act(job: () => Promise<unknown>, done?: string) {
     setError(null);
@@ -226,6 +256,17 @@ export function PolicyPage({ dept }: { dept: string }) {
                 <input maxLength={200} className="mt-1 w-full rounded border border-slate-300 px-2 py-1"
                   value={form.label_en} onChange={(e) => setForm({ ...form, label_en: e.target.value })} />
               </label>
+              {nameHints.length > 0 && (
+                <p className="flex flex-wrap items-center gap-2 text-slate-700">
+                  <span>Gợi ý tên tiếng Anh (AI thường hiểu tốt hơn):</span>
+                  {nameHints.map((h) => (
+                    <button key={h} type="button" className="rounded-full border border-teal-300 bg-teal-50 px-2 py-0.5 text-teal-900"
+                      onClick={() => setForm({ ...form, label_en: h })}>
+                      {h}
+                    </button>
+                  ))}
+                </p>
+              )}
               <div className="flex gap-4">
                 <label className="flex items-center gap-1">
                   <input type="radio" checked={form.rule_type === "model"} onChange={() => setForm({ ...form, rule_type: "model" })} />
@@ -242,6 +283,33 @@ export function PolicyPage({ dept }: { dept: string }) {
                   <input required maxLength={500} className="mt-1 w-full rounded border border-slate-300 px-2 py-1 font-mono"
                     value={form.regex_pattern} onChange={(e) => setForm({ ...form, regex_pattern: e.target.value })} />
                 </label>
+              )}
+              {form.rule_type === "regex" && (
+                <div className="space-y-2 rounded border border-slate-200 bg-slate-50 p-2">
+                  <p>Chưa biết viết regex? Nhập vài giá trị thật vào ô Ví dụ bên dưới rồi bấm gợi ý.</p>
+                  <label className="block">
+                    Tài liệu mẫu không có bí mật (không bắt buộc, để biết mẫu bắt nhầm gì)
+                    <textarea rows={2} className="mt-1 w-full rounded border border-slate-300 px-2 py-1"
+                      value={negativeText} onChange={(e) => setNegativeText(e.target.value)} />
+                  </label>
+                  <button type="button" disabled={!form.examples.trim()} onClick={() => void suggestPattern()}
+                    className="rounded-lg border border-slate-400 px-3 py-1 disabled:opacity-40">
+                    Gợi ý mẫu từ ví dụ
+                  </button>
+                  {regexHint && (
+                    <div className="space-y-1">
+                      <p>Mẫu gợi ý (từ {regexHint.examples} ví dụ): <code className="break-all font-mono">{regexHint.pattern}</code></p>
+                      {regexHint.negative_count > 0 && (
+                        <p className="text-amber-900">Bắt {regexHint.negative_count} chỗ trong tài liệu không có bí mật: {regexHint.negative_matches.join(", ")}</p>
+                      )}
+                      {regexHint.warnings.map((w) => <p key={w} className="text-amber-900">⚠ {w}</p>)}
+                      <button type="button" className="rounded-lg bg-teal-700 px-3 py-1 text-white"
+                        onClick={() => setForm({ ...form, regex_pattern: regexHint.pattern })}>
+                        Dùng mẫu này
+                      </button>
+                    </div>
+                  )}
+                </div>
               )}
               <label className="block">
                 Ví dụ: luôn bị che (mỗi dòng một giá trị, dán được cả danh sách, tối đa 2000)

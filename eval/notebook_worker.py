@@ -341,7 +341,7 @@ def main():
     settings = read(args.settings)
     os.environ["MPLBACKEND"] = "Agg"
     try:
-        if settings["device"] != "cpu":
+        if settings["device"] != "cpu" and args.step not in ("imports", "models"):  # kiểm tra môi trường/mô hình cho phép GPU (notebook kiểm định); benchmark v2 vẫn cố định CPU
             raise ValueError("Notebook v2 cố định CPU để tách phụ thuộc CUDA. GPU cần protocol riêng.")
         if args.step == "predict":
             predict(settings, args.configuration)

@@ -14,14 +14,14 @@ ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "eval/notebooks/ViGuard_HienPhat_Benchmark.ipynb"
 
 
-def source_payload(root=ROOT):
+def source_payload(root=ROOT, extra_eval=()):
     paths = [root / "constraints.txt", root / "engine/pyproject.toml",
              root / "eval/requirements-benchmark.txt", root / "eval/chinh_sach.json", root / "scripts/tai_mo_hinh.py",
              root / "scripts/mo_hinh.sha256"]
     paths += sorted((root / "engine/viguard_engine").glob("*.py"))
     paths += [root / "eval" / name for name in (
         "notebook_worker.py", "benchmark_session.py", "benchmark_stats.py", "benchmark_plots.py",
-        "benchmark_drive.py", "real_input_loader.py", "chay_danh_gia.py", "metrics.py")]
+        "benchmark_drive.py", "real_input_loader.py", "chay_danh_gia.py", "metrics.py", *extra_eval)]
     # Git có thể checkout CRLF trên Windows; payload phải tái lập trên Linux/Colab.
     contents = {p: p.read_bytes().replace(b"\r\n", b"\n") for p in paths}
     manifest = {"schema": 1, "scope": "source only; no documents, labels, predictions or notebooks",

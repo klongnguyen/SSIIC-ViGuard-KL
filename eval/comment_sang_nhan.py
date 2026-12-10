@@ -64,12 +64,86 @@ def _comment_text(comment) -> str:
     return "".join(t.text or "" for t in comment.iter(f"{{{W}}}t")).strip()
 
 
-def convert_docx(data: bytes, keep_other_comments: bool = False) -> Converted:
-    """Đọc một tệp .docx đã gán nhãn bằng comment. Không ném lỗi nội dung: lỗi nằm trong `errors`."""
+def _is_tag(value: str) -> bool:
+    """Nhãn ghi chú kiểu mã (ví dụ NGAY_SINH): ngắn, viết hoa hoàn toàn, có chữ cái."""
+    v = value.strip()
+    return 0 < len(v) <= 30 and v == v.upper() and any(c.isalpha() for c in v) and bool(re.fullmatch(r"[\w \-]+", v))
+
+
+def strip_custom_xml(data: bytes) -> tuple[bytes, int]:
+    """Bỏ các phần `customXML/*` (siêu dữ liệu không hiển thị, ví dụ dữ liệu khứ hồi của Google Docs hoặc danh mục tài liệu
+    tham khảo) cùng quan hệ và khai báo kiểu của chúng, để bộ trích của ViGuard (từ chối phần chưa biết cách che) đọc được
+    chữ của tài liệu. **Chỉ dùng cho đo đạc**: sản phẩm vẫn từ chối loại tệp này. Trả (gói mới, số phần đã bỏ)."""
+    import io
+    import zipfile
+
+    from lxml import etree
+
+    try:
+        zin = zipfile.ZipFile(io.BytesIO(data))
+    except zipfile.BadZipFile:
+        return data, 0
+    drop = {i.filename for i in zin.infolist() if i.filename.lower().startswith("customxml/")}
+    if not drop:
+        return data, 0
+    if sum(i.file_size for i in zin.infolist()) > 300_000_000:
+        return data, 0  # để bộ trích của engine từ chối gói quá lớn theo quy tắc của nó
+    parser = etree.XMLParser(resolve_entities=False, no_network=True)
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zout:
+        for info in zin.infolist():
+            if info.filename in drop:
+                continue
+            content = zin.read(info.filename)
+            if info.filename == "[Content_Types].xml":
+                root = etree.fromstring(content, parser)
+                for el in list(root):
+                    if (el.get("PartName") or "").lower().startswith("/customxml/"):
+                        root.remove(el)
+                content = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
+            elif info.filename.endswith(".rels"):
+                root = etree.fromstring(content, parser)
+                for el in list(root):
+                    target = (el.get("Target") or "").lower().replace("\\", "/")
+                    if (el.get("Type") or "").lower().endswith("/customxml") or "customxml/" in target:
+                        root.remove(el)
+                content = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
+            zout.writestr(info.filename, content)
+    return out.getvalue(), len([n for n in drop if "_rels" not in n and not n.lower().endswith(".rels")])
+
+
+def strip_annotation_comments(data: bytes) -> tuple[bytes, int]:
+    """Bỏ các comment nhãn (mã hợp lệ hoặc nhãn viết hoa kiểu mã) khỏi gói, để chữ trích ra không phụ thuộc
+    việc tệp đã được gán nhãn hay chưa. Comment văn xuôi của tài liệu được giữ nguyên."""
+    pkg = _Package(data)
+    removed = 0
+    if "word/comments.xml" in pkg.raw:
+        root = pkg.tree("word/comments.xml")
+        for comment in list(root):
+            if _local(comment.tag) == "comment":
+                value = _comment_text(comment)
+                if _canon(value) in CODES or _is_tag(value):
+                    root.remove(comment)
+                    removed += 1
+    return (pkg.save() if removed else data), removed
+
+
+def convert_docx(data: bytes, other_comments: str = "ignore", drop_custom_xml: bool = False) -> Converted:
+    """Đọc một tệp .docx đã gán nhãn bằng comment. Không ném lỗi nội dung: lỗi nằm trong `errors`.
+
+    other_comments: cách xử lý comment không phải mã nhãn của 14 loại (nhãn dư, ghi chú rà soát):
+      "ignore" (mặc định): bỏ qua và bỏ khỏi chữ trích; "error": coi là lỗi; "keep": coi là comment có sẵn của
+      tài liệu, giữ trong chữ trích.
+    """
+    if other_comments not in ("ignore", "error", "keep"):
+        raise ValueError("other_comments phải là ignore, error hoặc keep.")
     out = Converted()
+    if drop_custom_xml:
+        data, _ = strip_custom_xml(data)
     try:
         pkg = _Package(data)
         labels: dict[str, str] = {}
+        ignored: list[str] = []
         if "word/comments.xml" in pkg.raw:
             root = pkg.tree("word/comments.xml")
             for comment in list(root):
@@ -79,10 +153,16 @@ def convert_docx(data: bytes, keep_other_comments: bool = False) -> Converted:
                 if _canon(value) in CODES:
                     labels[cid] = _canon(value)
                     root.remove(comment)
-                elif not keep_other_comments:
-                    out.errors.append(f"Comment #{cid} không phải mã nhãn hợp lệ: «{value[:30]}». "
-                                      "Sửa lại mã, hoặc chạy với --giu-comment-khac nếu đó là comment có sẵn của tài liệu.")
+                elif other_comments == "error":
+                    out.errors.append(f"Comment #{cid} không phải mã nhãn hợp lệ: «{value[:30]}».")
+                elif other_comments == "ignore":
+                    ignored.append(value.strip() if _is_tag(value) else "(comment tự do)")
+                    root.remove(comment)
         out.n_label_comments = len(labels)
+        if ignored:
+            kinds = ", ".join(f"{k} ×{n}" for k, n in sorted(Counter(ignored).items()))
+            out.warnings.append(f"Đã bỏ qua {len(ignored)} comment không thuộc 14 mã nhãn: {kinds}. "
+                                "Nếu đó là comment có sẵn của tài liệu gốc, chạy lại với --giu-comment-khac.")
         doc = _Doc(pkg.save())
     except DocxRejected as exc:
         out.errors.append("Tệp không đọc được bằng bộ trích của ViGuard: " + str(exc))
@@ -193,24 +273,33 @@ def _collect(paths: list[str]) -> list[Path]:
     files: list[Path] = []
     for raw in paths:
         p = Path(raw)
-        found = sorted(p.rglob("*.docx")) if p.is_dir() else [p]
+        found = sorted([*p.rglob("*.docx"), *p.rglob("*.pdf")]) if p.is_dir() else [p]
         files += [f for f in found if not f.name.startswith("~$")]
     return files
 
 
 def run(inputs: list[str], out_dir: Path, manifest: Path | None = None, reviewed: bool = False,
-        negatives: list[str] | None = None, keep_other_comments: bool = False, log=print) -> int:
+        negatives: list[str] | None = None, other_comments: str = "ignore", log=print, drop_custom_xml: bool = False) -> int:
     """Trả 0 nếu mọi tệp chuyển được, 1 nếu có tệp lỗi (các tệp tốt vẫn được ghi)."""
     negatives = {n.casefold() for n in (negatives or [])}
     by_hash = _manifest_ids(manifest) if manifest else None
     files = _collect(inputs)
     if not files:
-        log("Không tìm thấy tệp .docx nào.")
+        log("Không tìm thấy tệp .docx hoặc .pdf nào.")
         return 1
     out_dir.mkdir(parents=True, exist_ok=True)
     bad, summary = 0, []
     for path in files:
-        c = convert_docx(path.read_bytes(), keep_other_comments)
+        if path.suffix.lower() == ".pdf":
+            from pdf_sang_nhan import convert_pdf  # PDF: vùng bôi vàng kèm comment mã nhãn
+            sidecar = path.with_name(path.name + ".drive_comments.json")  # nhận xét Google Drive tải bằng API
+            drive_comments = json.loads(sidecar.read_text(encoding="utf-8")) if sidecar.exists() else None
+            c = convert_pdf(path.read_bytes(), other_comments, drive_comments)
+            if by_hash is not None and not c.errors and c.text_sha256 not in by_hash:
+                log(f"[BỎ QUA] {path.name}: bản PDF không nằm trong phiên (thường là bản xuất của một tệp Word cùng tên).")
+                continue
+        else:
+            c = convert_docx(path.read_bytes(), other_comments, drop_custom_xml)
         is_negative = path.name.casefold() in negatives
         problems = list(c.errors)
         if is_negative and c.n_label_comments:
@@ -256,16 +345,20 @@ def run(inputs: list[str], out_dir: Path, manifest: Path | None = None, reviewed
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("vao", nargs="+", help="Tệp .docx hoặc thư mục chứa các tệp đã gán nhãn")
+    parser.add_argument("vao", nargs="+", help="Tệp .docx/.pdf hoặc thư mục chứa các tệp đã gán nhãn")
     parser.add_argument("--ra", required=True, type=Path, help="Thư mục ghi tệp .labels.json")
     parser.add_argument("--manifest", type=Path, help="input_manifest.json của phiên notebook: ghép tệp với ID R001... theo hash chữ")
     parser.add_argument("--da-duyet", action="store_true", help="Ghi reviewed=true (chỉ dùng sau khi rà soát xong)")
     parser.add_argument("--am-tinh", nargs="*", default=[], metavar="TEN_TEP", help="Tên tệp đã duyệt là không có thực thể")
-    parser.add_argument("--giu-comment-khac", action="store_true", help="Coi comment không phải mã nhãn là comment có sẵn của tài liệu")
+    other = parser.add_mutually_exclusive_group()
+    other.add_argument("--giu-comment-khac", action="store_true",
+                       help="Coi comment không phải mã nhãn là comment có sẵn của tài liệu gốc (giữ trong chữ trích)")
+    other.add_argument("--nghiem-ngat", action="store_true", help="Báo lỗi với mọi comment không phải mã nhãn thay vì bỏ qua")
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    return run(args.vao, args.ra, args.manifest, args.da_duyet, args.am_tinh, args.giu_comment_khac)
+    mode = "keep" if args.giu_comment_khac else ("error" if args.nghiem_ngat else "ignore")
+    return run(args.vao, args.ra, args.manifest, args.da_duyet, args.am_tinh, mode)
 
 
 if __name__ == "__main__":

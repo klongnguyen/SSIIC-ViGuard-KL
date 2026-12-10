@@ -65,4 +65,10 @@ Quy ước để script đọc được: comment chỉ ghi **một mã** ở b�
 python eval/comment_sang_nhan.py <thư mục chứa các tệp .docx đã gán> --ra <thư mục nhãn>
 ```
 
-Script báo lỗi (không ghi nhãn) khi: comment không phải mã nhãn, vùng bôi đen vắt qua nhiều đoạn, comment không bôi đen chữ nào, hai nhãn chồng nhau. Script cảnh báo khi giá trị đã gán còn xuất hiện ở chỗ khác mà chưa có nhãn, hoặc vùng bôi đen dính dấu câu ở đầu/cuối. Chạy lại sau mỗi lần sửa cho tới khi hết lỗi. Tài liệu không có thực thể nào phải được khai riêng, nếu không script bỏ qua tệp đó (xem đầu file `eval/comment_sang_nhan.py`).
+Comment **không phải mã nhãn chính thức** (nhãn dư, ghi chú tự do) được **bỏ qua**: script không coi là lỗi, chỉ liệt kê số lượng ở phần cảnh báo (thêm `--nghiem-ngat` nếu muốn coi là lỗi). Script báo lỗi (không ghi nhãn) khi: vùng bôi đen vắt qua nhiều đoạn, comment không bôi đen chữ nào, hai nhãn chồng nhau. Script cảnh báo khi giá trị đã gán còn xuất hiện ở chỗ khác mà chưa có nhãn, hoặc vùng bôi đen dính dấu câu ở đầu/cuối. Chạy lại sau mỗi lần sửa cho tới khi hết lỗi. Tài liệu không có thực thể nào phải được khai riêng, nếu không script bỏ qua tệp đó (xem đầu file `eval/comment_sang_nhan.py`).
+
+## Gán nhãn trên PDF
+
+PDF riêng (không có bản Word) gán bằng **vùng bôi vàng kèm comment**: bôi vàng đúng phần giá trị (không dính "SĐT:", danh xưng hay dấu câu), rồi thêm comment vào chính vùng bôi đó, chỉ ghi **một mã nhãn** như ở bảng trên. Mỗi giá trị một vùng bôi. Quy tắc: không bôi qua hai cột, không để vùng bôi trống comment (script báo lỗi), PDF phải có chữ chọn được (PDF ảnh/scan chưa hỗ trợ). Comment không phải mã nhãn bị bỏ qua. PDF cùng tên với Word đã gán nhãn thì không cần bôi lại, notebook dùng bản Word.
+
+Nếu gán nhãn ngay trong khung xem PDF của Google Drive (chọn chữ rồi "Thêm nhận xét"): nhận xét nằm ở Drive, không nằm trong tệp. Notebook lấy bằng Drive API và tìm đoạn chữ đã chọn trong PDF, nên **chọn đúng phần giá trị** (đủ để tìm lại, không dính nhãn hay dấu câu), nội dung nhận xét chỉ là mã nhãn, và mỗi lần xuất hiện của giá trị có một nhận xét. Nếu hai giá trị khác loại có cùng chữ (ví dụ một từ vừa là tên riêng vừa nằm trong tên công ty), chọn đoạn dài hơn cho sát ngữ cảnh.
