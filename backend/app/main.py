@@ -25,7 +25,7 @@ from functools import partial
 from typing import Annotated, Any, AsyncIterator, Literal
 from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
@@ -39,6 +39,7 @@ from viguard_engine import Entity as EngineEntity
 from viguard_engine import DocxRejected, EntitySource, Mode, anonymize, detect, mask_docx, normalize, read_docx, restore
 from viguard_engine.document import DocumentRejected, file_kind
 from viguard_engine.label_tuning import candidate_prompts, rank_label_prompts
+from viguard_engine.pattern_induction import induce_pattern
 
 from . import auth, db, policy
 from .file_documents import sessions as file_sessions, read_file, export_file, policy_hash
@@ -208,6 +209,26 @@ class LabelPromptRow(BaseModel):
 class LabelPromptResponse(BaseModel):
     ranking: list[LabelPromptRow]
     best: str | None
+    warnings: list[str]
+
+
+class LabelNamesResponse(BaseModel):
+    candidates: list[str]
+
+
+class RegexSuggestRequest(BaseModel):
+    """P1: ví dụ (và tài liệu âm tùy chọn) để sinh mẫu regex. Chỉ xử lý trong RAM, không lưu."""
+    examples: list[Annotated[str, StringConstraints(min_length=1, max_length=200)]] = Field(min_length=1, max_length=50)
+    negatives: list[Annotated[str, StringConstraints(max_length=200_000)]] = Field(
+        default_factory=list, max_length=5, description="Tài liệu không chứa bí mật nào, để thấy mẫu bắt nhầm gì")
+
+
+class RegexSuggestResponse(BaseModel):
+    pattern: str
+    shapes: int
+    examples: int
+    negative_count: int
+    negative_matches: list[str]
     warnings: list[str]
 
 
@@ -707,6 +728,36 @@ async def suggest_label_prompts(
     await run_in_threadpool(sink.write, new_record("policy_label_prompts", user.user_id, user.dept_id,
                                                    {"prompts": len(result["ranking"])}, str(dept_id)))
     return LabelPromptResponse(**result)
+
+
+@app.get("/api/policies/{dept_id}/draft/label-names", response_model=LabelNamesResponse, responses={403: {}})
+def suggest_label_names(
+    dept_id: uuid.UUID, name: Annotated[str, Query(min_length=1, max_length=100)],
+    user: CurrentUser = Depends(current_user),
+) -> LabelNamesResponse:
+    """Gợi ý nhanh các cách đặt tên nhãn cho mô hình (không chạy mô hình): nguyên văn, bản tiếng Anh suy từ từ vựng."""
+    policy.require_policy_admin(user, dept_id)
+    return LabelNamesResponse(candidates=candidate_prompts(name))
+
+
+@app.post("/api/policies/{dept_id}/draft/suggest-regex", response_model=RegexSuggestResponse,
+          responses={403: {}, 422: {}})
+async def suggest_regex(
+    dept_id: uuid.UUID, req: RegexSuggestRequest, user: CurrentUser = Depends(current_user),
+    sink: AuditSink = Depends(get_audit_sink),
+) -> RegexSuggestResponse:
+    """P1: sinh mẫu regex RE2 từ ví dụ rồi báo mẫu bắt nhầm gì trên tài liệu âm. Chỉ là gợi ý, không tự lưu.
+
+    Ví dụ và tài liệu chỉ nằm trong RAM của yêu cầu; nhật ký chỉ ghi số ví dụ.
+    """
+    policy.require_policy_admin(user, dept_id)
+    try:
+        result = await run_in_threadpool(induce_pattern, req.examples, req.negatives)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from None
+    await run_in_threadpool(sink.write, new_record("policy_regex_suggest", user.user_id, user.dept_id,
+                                                   {"examples": result["examples"]}, str(dept_id)))
+    return RegexSuggestResponse(**result)
 
 
 @app.post("/api/policies/{dept_id}/draft/apply", response_model=PolicyVersion, responses={404: {}})

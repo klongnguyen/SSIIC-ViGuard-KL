@@ -5,6 +5,124 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 10/12/2026 — Cập nhật slide báo cáo 5 phút theo báo cáo Word (chưa commit)
+
+- Ghi đè `docs/bao-cao/ViGuard-DT36-BaoCao-5-Phut-HUIT.pptx`: slide 5 (kết quả) thay bằng số liệu kiểm định thật (49 tài liệu, 19 họ mẫu, 589 thực thể; 5 cấu hình gồm Luật + GLiNER; ViGuard F2 0,706, che kín 82,9%, lộ hoàn toàn 6,3%), ghi rõ chưa hơn Luật + GLiNER (ΔF2 −0,010, p 0,55) và định danh trực tiếp còn lộ 27,3%; số 0,889 (VL03 giả) chỉ tham chiếu. Slide 6: 332 → 487 kiểm thử, mục "Mở rộng kiểm định độc lập" đổi thành "Hạn chế và việc tiếp theo"; ghi chú diễn giả slide 5, 6 viết lại. Slide 1–4 giữ nguyên. Đã kiểm tra `validate.py` và render PowerPoint. Tệp chưa gitignore (chưa commit).
+
+## 10/12/2026: Kết quả kiểm định trên tài liệu thực và báo cáo SSIIC
+
+- **Kết quả (trưởng nhóm chạy notebook trên Colab GPU G4, đưa liên kết thư mục kết quả; chỉ đọc tệp tổng hợp, không đọc `errors_PRIVATE`, dự đoán, nhãn, `inputs`):** 49 nhóm nguồn/19 họ mẫu/589 thực thể (bỏ 5 tài liệu thiếu nhãn, không phải 3). ViGuard A2: F2 0,706 (KTC 0,63–0,78), che kín 82,9%, lộ hoàn toàn 6,3% (0,03–0,097); Regex+GLiNER 0,716; Regex 0,308; GLiNER thuần 0,326. ΔF2 A2−Regex+GLiNER −0,010 (−0,035; +0,017), p 0,55; W1 ΔF2 0 (chỉ 1 tên gọi ngắn); W2 +0,004 (không phân biệt được với 0). Định danh trực tiếp lộ 27,3%, gián tiếp 5,2%; CMND 9/12 bị nhận thành CCCD, MST 13/71 thành CCCD và 14/71 sót; địa chỉ chặt 0,48 nhưng chồng lấn 0,95; không dấu F2 0,446. Chưa phân tích nguyên nhân từng lỗi, chưa chỉnh luật (để giữ tính độc lập).
+- **Trưởng nhóm quyết định không đặt ngưỡng C1–C8** (không có nguồn uy tín): báo cáo chỉ nêu ước lượng, KTC, kiểm định; không kết luận đạt/chưa đạt (bản khóa vẫn chứa tiêu chí đề xuất, báo cáo nêu rõ không dùng).
+- **Sửa mã:** `kiem_dinh_b._drop_unlabeled` + `SKIP_UNLABELED` (tự bỏ tài liệu thiếu nhãn, ghi `bo_qua_thieu_nhan.json`); notebook chọn `DEVICE` tự động theo `nvidia-smi`, cài Torch CUDA khi có GPU, mã băm môi trường có `DEVICE`; `notebook_worker` cho phép GPU ở bước `imports`/`models` (benchmark v2 vẫn cố định CPU). eval 75 qua.
+- **Báo cáo SSIIC** dựng theo `mau-bao-cao-ssiic.docx`: `docs/bao-cao/BaoCao_SSIIC_ViGuard_DT36.docx` + `.pdf` (34 trang, 4 chương + mở đầu + kết luận, 11 bảng kết quả lấy trực tiếp từ `results.json`, biểu đồ ẩn danh N1–N4, ảnh giao diện dữ liệu giả). Script dựng ở `docs/bao-cao/BaoCao_SSIIC_nguon/` (cần thư mục `kq` chứa kết quả tải về và `fig`; có MSSV nên cả hai gitignore `BaoCao_SSIIC_*`). Cập nhật mục lục/danh mục hình-bảng bằng Word. Chưa commit.
+
+
+## 10/12/2026: Chốt cấu hình để chạy nhanh, tự bỏ tài liệu thiếu nhãn
+
+- Trưởng nhóm bảo bỏ 3 tài liệu thiếu nhãn và chốt hết cấu hình. Tôi không biết tên 3 tệp (đã xóa bản tải, chỉ in số đếm), nên thêm công tắc `SKIP_UNLABELED=True` (`kiem_dinh_b._drop_unlabeled`): ở bước nhãn, tài liệu không đọc ra được nhãn bị bỏ khỏi `inputs.json`, `split.json`, `inventory.json` (tính lại số họ mẫu và mã băm cách chia), liệt kê vào `bo_qua_thieu_nhan.json` và in ra để khai như hạn chế; dừng nếu còn dưới ngưỡng họ mẫu. Việc này xảy ra trước khóa.
+- Notebook: `GOLD_REVIEWED=True`, `GOLD_REVIEWER="Người rà soát thứ hai"` (theo xác nhận trước đó của trưởng nhóm; sửa tên nếu muốn), giữ ngưỡng C1–C8 đề xuất làm ngưỡng chốt, `EXCLUDE`/`NEGATIVES` để trống.
+- Kiểm chứng: thêm test; eval 75 qua/3 bỏ qua. Chưa chạy trên Colab/dữ liệu thật.
+
+
+## 10/12/2026: Phương án A, bootstrap theo họ mẫu, bỏ customXML khi đo
+
+- Trưởng nhóm bổ sung tài liệu vào `hop-dong-hien-phat` rồi chốt "cho cả mấy chục tài liệu vào test, đừng chia nhỏ nữa": phương án A. Tải lại thư mục (liên kết công khai, nay không có `don-vi-hanh-chinh-2025`), kiểm kê và đọc nhãn chỉ lấy số đếm, rồi xóa bản tải. Phát hiện 6 Word mới bị engine từ chối vì `customXML` (tổng 21 tệp, 19 từ Google Docs).
+- Mã: `comment_sang_nhan.strip_custom_xml` (bỏ phần customXML, quan hệ và khai báo kiểu), tham số `drop_custom_xml` cho `convert_docx`/`run`/`scan_corpus` (mặc định bật trong notebook). `kiem_dinh_b`: thêm `family` (họ mẫu: bỏ hậu tố "(N)"), `strat_bootstrap` và `paired_stratified` lấy mẫu/hoán vị theo họ mẫu, báo `n_families`, ngưỡng tối thiểu tính theo họ mẫu. Trình dựng notebook mặc định phương án A (không có ô tập phát triển), tên `ViGuard_KiemDinh_ThongKe.ipynb`, hiển thị mọi biểu đồ khi phân tích.
+- Kiểm chứng: thêm 2 test (phương án A end-to-end, hoán vị theo họ mẫu) và cập nhật test notebook; eval 74 qua/3 bỏ qua. Dữ liệu thật: 54 tài liệu, 24 họ mẫu, nhãn 51/54 (thiếu 3: 2 PDF vùng bôi không liền mạch, 1 Word vùng bôi vắt qua nhiều đoạn), 596 thực thể. Chưa chạy Colab, chưa chạy dự đoán, chưa commit.
+
+---
+
+## 10/12/2026: Kiểm kê toàn bộ dữ liệu Drive của trưởng nhóm (theo cho phép, chỉ số đếm)
+
+- Trưởng nhóm cho phép tự chạy script trên cả thư mục Drive (liên kết công khai). Đã tải bằng `gdown` vào thư mục tạm riêng của phiên (không vào repo), chạy `scan_corpus` và `comment_sang_nhan.run` chỉ lấy số đếm, rồi **xóa bản tải về**. Lần đầu script của tôi lỡ in tên tệp trong dòng nhật ký (không in nội dung); đã sửa để gom theo loại, không in tên.
+- Dữ liệu: 5 thư mục (`don-vi-hanh-chinh-2025` là dữ liệu tham chiếu, không phải nguồn: phải đưa vào `EXCLUDE`; `hop-dong-SFSV`, `hop-dong-hien-phat`, `hop-dong-tay-a`, `thong-tin-ca-nhan`; không có `thong-tin-hoa-don`). 96 tệp: 44 docx, 46 pdf, 1 doc, 2 xlsx; 1 PDF tải lỗi (hạn mức/quyền) nên có thể thiếu.
+- Kết quả: 47 nhóm nguồn (phát triển 3, kiểm thử 44) nhưng chỉ khoảng **17 họ mẫu** (tài liệu `ten(1)`, `ten(2)` là biến thể cùng mẫu): kiểm thử 14 họ (SFSV 6, tay-a 7, ca-nhan 1). 13 tệp docx bị engine từ chối vì có `customXML` (tệp phát hiện của sản phẩm, 30% Word); notebook dùng PDF thay. Nhãn: 45 tệp OK; 42/44 tài liệu kiểm thử và 3/3 phát triển có nhãn; 2 PDF thiếu nhãn do vùng bôi vàng không liền mạch (sót 10, 16, 27 ký tự, 7 vùng). Thực thể kiểm thử 508 (HO_TEN 136, DIA_CHI 115, TO_CHUC 78, SDT 67, MST 62, CCCD 33, CMND 12, STK 4, EMAIL 1); phát triển 36. Ghi chú: EMAIL, STK dưới 10 thực thể.
+- Chưa sửa mã: cân nhắc gom bootstrap theo họ mẫu, phương án A thay B, xử lý `customXML`. Chờ trưởng nhóm. Chưa commit.
+
+---
+
+## 10/12/2026: Chạy kiểm tra nhãn PDF trên tệp của trưởng nhóm (theo cho phép)
+
+- Theo yêu cầu "chạy script để kiểm tra an toàn": chạy `eval/kiem_tra_nhan_pdf.py` trên một PDF trưởng nhóm đặt trong `eval` (tên ẩn, chỉ in số đếm; không mở nội dung). Kết quả: 5 trang, 9546 ký tự chọn được, 18 chú thích nhúng loại bôi vàng, cả 18 có comment là mã nhãn, bộ đọc ra 18 thực thể (DIA_CHI 4, HO_TEN 4, MST 4, STK 2, TO_CHUC 4), không lỗi, không cảnh báo. Kết luận: PDF tải từ Drive về mang chú thích nhúng, đường vùng bôi vàng đọc được. Chưa chạy trên các PDF còn lại, chưa kiểm nhận xét qua Drive API.
+
+---
+
+## 10/12/2026: Công cụ kiểm tra nhãn trong PDF (chỉ in số đếm)
+
+- Trưởng nhóm báo đã đặt các PDF tải về có nhận xét vào thư mục `eval` và nói chúng có nhãn. Không mở các tệp đó (ràng buộc không đọc tài liệu thực). Thêm `eval/kiem_tra_nhan_pdf.py` để trưởng nhóm tự chạy: mỗi PDF in số trang, số ký tự chọn được, loại và số chú thích nhúng (vùng bôi, ghi chú, ô chữ...), số vùng bôi có mã nhãn/comment khác/không comment, số thực thể đọc ra theo loại và số lỗi/cảnh báo theo loại; tên tệp ẩn mặc định (`--ten` để hiện), không in chữ tài liệu. Thử trên PDF giả: 12 vùng bôi có mã nhãn, 2 tệp có nhãn đọc ra, 1 tệp trống. Chưa commit.
+
+---
+
+## 10/12/2026: Nhãn PDF gán bằng nhận xét của Google Drive
+
+- Trưởng nhóm làm nhãn PDF trên Drive: "bôi đen xong thêm nhận xét" (nhận xét Drive, không nằm trong tệp PDF), nên bộ đọc vùng bôi vàng trong tệp không thấy nhãn. Thêm `benchmark_drive.list_comments`/`summarize_comments`, `download_folder(with_comments=True)` lưu `<tệp>.pdf.drive_comments.json` (bỏ tên và email người viết), `pdf_sang_nhan._from_drive_comments` đổi đoạn chữ đã chọn thành vị trí ký tự (dài trước ngắn, cảnh báo khi số nhận xét khác số lần xuất hiện, lỗi khi thiếu đoạn trích/không tìm thấy/nhãn xung đột), `comment_sang_nhan.run` đọc tệp phụ, `scan_corpus` bỏ qua tệp phụ. Notebook thêm `READ_DRIVE_COMMENTS` và in tóm tắt cấu trúc nhận xét (chỉ số đếm).
+- Test thêm: Drive giả có `comments()` (bỏ tác giả, nhận xét đã xóa, phân trang), chuyển nhãn từ nhận xét Drive, đường lỗi, tệp phụ qua `run`; eval 72 qua/3 bỏ qua. **Chưa kiểm với Drive thật**: chưa biết Drive có trả đoạn chữ đã chọn (`quotedFileContent`) cho nhận xét trên PDF hay không; không mở dữ liệu của trưởng nhóm. Chưa chạy Colab, chưa commit.
+
+---
+
+## 10/12/2026: Đọc nhãn từ vùng bôi vàng trong PDF
+
+- Trưởng nhóm cho biết PDF riêng có vùng bôi vàng kèm comment mã nhãn (một số PDF là bản xuất của Word, số khác là tài liệu riêng). Thêm `eval/pdf_sang_nhan.py` (PyMuPDF): chữ trích như `read_document` của engine, vùng bôi/gạch chân/lượn sóng đổi thành vị trí ký tự, lỗi khi thiếu comment, vùng không liền mạch, trang xoay; comment không phải mã nhãn bỏ qua. `comment_sang_nhan.run` đọc cả `.pdf`, bản PDF không nằm trong manifest (bản xuất của Word) được bỏ qua không tính lỗi. `kiem_dinh_b.scan_corpus` trích PDF bằng cùng hàm, thêm tham số/cài đặt `EXCLUDE`, thông báo thiếu nhãn kèm đường dẫn nhóm; `LABELABLE` gồm `.pdf`. `requirements-benchmark.txt` thêm `pymupdf` (AGPL, chỉ dùng cục bộ trong notebook, phiên bản theo constraints).
+- Bộ giả sinh thêm 2 PDF riêng có bôi vàng và 1 PDF bản xuất Word cùng tên; end-to-end corpus + gold qua (25 tệp nhãn; PDF cùng tên Word bị bỏ). Test mới `test_pdf_sang_nhan.py` (5): chữ trích bằng chữ của engine, offset khớp, nhãn dư, lỗi, manifest, EXCLUDE; eval 68 qua/3 bỏ qua. Notebook dựng lại. Chưa chạy Colab, chưa commit, không đọc PDF thật.
+
+---
+
+## 10/12/2026: Loại tệp không gán nhãn được, bộ Word giả chạy thử
+
+- Trưởng nhóm báo Drive có `.docx` đã comment và `.pdf`. `kiem_dinh_b.scan_corpus` nay chỉ giữ `.docx` (tham số `labelable`); PDF/Excel/DOC/TXT không có bản Word cùng tên bị loại và báo trong kiểm kê (`inventory["unlabelable"]`, cảnh báo in ra) thay vì dừng ở bước nhãn. Test thêm một `.txt` đứng riêng.
+- Thêm `scripts/sinh_du_lieu_gia_kiem_dinh.py`: 23 `.docx` giả có comment nhãn (kèm nhãn dư NGAY_KY, một biên bản âm tính) ở `eval/runs/du_lieu_gia_kiem_dinh` (gitignore). Kiểm kê + chuyển nhãn đã chạy end-to-end trên bộ này (4 nhóm phát triển, 19 nhóm kiểm thử; tên tệp trùng giữa các nguồn được xử lý nhờ manifest băm). eval 63 qua/3 bỏ qua; notebook dựng lại. Chưa chạy Colab, chưa commit, không đọc dữ liệu thật.
+
+---
+
+## 10/12/2026: Phạm vi P2, thêm thông số M9–M11 và biểu đồ K4–K11 vào kiểm định B
+
+- Trưởng nhóm chốt P2 và đồng ý sinh Word giả để chạy thử Colab. `eval/kiem_dinh_b.py` thêm: macro F2, recall theo thực thể qua mọi lần nhắc (cùng loại + cùng giá trị trong một tài liệu, đủ khi mọi lần nhắc che kín), nhóm định danh trực tiếp/gián tiếp (`IDENTIFIER_GROUPS`), che thừa in trong báo cáo, F2 từng loại; `plot_extra` vẽ K4–K11 (PNG 300 dpi + SVG); nguồn trong biểu đồ đổi thành N1..., bảng đối chiếu `source_alias_PRIVATE.json` chỉ ở máy.
+- Test: thêm 2 test (thực thể qua mọi lần nhắc, nhóm định danh/macro) và kiểm tra tệp K4–K11, không lộ chữ trong SVG; eval 63 qua/3 bỏ qua. Đã xem ảnh K5, K8 sinh từ dữ liệu giả. Dựng lại notebook (41 ô). Chưa chạy Colab, chưa commit, không đọc dữ liệu thật.
+- Chưa làm: M13, M14/K12, M15/K13, Word giả để chạy thử.
+
+---
+
+## 10/12/2026: Kế hoạch triển khai kiểm định, thông số và biểu đồ
+
+- Theo yêu cầu "kế hoạch triển khai kiểm định để lấy thông số và biểu đồ". Thêm `docs/ke-hoach-trien-khai-kiem-dinh-va-bieu-do.md`: 15 thông số (M1–M15, đối chiếu tài liệu tham khảo đề cương v4 và hiện trạng mã), 12 biểu đồ K1–K12 (K1–K3 đã có trong notebook B), giai đoạn G0–G7 có cổng chặn, ba phạm vi P1/P2/P3 (đề xuất P2), quy tắc chống thiên lệch, danh mục tệp được/không được chia sẻ, mục cần chốt. Chưa sửa mã; M9–M12 và K4–K10 là việc viết thêm sau khi trưởng nhóm chốt phạm vi.
+- Thông số lấy từ hiểu biết về các bài trong đề cương, chưa đối chiếu toàn văn (đặc biệt Bland, PaddleOCR, Bartoli); M12 là định nghĩa của dự án.
+
+---
+
+## 10/12/2026: Notebook kiểm định phương án B, bỏ qua nhãn dư, đề xuất tiêu chí đạt
+
+- Theo yêu cầu "theo phương án B, tạo notebook mới, gợi ý tiêu chí đạt; bỏ qua các nhãn dư". Thêm `eval/kiem_dinh_b.py` (kiểm kê nguồn/nhóm, chia phát triển/kiểm thử khóa, chuyển comment thành nhãn, khóa giao thức bằng băm mã/chia/nhãn/tiêu chí, dự đoán 7 cấu hình + 2 biến thể không dấu, bootstrap phân tầng theo nguồn, hoán vị cặp + Holm, từng nguồn, leave-one-source-out, Wilson, kết luận C1–C8), `scripts/tao_notebook_kiem_dinh_b.py` (notebook 41 ô, gitignore), `download_folder` trong `benchmark_drive.py` (tải thư mục Drive chỉ đọc, chặn trùng tên/đường dẫn lạ/quá cỡ, kiểm MD5).
+- `comment_sang_nhan.py`: comment không phải mã nhãn chính thức được bỏ qua và loại khỏi chữ trích (báo số lượng như cảnh báo), thêm `--nghiem-ngat` / `--giu-comment-khac`. Chữ trích không phụ thuộc việc đã gán nhãn nên `text_sha256` ổn định.
+- Giao thức: khóa lần đầu chỉ khi chưa có dự đoán; khóa lại (chỉnh luật) chỉ khi tập kiểm thử chưa đo và tiêu chí/nhãn/chia không đổi; tập kiểm thử mỗi cấu hình×biến thể đo một lần; dừng nếu dưới 15 nhóm nguồn kiểm thử.
+- Kiểm chứng: test mới `test_kiem_dinh_b.py` (8), `test_notebook_kiem_dinh_b.py` (2), `test_benchmark_drive.py` (4), `test_comment_sang_nhan.py` (11); eval 61 qua/3 bỏ qua (`PYTHONUTF8=1`). Chỉ dùng dữ liệu giả; không mở Drive, không đọc tài liệu/nhãn thực, không chạy mô hình, chưa commit.
+- Đối chiếu nhật ký kiểm toán backend với ý kiến "ghi ai/lúc nào/lỗi, quản trị không xem được nội dung": đã có người/thời điểm/số đếm/HMAC, không lưu nội dung; còn thiếu API đọc nhật ký, ghi lỗi từ chối, băm tệp. Chưa sửa mã (chờ cho phép). Chi tiết ở `ke-hoach-chia-du-lieu-va-kiem-dinh.md` mục 8b.
+
+---
+
+## 10/12/2026: Đối chiếu lại tiến độ dự án
+
+- Theo yêu cầu "kiểm tra lại tiến độ": chạy lại toàn bộ kiểm thử trên môi trường QA đầy đủ (engine 297 qua/1 bỏ qua, eval 47 qua/3 bỏ qua, backend 109 qua/3 bỏ qua, web typecheck và 6 test qua), kiểm tra Docker (api `healthy`, web, db) và Git (`origin/fix/docx-hop-chu-trung` trùng HEAD `9d48bcd`; hơn `origin/dev` 12 commit; P1 chưa commit).
+- Phát hiện `docs/tien-do.md` chưa phản ánh phần làm trong ngày (W1, W2, W3, S1, S2, P1, gỡ notebook khỏi Git): đã thêm mục đầu "Cải tiến nhận diện và che chữ ký 10/12". Tệp ngữ cảnh ngoài repo có vài dòng cũ mâu thuẫn (HEAD `8d97027`, "đang build lại"): đã sửa.
+- Đọc trạng thái CI qua API (chỉ đọc, token không ghi lại): không có lần chạy nào cho nhánh, không kết luận được CI của các commit hôm nay. Số việc VL hoàn tất vẫn 17/21; không có số đo mới.
+
+## 10/12/2026: Đề cương chi tiết phiên bản 2 (chỉ giữ ở máy)
+
+- Trưởng nhóm yêu cầu viết đề cương phiên bản mới cho nhóm dựa trên `docs/bao-cao/DeCuong_ChiTiet_ViGuard.docx` (08/12). Đã dựng `docs/bao-cao/DeCuong_ChiTiet_ViGuard_v2.docx` và bản xuất `DeCuong_ChiTiet_ViGuard_v2_DT36.pdf` (9 trang) từ chính tệp cũ, giữ khung của Khoa, định dạng, phần GVHD và danh sách thành viên như tệp Word gốc. Hai tệp có họ tên, MSSV thật nên đã thêm vào `.gitignore`; bản 08/12 giữ nguyên.
+- Nội dung cập nhật theo trạng thái hiện hành: mã đề tài DT36, đa định dạng (PDF lớp chữ, ảnh/bản quét qua OCR, PDF R1, Excel E1 chỉ quét), chữ ký S1/S2, Q16 (hộ chiếu/BHXH/BHYT theo nhãn), W1/W2, chính sách học từ ví dụ có người duyệt (P1, W3) đưa vào RQ2/C2, ba tập dữ liệu (phát triển, giữ riêng, tự thu thập chia khóa theo nhóm nguồn, người gán thứ hai), kiểm định bootstrap theo nhóm nguồn + hoán vị + Holm, rủi ro OCR, giấy phép PyMuPDF AGPL, lịch 6 tuần mới. Thêm Hình 1 (kiến trúc và năm bước xử lý; bản cũ có nhắc Hình 1 nhưng không có hình) và 4 tài liệu tham khảo (Bland 2023, PaddleOCR 3.0, Bartoli 2016, Holm 1979), Efron chuyển thành [16].
+- Giữ nguyên quy ước không đưa số đo vào đề cương; không đổi phần phân công (Bảng 6.2 vẫn chờ trưởng nhóm). Không đổi mã, không chạy test, không đọc tài liệu thực.
+- Trưởng nhóm tự sửa thành `DeCuong_ChiTiet_ViGuard_v3.docx` (có MSSV thật, ban đầu chưa nằm trong `.gitignore`); đã thêm mẫu `docs/bao-cao/DeCuong_ChiTiet_ViGuard*` để mọi phiên bản sau không bị commit. Đã rà v3 theo 9 mục yêu cầu (không sửa tệp v3).
+- Theo yêu cầu trưởng nhóm, viết lại mục Định hướng phát triển: bỏ chia "trước Vòng Chung kết/sau cuộc thi", thành 14 gạch đầu dòng phẳng, mỗi dòng nêu việc chưa có và hiện trạng (ứng dụng máy trạm Tauri, tách máy chủ quản trị, xuất bản che Excel, con dấu, OCR tiếng Việt, văn bản không dấu, loại dữ liệu mới, giao diện học chính sách, giai đoạn dùng AI, hoàn thiện đánh giá, NCKH, định danh gián tiếp, Outlook/Teams, thay PyMuPDF). Vì v3 đang mở trong Word nên lưu thành `DeCuong_ChiTiet_ViGuard_v4.docx` (gitignore), v3 giữ nguyên.
+
+## 10/12/2026: P1 sinh regex từ ví dụ và gợi ý tên tiếng Anh trên giao diện chính sách
+
+- **Bối cảnh:** trưởng nhóm nhận xét mã dự án hiếm khi là tiếng Việt nên tên tiếng Anh cho AI là đủ, và chọn "làm theo đề xuất": (1) tên tiếng Anh làm mặc định gợi ý sẵn, (2) tên riêng tiếng Việt ("Phượng Hoàng") dùng ví dụ/regex, (3) vẫn giữ W3 đo và cảnh báo. W3 đã commit/push `9d48bcd` (kèm tệp `docs/thuat-toan-va-cong-nghe.md` của phiên khác bị `git add -A` mang theo; đã kiểm tra, không có bí mật).
+- **Gợi ý tên tiếng Anh (W3 trên giao diện):** `GET /api/policies/{dept}/draft/label-names?name=` (PolicyAdmin, không chạy mô hình, trả `candidate_prompts`). Trang chính sách: khi đã nhập tên nhãn mà ô "Tên tiếng Anh cho AI" còn trống, hiện các nút gợi ý (ví dụ "project code"); bấm để điền. Chưa có nút chạy xếp hạng bằng mô hình (vẫn gọi qua Swagger `draft/label-prompts`).
+- **P1:** `engine/viguard_engine/pattern_induction.py` (`induce_pattern`). Tách ví dụ thành đoạn chữ/số/ký tự ngăn cách; ví dụ cùng cấu trúc ghép theo vị trí: đoạn chữ giống nhau ở mọi ví dụ giữ nguyên, khác nhau thành lớp ký tự độ dài nhỏ nhất–lớn nhất (`[A-Z]{4,5}`), đoạn số luôn thành `\d{n}`, ký tự ngăn cách giữ nguyên; tối đa 3 kiểu cấu trúc (ghép bằng `(?:a|b)`), nhiều hơn thì từ chối; `\b` hai đầu khi đầu/cuối là chữ-số ASCII; chữ có dấu dùng `\p{Lu}/\p{Ll}/\p{L}`. Một ví dụ: giữ nguyên phần chữ và cảnh báo. Mẫu qua `compile_regex` (RE2) và phải khớp mọi ví dụ. Tùy chọn tài liệu âm: báo số chỗ và các chuỗi mẫu bắt nhầm (phần cốt lõi của P2). Thuật toán xác định, không phải mô hình học máy; ý tưởng sinh regex từ ví dụ đã có trong nghiên cứu công khai (FlashProfile, Regex+), phần mới là đưa vào quy trình chính sách có người duyệt. Ví dụ `PRJ-ALPHA-26, PRJ-BETA-26, PRJ-GAMMA-27, PRJ-DELTA-27` → `\bPRJ-[A-Z]{4,5}-\d{2}\b`.
+- **API:** `POST /api/policies/{dept}/draft/suggest-regex` (PolicyAdmin đúng phòng; 422 khi ví dụ rỗng, quá dài, không có chữ/số, quá nhiều kiểu cấu trúc; thông báo lỗi không lặp lại nội dung ví dụ). Nhật ký chỉ ghi số ví dụ (`policy_regex_suggest`). Cập nhật `docs/openapi.yaml`.
+- **Giao diện** (`web/src/components/PolicyPage.tsx`, `api.ts`): ở chế độ "Theo mẫu (regex)" có khung "Chưa biết viết regex?": nhập các giá trị vào ô Ví dụ, tùy chọn dán tài liệu không có bí mật, bấm "Gợi ý mẫu từ ví dụ" → hiện mẫu, số ví dụ, các chỗ bắt nhầm và cảnh báo; "Dùng mẫu này" điền vào ô regex. Không tự lưu.
+- **Kiểm chứng:** `engine/tests/test_pattern_induction.py` 14 test (mã dự án, số luôn tổng quát hóa, độ dài thay đổi, lớp chữ hoa/thường, hai cấu trúc và từ chối năm cấu trúc, một ví dụ, ký tự đặc biệt và ký tự ngăn cách ở đầu/cuối, chữ có dấu, tài liệu âm, mẫu toàn số, đầu vào xấu không lộ ví dụ, chuẩn hóa NFC/trùng lặp, dùng được ngay làm nhãn regex qua `detect()`); 3 test backend mới. Engine **297 qua/1 bỏ qua**, backend **109 qua/3 bỏ qua**, web typecheck/vitest 6/build qua.
+- **Giới hạn:** ví dụ chỉ 1–2 cái thì mẫu có thể quá chặt (chữ giữ nguyên) hoặc quá rộng (số tổng quát hóa); độ dài chỉ lấy theo mức nhỏ nhất–lớn nhất đã thấy; tên riêng tiếng Việt nhiều kiểu khác nhau ("Phượng Hoàng", "Sao Mai") không có cấu trúc chung nên sinh mẫu chủ yếu có ích với mã có cấu trúc; chưa có P3 (gợi ý cụm lặp) và chưa có nút chạy xếp hạng mô hình trên giao diện. Chưa commit/push; đang build lại image api và web để trưởng nhóm test.
+
 ## 10/12/2026: Thêm tài liệu liệt kê thuật toán và công nghệ
 
 - Trưởng nhóm yêu cầu một tệp md liệt kê thuật toán và công nghệ hệ thống đang dùng. Đã viết `docs/thuat-toan-va-cong-nghe.md` từ mã nguồn thực (engine, backend, web, deploy, eval, `constraints.txt`): thuật toán nhận diện, tệp, backend/bảo mật, hạ tầng, thống kê; mục 8 tách phần chưa vào luồng chạy. Chỉ thêm tài liệu, không đổi mã, không chạy test hoặc benchmark, không đọc tài liệu thực. Chưa commit.
@@ -34,6 +152,13 @@ Mục mới nhất nằm trên cùng.
 - **Kiểm tra hồi quy một lần trên VL03, không chỉnh luật theo kết quả:** chạy không mô hình trên 12 văn bản (có `eval/chinh_sach.json`): W2 thêm 5 thực thể (`Nguyen Huu Loc`, `Phan Thanh`, `PHAM VAN HIEU`, `Pham Thi Thu Trang`, `Ho Quang`), cả 5 chồng lên nhãn `HO_TEN` của đáp án, không có thực thể nào ngoài đáp án. Đây chỉ là kiểm tra hồi quy, chưa phải đo hiệu quả (cần tập phát triển/kiểm thử khóa), chưa đo trên mô hình thật. Chưa dùng số này làm bằng chứng cải tiến.
 - **Giới hạn:** chưa bắt tên không dấu nằm sau họ hiếm (ngoài danh sách), tên một chữ trơ trọi không danh xưng, tên có họ trùng từ thường nhưng không ngữ cảnh; tên đường không đi kèm "Duong/Pho"/số nhà vẫn có thể bị bắt nhầm (che thừa). Địa chỉ viết không dấu chưa được xử lý ở bước này.
 - Commit/push theo yêu cầu của trưởng nhóm (xem Git). Chưa đo hiệu quả trên tập kiểm thử khóa.
+
+## 10/12/2026: Kế hoạch chia dữ liệu và kiểm định thống kê cho bộ tài liệu tự thu thập
+
+- Trưởng nhóm đưa thư mục Drive (4 nguồn: `hop-dong-hien-phat`, `hop-dong-sfsv`, `hop-dong-tay-a`, `thong-tin-hoa-don`) và yêu cầu kế hoạch phân chia dữ liệu cùng kiểm định thống kê, **không đọc tài liệu**. Không mở liên kết Drive, không đọc/tải tệp; chỉ đối chiếu `docs/kiem-dinh-thong-ke.md`, `eval/benchmark_stats.py`, công tắc `link_names`/`unaccented_names` trong `detect()` và ghi chú các phiên trước.
+- Thêm `docs/ke-hoach-chia-du-lieu-va-kiem-dinh.md`: ba phương án chia (A đo ngoài không chỉnh luật; **B chia theo nguồn, đề xuất**: `hop-dong-hien-phat` làm phát triển vì đã bị chạy mô hình một lần 09/12, ba nguồn còn lại làm kiểm thử khóa; C ngẫu nhiên phân tầng), đơn vị chia là nhóm nguồn; giao thức đo chốt trước (chỉ số chính micro F2 khớp chặt và tỉ lệ lộ hoàn toàn; ablation A0/A1/A2 bằng công tắc W1/W2; họ khẳng định 3 phép hiệu chỉnh Holm; còn lại thăm dò); bootstrap phân tầng theo nguồn, leave-one-source-out, Wilson theo loại, biến thể không dấu cho W2; bảng độ rộng KTC Wilson tính lại bằng Python; lịch đến 23/12; rủi ro. Thay mục 2.1 (chia 10/20 theo tài liệu) của `ke-hoach-gan-nhan.md`.
+- Phát hiện khi soạn: **notebook v2 vẫn nhúng mã cũ chưa có W1/W2**, cần trưởng nhóm cho phép đồng bộ trước khi đo; bootstrap hiện chỉ lấy mẫu theo tài liệu, chưa phân tầng theo nguồn, chưa có báo cáo từng nguồn hay leave-one-source-out (chưa viết).
+- Chưa chạy đo, chưa viết công cụ mới, không commit/push. Còn chờ trưởng nhóm chốt phương án chia, chỉ số chính, tiêu chí đạt, đồng bộ notebook, người gán thứ hai.
 
 ## 10/12/2026: Script chuyển comment Word thành nhãn `.labels.json`
 

@@ -1,5 +1,13 @@
 # Tiến độ ViGuard (cập nhật 10/12/2026)
 
+## Cải tiến nhận diện và che chữ ký 10/12 (đối chiếu lại tiến độ)
+
+- **Đã commit/push lên `origin/fix/docx-hop-chu-trung`:** `5377fda` (W1 liên kết tên gọi ngắn; sửa bắt thừa "ĐẠI DIỆN BÊN A/B"; S1 thay ảnh chữ ký trong Word bằng khối đặc và xóa ảnh gốc khỏi gói; S2 đề xuất vùng chữ ký trên PDF/ảnh quét; gỡ 3 notebook khỏi Git), `39f03ca` (W2 họ tên không dấu), `9d48bcd` (W3 xếp hạng tên nhãn cho mô hình, API `draft/label-prompts`). **Chưa commit:** P1 sinh regex từ ví dụ và gợi ý tên tiếng Anh trên giao diện chính sách (kèm 2 API `draft/suggest-regex`, `draft/label-names`).
+- **Kiểm thử (môi trường QA đầy đủ, 10/12):** engine **297 qua/1 bỏ qua**, eval **47 qua/3 bỏ qua**, backend **109 qua/3 bỏ qua**, web typecheck và 6 test qua. Hook commit chạy bằng Python hệ thống (thiếu pymupdf/Pillow) nên số ca bỏ qua nhiều hơn. Docker api/web đã build lại và chạy bản mới nhất (health `ok`).
+- **Chưa đo hiệu quả:** W1, W2, W3, S1, S2, P1 mới có kiểm thử tự động trên dữ liệu giả, một lần chạy GLiNER thật trên ca giả và một lần trưởng nhóm tự thử giao diện (W3: 1/4 mã + 1 báo nhầm → 4/4 không báo nhầm, một nhãn). Chưa có số đo trên tập kiểm thử khóa; chưa thay số VL03 (nay chạy lại VL03 mặc định bật W1, W2 nên ra số khác lần đo 1; tái lập cần tắt `link_names` và `unaccented_names`). Chưa tăng số việc VL/CK hoàn tất (17/21).
+- **Ba notebook không còn nằm trong Git** (tệp và output giữ trên máy, `.gitignore`); các liên kết tới notebook trong tài liệu chỉ mở được trên máy trưởng nhóm. Notebook v2 vẫn nhúng mã trước W1.
+- **Chưa có PR vào `dev`** (máy không có `gh`): nhánh hơn `origin/dev` 12 commit, chưa gộp. Không đọc được lần chạy CI nào cho các commit hôm nay qua API; cần xem tab Actions/PR trên GitHub.
+
 ## Kiểm định đa định dạng và lưu phiên làm việc 10/12
 
 - Đã sửa và push `5704c67` cho lỗi GitHub Actions PR #16 thiếu matplotlib: khai báo requirements kiểm thử bảng/biểu đồ và cài trong workflow. Môi trường QA sạch đã qua engine 186, eval 40, backend 100 và web 6; số bỏ qua local 1/1/3. Workflow có PostgreSQL service [run 48405567837](https://github.com/klongnguyen/SSIIC-ViGuard-KL/actions/runs/48405567837) đã `completed/success` trên đúng bản vá. Chưa có kết quả kiểm định model mới.

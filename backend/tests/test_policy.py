@@ -439,3 +439,37 @@ def test_label_prompts_tries_the_admins_own_candidates(as_admin):
         app.state.model = None
     prompts = [row["prompt"] for row in r.json()["ranking"]]
     assert r.status_code == 200 and "internal code" in prompts and "Mã dự án" in prompts
+
+
+# --- P1 và gợi ý tên nhãn nhanh ---
+
+def test_label_names_suggestion_needs_no_model_and_is_admin_only(as_admin):
+    app.state.model = None
+    r = client.get(f"{BASE}/draft/label-names", params={"name": "Mã dự án mật"})
+    assert r.status_code == 200 and r.json()["candidates"][:2] == ["Mã dự án mật", "project code"]
+    assert client.get(f"{BASE}/draft/label-names").status_code == 422
+    as_staff()
+    assert client.get(f"{BASE}/draft/label-names", params={"name": "x"}).status_code == 403
+
+
+@needs_re2
+def test_suggest_regex_from_examples_and_negatives(as_admin):
+    body = {"examples": ["PRJ-ALPHA-26", "PRJ-BETA-27"], "negatives": ["Thông báo: PRJ-TEST-00 chỉ là mẫu."]}
+    r = client.post(f"{BASE}/draft/suggest-regex", json=body)
+    assert r.status_code == 200
+    out = r.json()
+    assert out["pattern"] == r"\bPRJ-[A-Z]{4,5}-\d{2}\b" and out["negative_matches"] == ["PRJ-TEST-00"]
+    assert out["warnings"]
+    # mẫu gợi ý dùng được ngay làm nhãn regex của chính sách
+    assert add_rule(label_vi="Mã dự án mật", rule_type="regex", regex_pattern=out["pattern"]).status_code == 201
+
+
+@needs_re2
+def test_suggest_regex_validation_and_permissions(as_admin):
+    assert client.post(f"{BASE}/draft/suggest-regex", json={"examples": []}).status_code == 422
+    assert client.post(f"{BASE}/draft/suggest-regex", json={"examples": ["---", "..."]}).status_code == 422
+    assert client.post(f"{BASE}/draft/suggest-regex", json={"examples": ["x" * 201]}).status_code == 422
+    other = client.post(f"/api/policies/{uuid.UUID(int=555)}/draft/suggest-regex", json={"examples": ["PRJ-1"]})
+    as_staff()
+    staff = client.post(f"{BASE}/draft/suggest-regex", json={"examples": ["PRJ-1"]})
+    assert other.status_code == 403 and staff.status_code == 403

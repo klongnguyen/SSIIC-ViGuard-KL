@@ -171,6 +171,21 @@ export async function createDraft(dept: string): Promise<Draft> {
   return (await call(`${base(dept)}/draft`, { method: "POST" })).json();
 }
 
+/** W3: gợi ý nhanh các cách đặt tên nhãn cho AI (không chạy mô hình). */
+export async function suggestLabelNames(dept: string, name: string): Promise<string[]> {
+  const res = await call(`${base(dept)}/draft/label-names?name=${encodeURIComponent(name)}`);
+  return ((await res.json()) as { candidates: string[] }).candidates;
+}
+
+export type RegexSuggestion = {
+  pattern: string; shapes: number; examples: number; negative_count: number; negative_matches: string[]; warnings: string[];
+};
+
+/** P1: sinh mẫu regex từ ví dụ, kèm các chỗ mẫu bắt nhầm trên tài liệu không có bí mật. */
+export async function suggestRegex(dept: string, examples: string[], negatives: string[] = []): Promise<RegexSuggestion> {
+  return (await call(`${base(dept)}/draft/suggest-regex`, json({ examples, negatives }))).json();
+}
+
 export async function addRule(dept: string, rule: RuleInput): Promise<Rule> {
   return (await call(`${base(dept)}/draft/rules`, json(rule))).json();
 }

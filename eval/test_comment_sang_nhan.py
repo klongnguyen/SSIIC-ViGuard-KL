@@ -10,7 +10,7 @@ import pytest
 
 pytest.importorskip("lxml")
 
-from comment_sang_nhan import convert_docx, main, run
+from comment_sang_nhan import convert_docx, main, run, strip_annotation_comments
 from viguard_engine import read_docx
 
 NS = ('xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
@@ -92,17 +92,39 @@ def test_value_split_over_runs_and_trailing_space_is_trimmed():
     assert c.entities[0]["text"] == "0912 345678"
 
 
-def test_unknown_comment_is_an_error_unless_kept_as_existing_comment():
+def test_extra_labels_are_ignored_and_do_not_change_the_text():
+    body = para(mark(0, run_(NAME)), run_(" ký ngày "), mark(1, run_("10/12/2026")), run_(" tại "),
+                mark(2, run_("Hà Nội")))
+    data = docx(body, {0: "HO_TEN", 1: "NGAY_KY", 2: "Kiểm tra lại giúp"})
+    c = convert_docx(data)
+    assert c.errors == [] and [e["text"] for e in c.entities] == [NAME]
+    assert any("2 comment" in w and "NGAY_KY ×1" in w and "comment tự do" in w for w in c.warnings)
+    original = docx(para(run_(NAME), run_(" ký ngày "), run_("10/12/2026"), run_(" tại "), run_("Hà Nội")))
+    assert c.text == read_docx(original)[0]  # nhãn dư bị bỏ khỏi chữ trích, không làm lệch hash
+    assert "NGAY_KY" not in c.text and "Kiểm tra" not in c.text
+
+
+def test_extra_labels_can_be_strict_errors_or_kept_as_document_comments():
     body = para(mark(0, run_(NAME)), run_(" và "), mark(1, run_("Trần Bình")))
     data = docx(body, {0: "HO_TEN", 1: "Họ tên người"})
-    c = convert_docx(data)
-    assert len(c.errors) == 1 and "Comment #1" in c.errors[0]
-    kept = convert_docx(data, keep_other_comments=True)
-    assert kept.errors == []
-    original = docx(para(run_(NAME), run_(" và "), run_("Trần Bình")), None)
-    assert [e["text"] for e in kept.entities] == [NAME]
+    strict = convert_docx(data, "error")
+    assert len(strict.errors) == 1 and "Comment #1" in strict.errors[0]
+    kept = convert_docx(data, "keep")
+    assert kept.errors == [] and [e["text"] for e in kept.entities] == [NAME]
     assert "Họ tên người" in kept.text  # comment có sẵn vẫn là chữ của tài liệu, giống bộ trích của notebook
-    assert read_docx(original)[0] in kept.text
+    with pytest.raises(ValueError):
+        convert_docx(data, "khac")
+
+
+def test_strip_annotation_comments_makes_text_independent_of_labeling():
+    original, labeled = basic()
+    cleaned, removed = strip_annotation_comments(labeled)
+    assert removed == 3 and read_docx(cleaned)[0] == read_docx(original)[0]
+    with_tag = docx(para(mark(0, run_("a")), run_(" b "), mark(1, run_("c"))), {0: "NGAY_KY", 1: "Giữ comment văn xuôi này"})
+    stripped, n = strip_annotation_comments(with_tag)
+    text = read_docx(stripped)[0]
+    assert n == 1 and "NGAY_KY" not in text and "Giữ comment văn xuôi này" in text
+    assert strip_annotation_comments(original) == (original, 0)
 
 
 def test_range_across_paragraphs_collapsed_and_whitespace_only_are_errors():

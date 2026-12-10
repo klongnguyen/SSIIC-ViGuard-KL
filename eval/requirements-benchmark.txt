@@ -11,6 +11,7 @@ google-re2
 lxml
 openpyxl
 pypdf==6.4.1
+pymupdf  # đọc PDF và vùng bôi vàng gán nhãn; phiên bản theo constraints.txt (giấy phép AGPL, chỉ dùng cục bộ trong notebook)
 sentencepiece==0.2.1
 protobuf==5.29.5
 pandas==2.3.3

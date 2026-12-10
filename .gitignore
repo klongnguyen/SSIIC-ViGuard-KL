@@ -58,6 +58,13 @@ Thumbs.db
 docs/bao-cao/DeCuong_ChiTiet_ViGuard.docx
 docs/bao-cao/DeCuong_ChiTiet_ViGuard_DT36.docx
 docs/bao-cao/DeCuong_ChiTiet_ViGuard_DT36.pdf
+docs/bao-cao/DeCuong_ChiTiet_ViGuard_v2.docx
+docs/bao-cao/DeCuong_ChiTiet_ViGuard_v2_DT36.pdf
+# mọi phiên bản sau của đề cương (v3, v4...) cũng có họ tên, MSSV thật
+docs/bao-cao/DeCuong_ChiTiet_ViGuard*
 
 # Docker
 deploy/data/
+
+# Báo cáo SSIIC (có MSSV; sinh bằng script, chỉ giữ ở máy)
+docs/bao-cao/BaoCao_SSIIC_*

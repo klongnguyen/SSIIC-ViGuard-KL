@@ -411,6 +411,62 @@ paths:
         "422": { description: Dữ liệu không hợp lệ, hoặc không thấy ví dụ nào trong tài liệu mẫu }
         "503": { description: Chưa nạp mô hình NER }
 
+  /api/policies/{dept_id}/draft/label-names:
+    parameters:
+      - { name: dept_id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      summary: "W3: gợi ý nhanh các cách đặt tên nhãn cho AI (không chạy mô hình)"
+      description: Chỉ PolicyAdmin của đúng phòng ban. Trả tên nguyên văn rồi các bản tiếng Anh suy từ từ vựng quen thuộc.
+      parameters:
+        - { name: name, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 100 } }
+      responses:
+        "200":
+          description: Các tên gợi ý, tên nguyên văn đứng đầu
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  candidates: { type: array, items: { type: string } }
+        "403": { description: Không phải PolicyAdmin của phòng ban này }
+
+  /api/policies/{dept_id}/draft/suggest-regex:
+    parameters:
+      - { name: dept_id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      summary: "P1: sinh mẫu regex RE2 từ vài giá trị ví dụ (chỉ gợi ý, không tự lưu)"
+      description: |
+        Chỉ PolicyAdmin của đúng phòng ban. Tách mỗi ví dụ thành đoạn chữ/số/ký tự ngăn cách, ghép theo vị trí: đoạn chữ
+        giống nhau ở mọi ví dụ giữ nguyên, đoạn khác nhau thành lớp ký tự với độ dài nhỏ nhất–lớn nhất, đoạn số luôn
+        thành \d{n}. Tối đa 3 kiểu cấu trúc. Nếu có tài liệu âm thì trả các chỗ mẫu bắt nhầm. Ví dụ và tài liệu
+        chỉ nằm trong RAM của yêu cầu; nhật ký chỉ ghi số ví dụ.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [examples]
+              properties:
+                examples: { type: array, minItems: 1, maxItems: 50, items: { type: string, maxLength: 200 } }
+                negatives: { type: array, maxItems: 5, items: { type: string, maxLength: 200000 } }
+      responses:
+        "200":
+          description: Mẫu gợi ý
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  pattern: { type: string, example: "\\bPRJ-[A-Z]{4,5}-\\d{2}\\b" }
+                  shapes: { type: integer }
+                  examples: { type: integer }
+                  negative_count: { type: integer }
+                  negative_matches: { type: array, items: { type: string } }
+                  warnings: { type: array, items: { type: string } }
+        "403": { description: Không phải PolicyAdmin của phòng ban này }
+        "422": { description: Ví dụ không dùng được (rỗng, quá dài, không có chữ/số, quá nhiều kiểu cấu trúc) }
+
   /api/auth/login:
     post:
       summary: Đăng nhập, trả access token (JWT HS256, hạn 30 phút)
