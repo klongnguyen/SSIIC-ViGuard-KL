@@ -78,10 +78,24 @@ def fake_runner(configuration, policy):
     return run
 
 
+class FakeSecond:
+    """Bộ dò thứ hai giả: nhận mọi từ chữ viết hoa đầu là tên (cả "Ông", "SĐT" → nhiễu để độ chính xác < 1)."""
+
+    name = "fake"
+    inside_types = frozenset()
+
+    def predict_words(self, text):
+        from viguard_engine.second_detector import WordPred
+
+        return [WordPred(m.start(), m.end(), {"B-FIRSTNAME": 0.9, "O": 0.1} if m.group()[0].isupper() and m.group().isalpha() else {"O": 1.0})
+                for m in re.finditer(r"\S+", text)]
+
+
 @pytest.fixture
 def prepared(tmp_path, monkeypatch):
     monkeypatch.setattr(kd, "_runtime", lambda settings, configuration: (None, None))
     monkeypatch.setattr(kd, "_runner", fake_runner)
+    monkeypatch.setattr(kd, "_second_runtime", lambda settings: (FakeSecond(), {"name": "fake"}))
     build_tree(tmp_path / "raw")
     labeled = tmp_path / "labeled"
     labeled.mkdir()
@@ -273,6 +287,13 @@ def test_full_pipeline_with_guards(prepared, tmp_path, capsys):
     assert "Hùng" not in (folder / "K9_bo_tung_nguon.svg").read_text(encoding="utf-8")
     assert results["entity_level"]["viguard"]["rate"] is not None and results["macro_f2"] is not None
     assert set(results["identifier_groups"]["viguard"]) == {"truc_tiep", "gian_tiep"}
+    assert "Bộ dò thứ hai (thăm dò, văn bản gốc)" in out and "Hùng" not in out
+    sd = results["second_detector"]["goc"]
+    assert sd["n_suspects"] > 0 and 0 <= sd["suspect_precision"] <= 1 and len(sd["comparisons"]) == 4
+    assert all(c["p_holm"] is not None for c in sd["comparisons"]) and "khong_dau" in results["second_detector"]
+    assert {kd.SECOND, kd.SECOND_IDEAL} <= set(results["summary"])
+    ideal, accept_all = results["summary"][kd.SECOND_IDEAL], results["summary"][kd.SECOND]
+    assert ideal["che_thua"] <= accept_all["che_thua"] + 1e-12 and ideal["lo_hoan_toan"] <= results["summary"]["viguard"]["lo_hoan_toan"] + 1e-12
     with pytest.raises(FileExistsError):
         kd.analyze(settings, "test")
     with pytest.raises(ValueError, match="đã được đo"):  # sau khi đo test, không được khóa lại để chỉnh luật
@@ -325,6 +346,7 @@ def test_identifier_groups_and_macro_f2():
 def test_plan_a_all_documents_are_test_and_inference_is_by_template_family(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(kd, "_runtime", lambda settings, configuration: (None, None))
     monkeypatch.setattr(kd, "_runner", fake_runner)
+    monkeypatch.setattr(kd, "_second_runtime", lambda settings: (FakeSecond(), {"name": "fake"}))
     build_tree(tmp_path / "raw")
     labeled = tmp_path / "labeled"
     labeled.mkdir()

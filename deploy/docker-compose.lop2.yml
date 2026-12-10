@@ -1,0 +1,9 @@
+# Bật lớp 2 (bộ dò thứ hai OpenMed, tầng "nghi ngờ"): mặc định TẮT trong docker-compose.yml.
+# Mô hình lấy từ thư mục mô hình đã gắn chỉ đọc ở /models (scripts/tai_mo_hinh.py --only openmed-pii-vi).
+# docker compose -f docker-compose.yml -f docker-compose.ocr.yml -f docker-compose.lop2.yml up -d
+services:
+  api:
+    environment:
+      VIGUARD_SECOND_DETECTOR_PATH: /models/openmed-pii-vi
+      # Ngưỡng điểm để một chỗ thành nghi ngờ; mặc định của engine là 0.5. Cao hơn: ít nhiễu hơn, có thể bỏ sót chỗ đúng.
+      VIGUARD_SECOND_MIN_SCORE: "0.75"

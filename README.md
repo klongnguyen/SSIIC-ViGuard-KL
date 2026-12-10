@@ -1,30 +1,51 @@
 # ViGuard – Vietnamese Information Guard
 
-Cổng kiểm duyệt và ẩn danh dữ liệu nhạy cảm cho doanh nghiệp khi sử dụng công cụ AI.
+Công cụ che dữ liệu cá nhân và bí mật kinh doanh tiếng Việt trong tài liệu, trước khi gửi cho đối tác hoặc công cụ AI.
 Đề tài DT36, cuộc thi HUIT Smart Software and Information Systems Innovation Challenge 2026.
 
-ViGuard chạy hoàn toàn trong mạng nội bộ doanh nghiệp. Hệ thống phát hiện dữ liệu cá nhân (CCCD, số điện thoại, email, số tài khoản, họ tên, địa chỉ) và bí mật kinh doanh do doanh nghiệp tự định nghĩa trong văn bản và tệp Office, rồi xuất **bản đã che** để người dùng gửi tới công cụ AI bên ngoài hoặc chia sẻ cho đối tác. Bản gốc vẫn nằm trên máy người dùng; ViGuard không giữ lại giá trị gốc sau khi che (hướng A, [`docs/phuong-an-huong-a.md`](docs/phuong-an-huong-a.md)). Khôi phục giá trị gốc trong câu trả lời của AI qua tiện ích Chrome là hướng phát triển ở Vòng Chung kết.
+Nhân viên thường gửi hợp đồng, báo giá, bảng lương cho đối tác hoặc dán vào ChatGPT, Gemini. Các tài liệu này chứa họ tên, CCCD, số tài khoản, mã dự án. ViGuard phát hiện những dữ liệu đó, cho người dùng duyệt, rồi xuất **bản đã che**. Bản gốc vẫn nằm trên máy người dùng và ViGuard không giữ lại giá trị gốc sau khi che (hướng A, [`docs/phuong-an-huong-a.md`](docs/phuong-an-huong-a.md)).
 
-![Kiến trúc tổng thể](docs/architecture.png)
+## Kiến trúc
+
+![Kiến trúc lai của ViGuard và luồng xử lý một tài liệu](docs/architecture.png)
+
+ViGuard theo **kiến trúc lai**: tài liệu được xử lý ngay trên máy trạm của nhân viên. Máy chủ quản trị trong mạng nội bộ chỉ quản lý tài khoản, chính sách phòng ban và nhật ký số lượng, **không nhận nội dung tài liệu**. Ra khỏi doanh nghiệp chỉ có tài liệu đã che. Một tài liệu đi qua năm bước:
+
+1. **Đọc tệp.** Word đọc theo cấu trúc XML, gồm cả phần ẩn (hộp chữ, chú thích, bình luận, thay đổi được theo dõi, siêu dữ liệu, ảnh chữ ký). PDF lấy lớp chữ kèm vị trí. Ảnh và bản quét đi qua OCR. Excel đọc ô, trang tính ẩn, ghi chú, công thức. Chữ được chuẩn hóa Unicode NFC.
+2. **Nhận diện ba lớp.** (1) Luật kèm kiểm tra hợp lệ: CCCD (mã tỉnh), mã số thuế, số thẻ (Luhn), số điện thoại, email, số giấy tờ theo nhãn. (2) Mô hình GLiNER zero-shot cho họ tên, tổ chức, địa chỉ, cộng luật ngữ cảnh tiếng Việt và nhận họ tên không dấu. (3) Từ khóa, mẫu và nhãn riêng của phòng ban.
+3. **Gộp kết quả.** Xử lý chồng lấn, ưu tiên kết quả đã qua kiểm tra hợp lệ, liên kết tên gọi ngắn với tên đầy đủ.
+4. **Người dùng duyệt.** Bỏ chỗ bắt nhầm, thêm chỗ bị sót. Với PDF và ảnh thì xem từng trang, vẽ thêm vùng che, giữ hoặc bỏ vùng chữ ký được đề xuất.
+5. **Che và xuất.** Word: thay giá trị bằng mã giữ chỗ như `[HO_TEN_1]`, giữ bố cục. PDF và ảnh: tô kín vùng trên ảnh trang rồi dựng PDF mới. Excel: chỉ quét và cảnh báo, không xuất.
+
+## Trạng thái hiện tại
+
+| Hạng mục | Trạng thái |
+|---|---|
+| Word (.docx) | Quét, duyệt, che và xuất. Từ chối tệp có macro, đối tượng nhúng, biểu đồ |
+| PDF, ảnh | Xem từng trang, vẽ vùng, đề xuất vùng chữ ký, xuất PDF từ ảnh đã tô. OCR còn mất một số dấu tiếng Việt nên ảnh luôn phải duyệt tay |
+| Excel (.xlsx) | Chỉ quét và cảnh báo, chưa xuất bản che |
+| Chính sách phòng ban | Từ khóa, regex (RE2), nhãn riêng; quản trị viên đưa ví dụ để hệ thống gợi ý mẫu và tên nhãn, duyệt rồi mới áp dụng |
+| Khôi phục giá trị gốc, tiện ích Chrome | Chưa làm, thuộc Vòng Chung kết (Q14). Mặc định tắt |
+| Ứng dụng máy trạm độc lập (Tauri) | Chưa làm. Hiện chạy bằng Docker, giao diện mở trong trình duyệt |
+
+Số đo chính thức trên bộ 12 tài liệu giả (204 thực thể): F2 0,889, che kín 90,2%, lộ hoàn toàn 6,9%. Đây là bộ nhỏ do nhóm soạn, chưa phải kết quả trên tài liệu thật; các cải tiến mới (liên kết tên gọi ngắn, họ tên không dấu, học từ ví dụ) chưa được đo riêng. Xem [`docs/ket-qua-danh-gia.md`](docs/ket-qua-danh-gia.md) và [`docs/tien-do.md`](docs/tien-do.md).
 
 ## Cấu trúc repo
 
-| Thư mục | Module | Phụ trách | Nội dung |
-|---|---|---|---|
-| `engine/` | M1, M2, M3 | TV1 | Python package `viguard_engine`: nhận diện, ẩn danh, xử lý tệp Office (hàm khôi phục giữ cho CK08) |
-| `backend/` | M4, M5, M6 | TV2 | FastAPI: REST API, CSDL, chính sách, bảo mật, LLM Gateway |
-| `web/` | M7 | TV3 | Giao diện React: quét, chính sách, so sánh bản gốc và bản che, dashboard |
-| `extension/` | M8 | TV3 | Tiện ích Chrome (Manifest V3), Vòng Chung kết |
-| `eval/` | M9 | TV1 | Bộ dữ liệu, script đo chỉ số, kết quả thực nghiệm |
-| `deploy/` | M10 | TV2 | Docker Compose, HTTPS nội bộ, LLM cục bộ dự phòng |
-| `docs/` | M0, M11 | Cả nhóm | Hợp đồng API (`openapi.yaml`), sơ đồ, tài liệu |
+| Thư mục | Nội dung |
+|---|---|
+| `engine/` | Python package `viguard_engine`: nhận diện (luật, GLiNER, luật ngữ cảnh), ẩn danh, đọc và che Word/PDF/ảnh, quét Excel, gợi ý mẫu từ ví dụ |
+| `backend/` | FastAPI: REST API, tài khoản và vai trò, chính sách theo phòng ban, nhật ký kiểm toán, xem trước tài liệu trong RAM |
+| `web/` | Giao diện React: quét, duyệt, xem trước PDF, quản lý chính sách |
+| `eval/` | Bộ dữ liệu giả, script đo chỉ số, thống kê (bootstrap, hoán vị, Holm), notebook kiểm định |
+| `deploy/` | Docker Compose (api, web, PostgreSQL), nginx, bản OCR |
+| `extension/` | Tiện ích Chrome (Manifest V3), để dành cho Vòng Chung kết |
+| `docs/` | Hợp đồng API ([`openapi.yaml`](docs/openapi.yaml)), phương án, kế hoạch, nhật ký thay đổi |
 
 ## Hợp đồng giữa các module
 
-Các module giao tiếp qua hai giao diện đã thống nhất, để mỗi người làm song song mà không chờ nhau:
-
-- **Trong engine** (M1 → M2 → M3): `detect(text, policy) -> list[Entity]`, `anonymize(text, entities, mode) -> AnonymizeResult`, `restore(text, mapping) -> RestoreResult` (chỉ dùng khi làm CK08). Định nghĩa ở `engine/viguard_engine/entities.py`.
-- **Giữa backend và giao diện** (M4 ↔ M7, M8): REST API mô tả trong [`docs/openapi.yaml`](docs/openapi.yaml). Backend bản khung đã chạy được với engine bản khung (nhận diện email, số điện thoại, mã số thuế, số thẻ bằng regex), nên giao diện tích hợp được ngay từ đầu.
+- **Trong engine:** `detect(text, policy) -> list[Entity]`, `anonymize(text, entities, mode) -> AnonymizeResult`. Hàm `restore` giữ lại cho Vòng Chung kết. Định nghĩa ở `engine/viguard_engine/entities.py`.
+- **Giữa backend và giao diện:** REST API mô tả trong [`docs/openapi.yaml`](docs/openapi.yaml).
 
 Mọi thay đổi hợp đồng phải được cả nhóm duyệt trong một Pull Request riêng.
 
@@ -33,8 +54,7 @@ Mọi thay đổi hợp đồng phải được cả nhóm duyệt trong một P
 Máy demo đã chuẩn bị sẵn: nhấp đúp [`Mo-ViGuard.cmd`](Mo-ViGuard.cmd) để mở bản hiện có, không build/tải lại.
 Đây là launcher còn dùng Docker; xem [phân biệt build, demo và desktop](docs/phuong-an-desktop-demo.md).
 
-Đa định dạng chốt 10/12: DOCX, PDF/ảnh xuất PDF R1 và Excel E1 chỉ quét/cảnh báo.
-Xem [cài đặt, phạm vi và giới hạn OCR](docs/huong-dan-da-dinh-dang.md) và [kế hoạch model nâng cao](docs/ke-hoach-model-nang-cao.md).
+Xem [cài đặt, phạm vi và giới hạn OCR](docs/huong-dan-da-dinh-dang.md), [thuật toán và công nghệ](docs/thuat-toan-va-cong-nghe.md) và [kế hoạch model nâng cao](docs/ke-hoach-model-nang-cao.md).
 
 ```bash
 # Engine

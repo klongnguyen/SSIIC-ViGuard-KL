@@ -3,8 +3,6 @@
 Tài liệu gom mọi điểm cần quyết định trước khi bắt đầu GĐ1. Mỗi mục có các phương án, ưu/nhược điểm và một đề xuất.
 Soạn ngày 05/12/2026. **Đã chốt ngày 05/12/2026** (xem Phần D); Q5 chốt ngày 06/12; M7 để sau. Kết quả chốt sẽ được chép vào cột **Quyết định** của bảng Q1–Q12 trong [ke-hoach-trien-khai.md](ke-hoach-trien-khai.md).
 
-> **Các điểm còn mở (đợt 2, từ 06/12) đã gom vào [phuong-an-can-chot-dot-2.md](phuong-an-can-chot-dot-2.md).**
-
 **Cách trả lời:** nhắn theo mã, ví dụ `A1: a, A2: a+b, Q4: b, ..., M1: a`. Mục nào đồng ý với đề xuất thì ghi `ok`, hoặc ghi "theo đề xuất hết".
 
 Các phần:

@@ -33,6 +33,8 @@ MODELS = [
      ["*.json", "encoder_config/*", "model.safetensors", "README.md"], "Dùng thư viện gliner2, Apache 2.0"),
     ("ner-vietnamese-electra-base", "NlpHUST/ner-vietnamese-electra-base", "0292941f879af923edf4acf5b082b41f7492b352",
      ["*.json", "vocab.txt", "model.safetensors", "README.md"], "Giấy phép chưa nêu rõ"),
+    ("openmed-pii-vi", "OpenMed/OpenMed-PII-Vietnamese-SuperClinical-Base-184M-v1", "7960bf5842c314e7258b5873a02e7708443ed061",
+     ["*.json", "*.txt", "model.safetensors", "README.md"], "Bộ dò thứ hai (tầng nghi ngờ), Apache 2.0; dữ liệu huấn luyện chưa kiểm giấy phép"),
     # GLiNER đa ngôn ngữ dựng bộ mã hóa từ mdeberta-v3-base: cần tokenizer và config, không cần trọng số.
     # Tên bắt đầu bằng "hf-cache/" nghĩa là tải vào cache Hugging Face thay vì thư mục thường.
     ("hf-cache/mdeberta-v3-base", "microsoft/mdeberta-v3-base", "a0484667b22365f84929a935b5e50a51f71f159d",

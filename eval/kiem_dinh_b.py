@@ -40,11 +40,16 @@ BASE_CONFIGS = ["regex", "gliner_tho", "gliner_hau_xu_ly", "regex_gliner"]
 ABLATION = {"viguard_a0": {"link_names": False, "unaccented_names": False},
             "viguard_a1": {"link_names": True, "unaccented_names": False},
             "viguard": {}}
-ALL_CONFIGS = BASE_CONFIGS + list(ABLATION)
-ACCENT_CONFIGS = ["viguard_a1", "viguard"]
+# Bộ dò thứ hai (OpenMed) ở tầng nghi ngờ: A2 + chấp nhận hết nghi ngờ (cận "người duyệt bấm chấp nhận tất cả").
+# Cận "lý tưởng" (chỉ nhận nghi ngờ chạm đáp án) suy ra lúc phân tích từ cùng dự đoán, không chạy thêm.
+SECOND = "viguard_so2"
+SECOND_IDEAL = "viguard_so2_ly_tuong"
+ALL_CONFIGS = BASE_CONFIGS + list(ABLATION) + [SECOND]
+ACCENT_CONFIGS = ["viguard_a1", "viguard", SECOND]
 CONFIG_LABELS = {"regex": "Regex", "gliner_tho": "GLiNER thuần", "gliner_hau_xu_ly": "GLiNER + hậu xử lý",
                  "regex_gliner": "Regex + GLiNER", "viguard_a0": "ViGuard A0 (tắt W1, W2)",
-                 "viguard_a1": "ViGuard A1 (bật W1)", "viguard": "ViGuard A2 (hiện hành)"}
+                 "viguard_a1": "ViGuard A1 (bật W1)", "viguard": "ViGuard A2 (hiện hành)",
+                 SECOND: "A2 + bộ dò thứ hai (chấp nhận hết)", SECOND_IDEAL: "A2 + bộ dò thứ hai (lý tưởng)"}
 CONFIRMATORY = [
     {"id": "C5", "name": "ViGuard A2 so với Regex + GLiNER hậu xử lý", "a": "viguard", "b": "regex_gliner", "variant": "goc"},
     {"id": "C6", "name": "Tác dụng của W1 (A1 so với A0)", "a": "viguard_a1", "b": "viguard_a0", "variant": "goc"},
@@ -427,6 +432,32 @@ def _runtime(settings, configuration):
     return open_model(Path(settings["model_root"]) / "gliner_multi-v2.1", settings["device"], settings["seed"])
 
 
+def _spans_json(entities, text):
+    out = []
+    for e in entities:
+        if not 0 <= e.start < e.end <= len(text):
+            raise ValueError("Dự đoán sai vị trí ký tự.")
+        out.append({"start": e.start, "end": e.end, "type": e.type, "score": float(e.score)})
+    return out
+
+
+def _second_runtime(settings):
+    """Nạp bộ dò thứ hai (ngoại tuyến, đã kiểm SHA ở bước chuẩn bị). Tách riêng để test thay bằng bản giả."""
+    from viguard_engine import TokenClassifierModel
+
+    path = Path(settings["model_root"]) / "openmed-pii-vi"
+    return TokenClassifierModel(path), {"name": "openmed-pii-vi", "path": path.name}
+
+
+def _run_second(text, model, second, policy, base_runner):
+    """A2 + bộ dò thứ hai. Trả (thực thể sau khi chấp nhận hết, thực thể A2, nghi ngờ)."""
+    from viguard_engine import accept_suspects, find_suspects, normalize
+
+    base = base_runner(text, model)
+    suspects = find_suspects(normalize(text), base, second, exclude=policy.get("exclude") or [])
+    return accept_suspects(base, suspects), base, suspects
+
+
 def predict(settings, split, variant, configuration):
     if split not in ("dev", "test") or variant not in ("goc", "khong_dau") or configuration not in ALL_CONFIGS:
         raise ValueError("split ∈ {dev, test}; variant ∈ {goc, khong_dau}; cấu hình phải thuộc " + ", ".join(ALL_CONFIGS))
@@ -448,7 +479,11 @@ def predict(settings, split, variant, configuration):
         raise FileExistsError("Đã có kết quả cho cấu hình này trong lần khóa hiện tại.")
     target.parent.mkdir(parents=True, exist_ok=True)
     model, info = _runtime(settings, configuration)
-    runner = _runner(configuration, entry["policy"])
+    second = None
+    if configuration == SECOND:
+        second, info2 = _second_runtime(settings)
+        info = {**(info or {}), "second_detector": info2}
+    runner = _runner("viguard" if configuration == SECOND else configuration, entry["policy"])
     payload = {"schema": 1, "configuration": configuration, "split": split, "variant": variant,
                "epoch": entry["epoch"], "complete": False, "records": [], "model": info,
                "lock_sha256": file_sha256(run / "lock.json")}
@@ -458,15 +493,17 @@ def predict(settings, split, variant, configuration):
         if variant == "khong_dau":
             text, g = strip_accents(text, g)
         start = time.perf_counter()
-        entities = runner(text, model)
+        extra = {}
+        if configuration == SECOND:
+            entities, base, suspects = _run_second(text, model, second, entry["policy"], runner)
+            extra = {"base_pred": _spans_json(base, text),
+                     "suspects": [{**_spans_json([x], text)[0], "reason": x.reason, "covered": float(x.covered)} for x in suspects]}
+        else:
+            entities = runner(text, model)
         elapsed = time.perf_counter() - start
-        pred = []
-        for e in entities:
-            if not 0 <= e.start < e.end <= len(text):
-                raise ValueError("Dự đoán sai vị trí ký tự.")
-            pred.append({"start": e.start, "end": e.end, "type": e.type, "score": float(e.score)})
+        pred = _spans_json(entities, text)
         payload["records"].append({"id": d["id"], "folder": d["folder"], "family": d["family"], "text": text, "gold": g, "pred": pred,
-                                   "elapsed_s": elapsed, "n_words": len(text.split())})
+                                   "elapsed_s": elapsed, "n_words": len(text.split()), **extra})
         write_json(target, payload)
         print(f"[{split}/{variant}/{configuration}] {i}/{len(docs)} {d['id']}: {len(pred)} dự đoán, {elapsed:.2f}s", flush=True)
     payload["complete"] = True
@@ -534,12 +571,12 @@ def per_source(records):
     return out
 
 
-def _delta(a_rows, b_rows):
-    fa, fb = scores(aggregate(a_rows))["f2"], scores(aggregate(b_rows))["f2"]
+def _delta(a_rows, b_rows, metric="f2"):
+    fa, fb = scores(aggregate(a_rows))[metric], scores(aggregate(b_rows))[metric]
     return None if fa is None or fb is None else fa - fb
 
 
-def paired_stratified(a, b, repetitions=2000, permutations=9999, seed=2026):
+def paired_stratified(a, b, repetitions=2000, permutations=9999, seed=2026, metric="f2"):
     """ΔF2 = F2(a) − F2(b). KTC bootstrap phân tầng theo nguồn và lấy mẫu theo họ mẫu; p bằng hoán vị cặp đổi nhãn A/B
     nguyên họ mẫu (exact khi ≤ 14 họ, nếu nhiều hơn dùng Monte Carlo có hiệu chỉnh +1); ΔF2 từng nguồn và khi bỏ lần lượt
     từng nguồn (leave-one-source-out)."""
@@ -549,7 +586,7 @@ def paired_stratified(a, b, repetitions=2000, permutations=9999, seed=2026):
     ca, cb = [counts(r) for r in a], [counts(r) for r in b]
     groups = [r["folder"] for r in a]
     families = [r.get("family", r["id"]) for r in a]
-    observed = _delta(ca, cb)
+    observed = _delta(ca, cb, metric)
     by = defaultdict(list)
     for i, g in enumerate(groups):
         by[g].append(i)
@@ -562,7 +599,7 @@ def paired_stratified(a, b, repetitions=2000, permutations=9999, seed=2026):
             pool = units[g]
             for _ in pool:
                 idx += pool[rng.randrange(len(pool))]
-        d = _delta([ca[i] for i in idx], [cb[i] for i in idx])
+        d = _delta([ca[i] for i in idx], [cb[i] for i in idx], metric)
         if d is not None:
             boot.append(d)
     clusters = [[i for i in range(len(a)) if families[i] == f] for f in sorted(set(families))]
@@ -576,17 +613,17 @@ def paired_stratified(a, b, repetitions=2000, permutations=9999, seed=2026):
             if bits >> c & 1:
                 for i in members:
                     x[i], y[i] = cb[i], ca[i]
-        extreme += abs(_delta(x, y)) >= abs(observed) - 1e-12
+        extreme += abs(_delta(x, y, metric)) >= abs(observed) - 1e-12
     pvalue = extreme / total if exact else (extreme + 1) / (total + 1)
-    out = {"delta_f2": observed, "ci_low": percentile(boot, .025), "ci_high": percentile(boot, .975),
+    out = {"metric": metric, "delta_f2": observed, "ci_low": percentile(boot, .025), "ci_high": percentile(boot, .975),
            "p_two_sided": pvalue, "n_docs": len(a), "n_families": len(clusters), "n_permutations": total,
            "test": "family-paired exact permutation" if exact else "family-paired Monte Carlo permutation",
            "ci_method": "bootstrap phân tầng theo nguồn, lấy mẫu theo họ mẫu",
-           "per_source": {g: _delta([ca[i] for i in by[g]], [cb[i] for i in by[g]]) for g in sorted(by)},
+           "per_source": {g: _delta([ca[i] for i in by[g]], [cb[i] for i in by[g]], metric) for g in sorted(by)},
            "leave_one_source_out": {}}
     for g in sorted(by):
         rest = [i for i in range(len(a)) if groups[i] != g]
-        out["leave_one_source_out"][g] = _delta([ca[i] for i in rest], [cb[i] for i in rest]) if rest else None
+        out["leave_one_source_out"][g] = _delta([ca[i] for i in rest], [cb[i] for i in rest], metric) if rest else None
     return out
 
 
@@ -766,11 +803,65 @@ def evaluate_criteria(criteria, results):
     return rows
 
 
+def _touches(text, a, b, g):
+    """Khoảng [a, b) chạm đáp án g ở ít nhất một ký tự không phải khoảng trắng."""
+    return any(not text[i].isspace() for i in range(max(a, g["start"]), min(b, g["end"])))
+
+
+def ideal_records(records):
+    """Cận trên (giả định người duyệt luôn đúng): chỉ nhận nghi ngờ chạm một đáp án; thực thể A2 bị phủ thì được thay."""
+    out = []
+    for r in records:
+        taken = [s for s in r["suspects"] if any(_touches(r["text"], s["start"], s["end"], g) for g in r["gold"])]
+        keep = [p for p in r["base_pred"] if not any(p["start"] < s["end"] and s["start"] < p["end"] for s in taken)]
+        pred = sorted(keep + [{k: s[k] for k in ("start", "end", "type", "score")} for s in taken],
+                      key=lambda p: (p["start"], p["end"]))
+        out.append({**r, "pred": pred})
+    return out
+
+
+def second_detector_report(pool, repetitions, permutations, seed):
+    """Tác dụng của bộ dò thứ hai (thăm dò, không nằm trong tiêu chí C1–C8 đã khóa). pool: {config: records}."""
+    base, so2 = pool["viguard"], pool[SECOND]
+    ideal = pool[SECOND_IDEAL]
+    sus = [(r, s) for r in so2 for s in r["suspects"]]
+    hit = [any(_touches(r["text"], s["start"], s["end"], g) for g in r["gold"]) for r, s in sus]
+    low, high = wilson(sum(hit), len(hit))
+    by_type: dict = {}
+    for (r, s), h in zip(sus, hit):
+        t = by_type.setdefault(s["type"], {"nghi_ngo": 0, "chạm_đáp_án": 0})
+        t["nghi_ngo"] += 1
+        t["chạm_đáp_án"] += h
+    by_reason: dict = {}
+    for (r, s), h in zip(sus, hit):
+        t = by_reason.setdefault(s["reason"], {"nghi_ngo": 0, "chạm_đáp_án": 0})
+        t["nghi_ngo"] += 1
+        t["chạm_đáp_án"] += h
+    comparisons = []
+    for label, other, metric in (("Lộ hoàn toàn: A2 + bộ dò thứ hai (chấp nhận hết) so với A2", so2, "lo_hoan_toan"),
+                                 ("Lộ hoàn toàn: A2 + bộ dò thứ hai (lý tưởng) so với A2", ideal, "lo_hoan_toan"),
+                                 ("F2: A2 + bộ dò thứ hai (chấp nhận hết) so với A2", so2, "f2"),
+                                 ("F2: A2 + bộ dò thứ hai (lý tưởng) so với A2", ideal, "f2")):
+        comparisons.append({"name": label, **paired_stratified(other, base, repetitions, permutations, seed, metric)})
+    for c, p in zip(comparisons, holm([c["p_two_sided"] for c in comparisons])):
+        c["p_holm"] = p
+    return {"n_docs": len(so2), "n_suspects": len(sus), "suspects_per_doc": len(sus) / max(1, len(so2)),
+            "suspect_precision": (sum(hit) / len(hit)) if hit else None, "suspect_precision_ci95": [low, high] if hit else None,
+            "by_type": by_type, "by_reason": by_reason,
+            "per_source_suspects": {g: sum(1 for r, _ in sus if r["folder"] == g) for g in sorted({r["folder"] for r in so2})},
+            "comparisons": comparisons, "note": "thăm dò; p Holm trong họ 4 phép; ngoài C1–C8"}
+
+
 def analyze_records(predictions, criteria, repetitions, permutations, seed):
     """predictions: {variant: {config: records}}. Hàm thuần; không đọc/ghi tệp."""
-    goc = predictions["goc"]
+    goc = dict(predictions["goc"])
     if "viguard" not in goc:
         raise ValueError("Thiếu cấu hình viguard.")
+    if SECOND in goc:
+        goc[SECOND_IDEAL] = ideal_records(goc[SECOND])
+        predictions = {**predictions}
+        if SECOND in predictions.get("khong_dau", {}):
+            predictions["khong_dau"] = {**predictions["khong_dau"], SECOND_IDEAL: ideal_records(predictions["khong_dau"][SECOND])}
     results = {"summary": {k: summarize_config(r, repetitions, seed) for k, r in goc.items()},
                "per_source": {k: per_source(r) for k, r in goc.items()},
                "n_docs": len(goc["viguard"]),
@@ -801,6 +892,11 @@ def analyze_records(predictions, criteria, repetitions, permutations, seed):
             exploratory.append({"a": "viguard", "b": other, **paired_stratified(goc["viguard"], goc[other], repetitions, permutations, seed),
                                 "note": "thăm dò, p chưa hiệu chỉnh"})
     results["exploratory"] = exploratory
+    if SECOND in goc:
+        results["second_detector"] = {"goc": second_detector_report(goc, repetitions, permutations, seed)}
+        nd = predictions.get("khong_dau", {})
+        if "viguard" in nd and SECOND in nd:
+            results["second_detector"]["khong_dau"] = second_detector_report(nd, repetitions, permutations, seed)
     return results
 
 
@@ -894,6 +990,15 @@ def print_report(results, verdicts, split):
                 f"{n} che kín {_fmt(v['che_kin'])} (n={v['dap_an']}{'' if v['enough'] else ', ít'})" for n, v in g.items()))
     print("\nTên gọi ngắn (chỉ số hẹp của W1): " + "; ".join(
         f"{CONFIG_LABELS[k]} che kín {_fmt(v['che_kin'])} (n={v['n_short_names']})" for k, v in results["short_names"].items()))
+    for variant, block in (results.get("second_detector") or {}).items():
+        name = "văn bản gốc" if variant == "goc" else "văn bản không dấu"
+        lo, hi = block["suspect_precision_ci95"] or (None, None)
+        print(f"\nBộ dò thứ hai (thăm dò, {name}): {block['n_suspects']} nghi ngờ ({_fmt(block['suspects_per_doc'], 1)}/tài liệu), "
+              f"chạm đáp án {_fmt(block['suspect_precision'])} (KTC95 {_fmt(lo)}–{_fmt(hi)})")
+        print("  theo loại: " + "; ".join(f"{t} {v['chạm_đáp_án']}/{v['nghi_ngo']}" for t, v in sorted(block["by_type"].items())))
+        print("  theo lý do: " + "; ".join(f"{t} {v['chạm_đáp_án']}/{v['nghi_ngo']}" for t, v in sorted(block["by_reason"].items())))
+        for c in block["comparisons"]:
+            print(f"  {c['name']}: Δ {c['delta_f2']:+.3f} (KTC {c['ci_low']:+.3f}…{c['ci_high']:+.3f}), p {c['p_two_sided']:.4f}, p Holm {c['p_holm']:.4f}")
     print("\nTheo loại (ViGuard A2):")
     for t in results["by_type"]:
         flag = "" if t["enough"] else "  [ít thực thể: chỉ báo số đếm]"

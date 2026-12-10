@@ -581,6 +581,30 @@ components:
         entities:
           type: array
           items: { $ref: "#/components/schemas/Entity" }
+        suspects:
+          type: array
+          description: |
+            Lớp 2 (tùy chọn, mặc định tắt; bật bằng VIGUARD_SECOND_DETECTOR_PATH): chỗ nghi ngờ còn sót hoặc mới che
+            một phần. Chưa che. Giao diện cho người duyệt chấp nhận hoặc bỏ qua từng chỗ; chấp nhận thì thêm vào
+            `entities` gửi cho /api/anonymize hoặc /api/files như một chỗ người dùng tự đánh dấu. Rỗng khi lớp 2 tắt.
+          items: { $ref: "#/components/schemas/Suspect" }
+
+    Suspect:
+      type: object
+      required: [start, end, type, text, score, reason, covered]
+      properties:
+        start: { type: integer }
+        end: { type: integer }
+        type: { type: string }
+        text: { type: string }
+        score: { type: number }
+        reason:
+          type: string
+          enum: [sot, che_mot_phan]
+          description: "sot: chưa thực thể nào phủ; che_mot_phan: thực thể hiện có chỉ phủ một phần"
+        covered:
+          type: number
+          description: Tỉ lệ ký tự đã nằm trong thực thể hiện có
 
     AnonymizeRequest:
       type: object

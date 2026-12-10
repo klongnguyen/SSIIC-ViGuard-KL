@@ -67,9 +67,42 @@ def _load_model() -> Any | None:
     return model
 
 
+def _load_second() -> Any | None:
+    """Bộ dò thứ hai (lớp rà soát "nghi ngờ"), mặc định TẮT: chỉ bật khi đặt VIGUARD_SECOND_DETECTOR_PATH.
+
+    Chỉ đề xuất cho người duyệt, không tự che và không đổi kết quả của lớp 1. Đã đặt đường dẫn mà nạp lỗi thì dừng khởi động.
+    """
+    path = os.environ.get("VIGUARD_SECOND_DETECTOR_PATH")
+    if not path:
+        return None
+    from viguard_engine import TokenClassifierModel
+
+    model = TokenClassifierModel(path)
+    log.info("Đã nạp bộ dò thứ hai %s (tầng nghi ngờ)", model.name)
+    return model
+
+
+def second_min_score_from_env() -> float:
+    """Ngưỡng điểm của lớp 2 (VIGUARD_SECOND_MIN_SCORE), mặc định 0,5 như engine. Giá trị lạ thì dừng khởi động."""
+    from viguard_engine.second_detector import DEFAULT_MIN_SCORE
+
+    raw = os.environ.get("VIGUARD_SECOND_MIN_SCORE", "").strip()
+    if not raw:
+        return DEFAULT_MIN_SCORE
+    try:
+        value = float(raw)
+    except ValueError:
+        value = float("nan")
+    if not 0.0 < value <= 1.0:
+        raise RuntimeError("VIGUARD_SECOND_MIN_SCORE phải là số trong khoảng (0, 1], ví dụ 0.75")
+    return value
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.model = await run_in_threadpool(_load_model)
+    app.state.second = await run_in_threadpool(_load_second)
+    app.state.second_min_score = second_min_score_from_env()
     yield
 
 
@@ -257,9 +290,22 @@ class ScanRequest(BaseModel):
     policy_id: str | None = None
 
 
+class Suspect(BaseModel):
+    """Chỗ lớp 2 nghi ngờ còn sót hoặc mới che một phần. Chưa che: người duyệt quyết định."""
+
+    start: int
+    end: int
+    type: str
+    text: str
+    score: float
+    reason: Literal["sot", "che_mot_phan"] = Field(description="sot: chưa thực thể nào phủ; che_mot_phan: thực thể hiện có chỉ phủ một phần")
+    covered: float = Field(description="Tỉ lệ ký tự đã nằm trong thực thể hiện có")
+
+
 class ScanResponse(BaseModel):
     text: str = Field(description="Văn bản đã chuẩn hóa NFC; vị trí thực thể tính trên chuỗi này")
     entities: list[Entity]
+    suspects: list[Suspect] = Field(default_factory=list, description="Lớp 2 (tùy chọn, mặc định tắt): chỗ nghi ngờ, chưa che")
 
 
 class AnonymizeRequest(BaseModel):
@@ -299,6 +345,20 @@ def _to_engine(e: Entity) -> EngineEntity:
 def _detect(text: str, rules: list[policy.RuleRecord]):
     """Chạy trong threadpool: suy luận nặng CPU không được chặn vòng lặp sự kiện (VL10)."""
     return run_in_threadpool(partial(detect, text, policy.engine_policy(rules), getattr(app.state, "model", None)))
+
+
+async def _suspects(text: str, found: list[EngineEntity], rules: list[policy.RuleRecord]) -> list[Suspect]:
+    """Lớp 2: rỗng khi chưa bật VIGUARD_SECOND_DETECTOR_PATH. `found` là kết quả lớp 1 trên đúng `text`."""
+    second = getattr(app.state, "second", None)
+    if second is None:
+        return []
+    from viguard_engine import find_suspects
+
+    exclude = policy.engine_policy(rules).get("exclude") or []
+    out = await run_in_threadpool(partial(find_suspects, text, found, second, exclude=exclude,
+                                          min_score=getattr(app.state, "second_min_score", 0.5)))
+    return [Suspect(start=x.start, end=x.end, type=x.type, text=x.text, score=x.score, reason=x.reason, covered=x.covered)
+            for x in out]
 
 
 async def _rules(user: CurrentUser, policy_id: str | None, store: PolicyStore) -> tuple[list[policy.RuleRecord], str | None]:
@@ -367,8 +427,9 @@ async def scan(
     text = normalize(req.text)
     rules, decision = await _rules(user, req.policy_id, store)
     found = await _detect(text, rules)
+    suspects = await _suspects(text, found, rules)
     await run_in_threadpool(sink.write, new_record("scan", user.user_id, user.dept_id, counts_by_type(found), decision))
-    return ScanResponse(text=text, entities=[_to_api(e) for e in found])
+    return ScanResponse(text=text, entities=[_to_api(e) for e in found], suspects=suspects)
 
 
 @app.post("/api/anonymize", response_model=AnonymizeResponse)
@@ -459,12 +520,13 @@ async def scan_file(
         try:
             document = await run_in_threadpool(read_file, data, kind)
             found = await _detect(document.text, rules)
+            suspects = await _suspects(document.text, found, rules)
             scan_id = file_sessions.put(user.user_id, data, document, fields.get("policy_id"), rules)
         except DocumentRejected as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from None
         await run_in_threadpool(sink.write, new_record("file_scan", user.user_id, user.dept_id,
                                                        counts_by_type(found), decision))
-        return FileScanResponse(text=document.text, entities=[_to_api(e) for e in found], warnings=document.warnings,
+        return FileScanResponse(text=document.text, entities=[_to_api(e) for e in found], suspects=suspects, warnings=document.warnings,
                                 file_type=kind, scan_id=scan_id, source_hash=hashlib.sha256(data).hexdigest(),
                                 can_export=kind != "xlsx", units=[dataclasses.asdict(u) for u in document.units],
                                 pages=[{"width": p.width, "height": p.height, "blocked": p.blocked, "ocr_limited": p.ocr_limited}
@@ -475,8 +537,9 @@ async def scan_file(
     except DocxRejected as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from None
     found = await _detect(text, rules)
+    suspects = await _suspects(text, found, rules)
     await run_in_threadpool(sink.write, new_record("file_scan", user.user_id, user.dept_id, counts_by_type(found), decision))
-    return FileScanResponse(text=text, entities=[_to_api(e) for e in found], warnings=warnings)
+    return FileScanResponse(text=text, entities=[_to_api(e) for e in found], suspects=suspects, warnings=warnings)
 
 
 @app.post("/api/files", response_class=Response,
