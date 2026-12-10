@@ -116,3 +116,40 @@ def test_pdf_export_requires_explicit_reviewed_entities():
 @pytest.mark.real_auth
 def test_preview_requires_auth():
     assert client.get("/api/files/preview/unknown/0").status_code == 401
+
+
+def signed_pdf():
+    from PIL import Image, ImageDraw
+    sig = io.BytesIO()
+    pic = Image.new("RGB", (240, 100), "white")
+    ImageDraw.Draw(pic).line([(10, 80), (60, 20), (110, 80), (160, 20), (220, 70)], fill=(0, 0, 90), width=6)
+    pic.save(sig, format="PNG")
+    with fitz.open() as book:
+        page = book.new_page(width=595, height=842)
+        page.insert_text((60, 500), "DAI DIEN BEN A", fontsize=12)
+        page.insert_image(fitz.Rect(60, 520, 200, 580), stream=sig.getvalue())
+        page.insert_text((60, 640), "(Ky, ghi ro ho ten)", fontsize=10)
+        return book.tobytes()
+
+
+def test_signature_regions_are_suggested_and_flow_into_the_export(monkeypatch):
+    from PIL import Image
+    from app import file_documents
+    # Trang có ảnh phải qua OCR; dùng OCR giả đọc chắc chắn một dòng để trang không bị khóa
+    monkeypatch.setattr(file_documents, "local_ocr", lambda png: [{"text": "Ghi chu", "score": 0.99, "box": [0.1, 0.05, 0.3, 0.07]}])
+    data = signed_pdf()
+    body = post("/api/files/scan", data).json()
+    regions = body["suggested_regions"]
+    assert regions and all(r["kind"] == "signature" and r["page"] == 0 for r in regions)
+    assert any("chữ ký" in w for w in body["warnings"])
+    out = post("/api/files", data, scan_id=body["scan_id"], entities="[]", regions=json.dumps(regions), reviewed_pages="[0]")
+    assert out.status_code == 200
+    with fitz.open(stream=out.content, filetype="pdf") as book:
+        pix = book[0].get_pixmap(matrix=fitz.Matrix(2, 2))
+    image = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+    x0, y0, x1, y1 = regions[0]["box"]
+    assert image.getpixel((int((x0 + x1) / 2 * image.width), int((y0 + y1) / 2 * image.height))) == (0, 0, 0)
+
+
+def test_pdf_without_signature_context_has_no_suggested_regions():
+    assert post("/api/files/scan", pdf()).json()["suggested_regions"] == []

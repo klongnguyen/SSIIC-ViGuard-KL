@@ -166,3 +166,18 @@ def test_honorific_stays_outside_the_name():
     found = detect_with_model(text, model, [Label("HO_TEN", "person name", 0.5)])
     assert [e.text for e in found] == ["Nguyễn Văn An"]
     assert anonymize(text, found).text == "đại diện bởi ông [HO_TEN_1]"
+
+
+@pytest.mark.parametrize("heading", ["ĐẠI DIỆN BÊN A", "Đại diện bên B", "ĐẠI DIỆN CỦA BÊN A", "Người đại diện Bên B",
+                                      "ĐẠI DIỆN PARTY A", "đại diện", "ĐẠI DIỆN BÊN THUÊ"])
+def test_signature_block_headings_are_roles_not_organizations(heading):
+    text = f"Hợp đồng được lập thành hai bản.\n{heading}\nNgười ký tên."
+    model = FakeModel({heading: ("organization", 0.8)})
+    assert detect_with_model(text, model, [Label("TO_CHUC", "organization", 0.5)]) == []
+
+
+def test_representing_a_named_company_is_still_an_organization():
+    text = "Đại diện Công ty Minh Phát ký hợp đồng."
+    model = FakeModel({"Công ty Minh Phát": ("organization", 0.9)})
+    found = detect_with_model(text, model, [Label("TO_CHUC", "organization", 0.5)])
+    assert [e.text for e in found] == ["Công ty Minh Phát"]

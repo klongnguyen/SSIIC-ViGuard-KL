@@ -1,3 +1,5 @@
+> **Lưu ý (10/12/2026):** các tệp `.ipynb` trong thư mục này không còn nằm trong Git (đã gỡ theo yêu cầu, được `.gitignore` bỏ qua); chúng chỉ tồn tại trên máy trưởng nhóm cùng output. Các liên kết tới notebook bên dưới chỉ mở được ở máy đó. Notebook v2 nhúng bản sao mã nguồn tại thời điểm đồng bộ (chưa có W1 liên kết tên gọi ngắn).
+
 # Benchmark trên Colab trong VS Code
 
 **Tài liệu thực Hiền Phát: chuyển sang [ViGuard_HienPhat_Benchmark.ipynb](ViGuard_HienPhat_Benchmark.ipynb) — bản v2, môi trường riêng, mã nhúng, kiểm tra tokenizer/mô hình trước khi đọc dữ liệu.** Xem [hướng dẫn riêng](README_HienPhat.md). Các mục dưới mô tả notebook VL03 cũ, không phải luồng tài liệu thực v2.

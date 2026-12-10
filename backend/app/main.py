@@ -364,6 +364,7 @@ class FileScanResponse(ScanResponse):
     can_export: bool = True
     units: list[dict[str, Any]] = Field(default_factory=list)
     pages: list[dict[str, Any]] = Field(default_factory=list)
+    suggested_regions: list[dict[str, Any]] = Field(default_factory=list, description="S2: vùng nghi là chữ ký (page, box, kind, source, label)")
 
 
 async def _file_form(request: Request) -> tuple[bytes, dict[str, str]]:
@@ -414,7 +415,8 @@ async def scan_file(
                                 file_type=kind, scan_id=scan_id, source_hash=hashlib.sha256(data).hexdigest(),
                                 can_export=kind != "xlsx", units=[dataclasses.asdict(u) for u in document.units],
                                 pages=[{"width": p.width, "height": p.height, "blocked": p.blocked, "ocr_limited": p.ocr_limited}
-                                       for p in document.pages])
+                                       for p in document.pages],
+                                suggested_regions=document.suggested_regions)
     try:
         text, warnings = await run_in_threadpool(read_docx, data)
     except DocxRejected as exc:

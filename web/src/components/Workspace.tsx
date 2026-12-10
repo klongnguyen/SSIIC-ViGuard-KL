@@ -92,7 +92,10 @@ export function Workspace() {
     setText(r.text);
     setEntities(r.entities);
     setWarnings(r.warnings ?? []);
-    if ("file_type" in r) setFileScan(r as FileScanResult);
+    if ("file_type" in r) {
+      setFileScan(r as FileScanResult);
+      setRegions((r as FileScanResult).suggested_regions ?? []);  // vùng chữ ký đề xuất: người duyệt giữ hoặc bỏ
+    }
   }
 
   const chosen = entities.filter((e) => !excluded.has(keyOf(e)));

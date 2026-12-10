@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 import notebook_worker as worker
+from _repo import is_tracked
 
 
 @pytest.fixture
@@ -163,6 +164,8 @@ def test_embedded_notebook_contains_current_source_without_data(tmp_path):
     spec = importlib.util.spec_from_file_location("notebook_builder", repo / "scripts/tao_notebook_thuc_te.py")
     builder = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(builder)
+    if not is_tracked(builder.TARGET):
+        pytest.skip("notebook không nằm trong Git (chạy tại máy trưởng nhóm)")
     notebook = json.loads(builder.TARGET.read_text(encoding="utf-8"))
     source_cell = next(c for c in notebook["cells"] if c["id"] == "v2-source")
     source_tree = ast.parse("".join(source_cell["source"]))

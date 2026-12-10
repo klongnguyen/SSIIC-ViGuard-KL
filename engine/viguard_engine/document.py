@@ -38,6 +38,7 @@ class Page:
     height: int
     blocked: bool = False
     ocr_limited: bool = False
+    image_boxes: list[list[float]] = field(default_factory=list)  # ảnh nhúng trong PDF (tọa độ chuẩn hóa), cho S2
 
 
 @dataclass
@@ -47,6 +48,7 @@ class Document:
     units: list[Unit] = field(default_factory=list)
     pages: list[Page] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    suggested_regions: list[dict] = field(default_factory=list)  # S2: vùng chữ ký đề xuất để người duyệt xem
 
     def add(self, value: str, **kwargs) -> None:
         value = unicodedata.normalize("NFC", value)
@@ -109,14 +111,14 @@ def read_document(data: bytes, kind: str, ocr=None) -> Document:
     doc = Document(kind)
     total_pixels = 0
 
-    def add_page(image, lines, needs_ocr):
+    def add_page(image, lines, needs_ocr, image_boxes=()):
         nonlocal total_pixels
         width, height = image.size
         total_pixels += width * height
         if width * height > MAX_PIXELS or total_pixels > MAX_TOTAL_PIXELS:
             raise DocumentRejected("Tổng kích thước trang ảnh vượt giới hạn; hãy chia tệp.")
         index = len(doc.pages)
-        page = Page(image_bytes(image), width, height)
+        page = Page(image_bytes(image), width, height, image_boxes=[list(b) for b in image_boxes])
         doc.pages.append(page)
         if sum(len(p.png) for p in doc.pages) > MAX_MEMORY:
             raise DocumentRejected("Ảnh xem trước vượt giới hạn bộ nhớ; hãy chia tệp.")
@@ -186,13 +188,40 @@ def read_document(data: bytes, kind: str, ocr=None) -> Document:
                                        min(1, bounds.x1 / rect.width), min(1, bounds.y1 / rect.height)]
                                 lines.append((value, box))
                     bad_text = any("\ufffd" in t or "\x00" in t for t, _ in lines)
-                    add_page(image, lines, has_images or not lines or bad_text)
+                    image_boxes = []
+                    try:
+                        for info in page.get_image_info():
+                            bounds = fitz.Rect(info["bbox"]) * page.rotation_matrix
+                            bounds &= rect
+                            if not bounds.is_empty:
+                                image_boxes.append([max(0, bounds.x0 / rect.width), max(0, bounds.y0 / rect.height),
+                                                    min(1, bounds.x1 / rect.width), min(1, bounds.y1 / rect.height)])
+                    except Exception:  # vị trí ảnh chỉ để đề xuất vùng ký; lỗi không làm hỏng việc quét
+                        image_boxes = []
+                    add_page(image, lines, has_images or not lines or bad_text, image_boxes)
     except DocumentRejected:
         raise
     except Exception:
         raise DocumentRejected("Không đọc được PDF/ảnh; không xuất bản che thiếu.") from None
     doc.warnings.append("PDF xuất là bản ảnh: mất chọn/tìm chữ và hiệu lực chữ ký số. Vùng PII được che cả dòng.")
+    try:  # S2: vùng nghi là chữ ký, chỉ đề xuất; lỗi phân tích không làm hỏng việc quét
+        from .signature import suggest_signature_regions
+        doc.suggested_regions = [r for r in suggest_signature_regions(doc) if _safe_box(r["box"])]
+    except Exception:
+        doc.suggested_regions = []
+    if doc.suggested_regions:
+        pages = sorted({r["page"] + 1 for r in doc.suggested_regions})
+        doc.warnings.append(f"Nghi có chữ ký ở trang {', '.join(map(str, pages))}: đã đề xuất {len(doc.suggested_regions)} "
+                            "vùng che (nhãn 'Chữ ký (đề xuất)'). Hãy xem từng trang, giữ hoặc bỏ vùng trước khi xuất.")
     return doc
+
+
+def _safe_box(box) -> bool:
+    try:
+        valid_box(box)
+        return True
+    except DocumentRejected:
+        return False
 
 
 def mask_document(doc: Document, entities: list[Entity], regions: list[dict], reviewed_pages: list[int]) -> bytes:
