@@ -5,6 +5,17 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 10/12/2026: W2 nhận diện họ tên tiếng Việt viết không dấu
+
+- **Vấn đề:** văn bản bỏ dấu là điểm yếu của lần đo 1 (F2 0,672, che kín 75% so với 90,2%); mô hình đa ngôn ngữ nhận tên có dấu tốt hơn nhiều tên bỏ dấu.
+- **Sửa:** thêm `engine/viguard_engine/names_unaccented.py` (`detect_unaccented_names`), gọi trong `detect()` trước bước giải quyết chồng lấn. Cấu trúc HỌ + (đệm)* + TÊN, toàn chữ ASCII: họ không nhập nhằng (Nguyen, Tran, Pham, Hoang, Huynh, Phan, Bui, Dang, Duong, Truong, Luong, Trinh, Quach, Nghiem) bắt ở mọi nơi; họ trùng từ thường (Le, Do, Ho, Mai, Ly, Ha, Cao...) chỉ bắt khi có danh xưng/nhãn trường đứng ngay trước ("ong", "Ho ten:", "Nguoi dai dien", "Mr"...). Sau họ là các tên đệm quen thuộc rồi đúng một từ làm tên (từ cuối nếu là đệm kiêm tên gọi như Minh, Thanh, Nam; Van/Thi/Huu... không đứng cuối); chức danh/nhãn trường (Giam, Ngay, Email...) không tính là tên; chuỗi cùng kiểu chữ (Title Case hoặc IN HOA); bỏ qua chuỗi sau "Duong/Pho/Street...", sau số nhà ("12 Tran Hung Dao") và "Duong Nguyen Hue". Danh sách họ/đệm tự viết từ hiểu biết chung, không chép từ nguồn có bản quyền. Nguồn thực thể `dictionary`, điểm 0,7; không đổi hợp đồng dữ liệu.
+- **Công tắc đối chứng:** `policy["unaccented_names"]` mặc định bật; `False` để đo ablation (như `link_names`). Chạy lại VL03 mặc định bật cả W1, W2 nên ra số khác lần đo 1; tái lập số chính thức cần tắt cả hai.
+- **Liên kết W1:** tên không dấu bắt được trở thành nguồn cho W1 ("Ong Nguyen Van An ... anh An" → cả hai chỗ).
+- **Kiểm chứng:** `engine/tests/test_names_unaccented.py` 32 test dữ liệu giả (ca dương gồm IN HOA, đệm kiêm tên, họ nhập nhằng có/không ngữ cảnh, hai tên liền nhau; ca không bắt: chỉ họ/đệm, viết thường, trộn kiểu chữ, chức danh, tên đường, số nhà, có dấu; công tắc; `exclude`; W1). Engine **271 qua/1 bỏ qua**.
+- **Kiểm tra hồi quy một lần trên VL03, không chỉnh luật theo kết quả:** chạy không mô hình trên 12 văn bản (có `eval/chinh_sach.json`): W2 thêm 5 thực thể (`Nguyen Huu Loc`, `Phan Thanh`, `PHAM VAN HIEU`, `Pham Thi Thu Trang`, `Ho Quang`), cả 5 chồng lên nhãn `HO_TEN` của đáp án, không có thực thể nào ngoài đáp án. Đây chỉ là kiểm tra hồi quy, chưa phải đo hiệu quả (cần tập phát triển/kiểm thử khóa), chưa đo trên mô hình thật. Chưa dùng số này làm bằng chứng cải tiến.
+- **Giới hạn:** chưa bắt tên không dấu nằm sau họ hiếm (ngoài danh sách), tên một chữ trơ trọi không danh xưng, tên có họ trùng từ thường nhưng không ngữ cảnh; tên đường không đi kèm "Duong/Pho"/số nhà vẫn có thể bị bắt nhầm (che thừa). Địa chỉ viết không dấu chưa được xử lý ở bước này.
+- Commit/push theo yêu cầu của trưởng nhóm (xem Git). Chưa đo hiệu quả trên tập kiểm thử khóa.
+
 ## 10/12/2026: Script chuyển comment Word thành nhãn `.labels.json`
 
 - Trưởng nhóm chốt gán nhãn bằng **comment Word** và yêu cầu viết script. Thêm `eval/comment_sang_nhan.py` và `eval/test_comment_sang_nhan.py`; thêm test vào `scripts/kiem_thu.sh`.

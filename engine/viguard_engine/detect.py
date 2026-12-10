@@ -20,6 +20,7 @@ from .labeled_ids import detect_labeled_ids
 from .org import detect_company_names
 from .coref import link_short_names
 from .custom import detect_keywords, detect_regex_rules
+from .names_unaccented import detect_unaccented_names
 from .entities import Entity, EntitySource
 from . import validators as v
 
@@ -212,7 +213,8 @@ def detect(text: str, policy: dict[str, Any] | None = None, model: Any | None = 
          "regex": [{"code": "MA_DU_AN", "pattern": "PH-\d{4}-\d{3}"}],                 # D1, chạy bằng RE2
          "keywords": [{"code": "MA_DU_AN", "terms": ["Phượng Hoàng"], "fold": True}],     # D2, luôn bắt
          "exclude": ["Tên công ty mình"],
-         "link_names": True}                                                              # W1, mặc định bật
+         "link_names": True,                                                              # W1, mặc định bật
+         "unaccented_names": True}                                                        # W2, mặc định bật
     Nhãn regex và từ khóa chạy cả khi không có mô hình.
     model: mô hình NER theo giao diện ner.NerModel (ví dụ ner.GlinerModel). None thì chỉ chạy regex.
     """
@@ -222,6 +224,9 @@ def detect(text: str, policy: dict[str, Any] | None = None, model: Any | None = 
     # thắng các mảnh mô hình bắt được và không phụ thuộc điểm của mô hình
     entities = (_detect_regex(text) + detect_labeled_ids(text) + detect_labeled_addresses(text)
                 + detect_company_names(text))
+    if policy.get("unaccented_names", True):
+        # W2: "Nguyen Van An", "TRAN THI HOA" (họ tên bỏ dấu). Tắt bằng policy {"unaccented_names": False} để đối chứng.
+        entities += detect_unaccented_names(text)
     if policy.get("regex"):
         entities += detect_regex_rules(text, policy["regex"])
     if policy.get("keywords"):
