@@ -80,3 +80,10 @@ Ca tự động dùng dữ liệu giả ở `engine/tests/test_documents.py` và
 Kiểm tra render/pixel, trang xoay, metadata/đính kèm bị bỏ, nguồn/chính sách/chủ phiên, danh sách vùng lỗi, XML/macro và E1 không xuất.
 Một ảnh tiếng Việt tự sinh đã chạy Paddle thật: đọc đúng số điện thoại, mất một số dấu; không dùng mẫu này để báo độ chính xác tổng quát.
 Chưa đánh giá trên tài liệu thực hoặc holdout. Benchmark/GLiNER và số liệu VL03 không thay đổi.
+
+
+## Chữ ký và ảnh trong khối ký (10/12/2026)
+
+- **Word:** ảnh nằm trong khối chữ ký (gần dòng "ĐẠI DIỆN BÊN A", "(Ký, ghi rõ họ tên)", "Ký tên, đóng dấu"...) được thay bằng khối đặc khi xuất; ảnh gốc bị xóa khỏi tệp. Hình ở chỗ khác chỉ được cảnh báo để tự kiểm tra.
+- **PDF/ảnh quét:** hệ thống đề xuất vùng chữ ký (tô xanh) quanh các dòng điểm neo. Bạn giữ, bỏ hoặc vẽ thêm vùng rồi duyệt từng trang; không có vùng nào tự che khi chưa duyệt.
+- Phát hiện dựa trên chữ đi kèm và vết mực, không phải mô hình nhìn ảnh; chữ ký không có dòng chú thích gần đó có thể bị sót. Con dấu chưa được xử lý riêng.

@@ -39,7 +39,7 @@ export function DocumentPreview({ scan, chosen, regions, reviewed, onRegions, on
       <button type="button" className={button} disabled={page + 1 === scan.pages.length} onClick={() => setPage(page + 1)}>Trang sau</button>
       <button type="button" className={button} onClick={() => onRegions([...regions.filter((r) => r.page !== page), { page, box: [0, 0, 1, 1] }])}>Che kín cả trang</button>
     </div>
-    <p className="text-sm text-slate-600">Kéo trên ảnh để thêm vùng che. Vùng đỏ là nội dung được chọn; hệ thống che cả dòng chứa PII.</p>
+    <p className="text-sm text-slate-600">Kéo trên ảnh để thêm vùng che. Vùng đỏ là nội dung được chọn; hệ thống che cả dòng chứa PII. Vùng xanh là chữ ký do hệ thống đề xuất: bỏ vùng nếu không phải chữ ký, vẽ thêm nếu còn sót.</p>
     {scan.pages[page].blocked && <p className="rounded bg-amber-50 p-2 text-sm text-amber-900">Trang chưa đọc đầy đủ. Chỉ có thể xuất khi chọn che kín cả trang hoặc quét lại sau khi cấu hình OCR.</p>}
     {scan.pages[page].ocr_limited && <p className="rounded bg-amber-50 p-2 text-sm text-amber-900">OCR chưa đọc đủ dấu tiếng Việt. Hãy đọc ảnh gốc và vẽ thêm vùng che, đặc biệt với họ tên/địa chỉ. Điểm OCR cao không bảo đảm nội dung đã được đọc đúng.</p>}
     {error && <p className="text-rose-800">{error}</p>}
@@ -57,13 +57,15 @@ export function DocumentPreview({ scan, chosen, regions, reviewed, onRegions, on
           }
           start.current = null; setDrag(null);
         }}>
-        {[...automatic.map((u) => u.box!), ...regions.filter((r) => r.page === page).map((r) => r.box), ...(drag ? [drag] : [])]
-          .map(([x0, y0, x1, y1], i) => <rect key={i} x={x0} y={y0} width={x1 - x0} height={y1 - y0}
-            fill="rgba(225,29,72,.35)" stroke="#be123c" strokeWidth="0.002" />)}
+        {[...automatic.map((u) => ({ box: u.box!, signature: false })),
+          ...regions.filter((r) => r.page === page).map((r) => ({ box: r.box, signature: r.kind === "signature" })),
+          ...(drag ? [{ box: drag, signature: false }] : [])]
+          .map(({ box: [x0, y0, x1, y1], signature }, i) => <rect key={i} x={x0} y={y0} width={x1 - x0} height={y1 - y0}
+            fill={signature ? "rgba(37,99,235,.35)" : "rgba(225,29,72,.35)"} stroke={signature ? "#1d4ed8" : "#be123c"} strokeWidth="0.002" />)}
       </svg>
     </div>}
     <div className="flex flex-wrap gap-2">{regions.map((r, i) => r.page === page && <button key={i} type="button" className={button}
-      onClick={() => onRegions(regions.filter((_, n) => n !== i))}>Bỏ vùng tự chọn {i + 1}</button>)}</div>
+      onClick={() => onRegions(regions.filter((_, n) => n !== i))}>{r.kind === "signature" ? `Bỏ vùng chữ ký đề xuất ${i + 1}` : `Bỏ vùng tự chọn ${i + 1}`}</button>)}</div>
     <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={reviewed.has(page)} disabled={!url}
       onChange={(e) => { const next = new Set(reviewed); if (e.target.checked) next.add(page); else next.delete(page); onReviewed(next); }} />
       Tôi đã đọc ảnh gốc, kiểm tra vùng che và tự bổ sung chỗ OCR bỏ sót ({reviewed.size}/{scan.pages.length} trang đã duyệt).

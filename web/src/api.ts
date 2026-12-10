@@ -14,7 +14,8 @@ export type Entity = {
 export type User = { id: string; username: string; role: string; dept_id: string | null };
 export type Session = { token: string; user: User; expiresAt: number };
 export type ScanResult = { text: string; entities: Entity[]; warnings?: string[] };
-export type Region = { page: number; box: [number, number, number, number] };
+// kind/source/label chỉ có ở vùng do hệ thống đề xuất (S2: "signature"); máy chủ chỉ dùng page và box khi xuất
+export type Region = { page: number; box: [number, number, number, number]; kind?: string; source?: string; label?: string };
 export type FileUnit = { start: number; end: number; text: string; page: number | null; box: Region["box"] | null; location: string | null };
 export type FileScanResult = ScanResult & {
   file_type: "docx" | "pdf" | "png" | "jpeg" | "xlsx";
@@ -22,6 +23,7 @@ export type FileScanResult = ScanResult & {
   can_export: boolean;
   units: FileUnit[];
   pages: { width: number; height: number; blocked: boolean; ocr_limited?: boolean }[];
+  suggested_regions?: Region[];
 };
 export type Mode = "reversible" | "redact";
 

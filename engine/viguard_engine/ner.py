@@ -231,7 +231,7 @@ def _extend_addresses(text: str, entities: list[Entity]) -> list[Entity]:
 _GENERIC_TERMS = frozenset({
     "hai bên", "các bên", "mỗi bên", "bên a", "bên b", "bên c", "bên mua", "bên bán", "bên thuê",
     "bên cho thuê", "bên giao", "bên nhận", "công ty", "khách hàng", "người lao động",
-    "người sử dụng lao động", "ngân hàng", "đối tác", "nhà cung cấp",
+    "người sử dụng lao động", "ngân hàng", "đối tác", "nhà cung cấp", "đại diện", "người đại diện",
 })
 # Danh xưng đứng trước họ tên: giữ lại ngoài mã để công cụ AI vẫn xưng hô đúng ("ông [HO_TEN_1]")
 _HONORIFIC = re.compile(r"(?:ông|bà|anh|chị|cô|chú|em|bác|Mr\.?|Mrs\.?|Ms\.?)\s+", re.IGNORECASE)
@@ -262,11 +262,25 @@ _PUBLIC_BODY = re.compile(
 )
 
 
+# "ĐẠI DIỆN BÊN A", "Người đại diện của Bên B": tiêu đề khối ký, chỉ là vai trò (chạy thử một hợp đồng: bị bắt là tổ chức)
+_REPRESENTATIVE = re.compile(r"(?:người\s+)?đại\s+diện(?:\s+(?:của|cho))?\s+")
+
+
+def _is_role(phrase: str) -> bool:
+    if phrase in _GENERIC_TERMS or _ROLE.fullmatch(phrase):
+        return True
+    m = _REPRESENTATIVE.match(phrase)
+    if m is None:
+        return False
+    rest = phrase[m.end():]
+    return rest in _GENERIC_TERMS or bool(_ROLE.fullmatch(rest))
+
+
 def _clean(text: str, start: int, end: int, code: str) -> tuple[int, int] | None:
     if code == "HO_TEN" and (m := _HONORIFIC.match(text, start)) and m.end() < end:
         start = m.end()
     phrase = " ".join(text[start:end].split()).casefold()
-    if phrase in _GENERIC_TERMS or _ROLE.fullmatch(phrase):
+    if _is_role(phrase):
         return None
     if code == "TO_CHUC" and _PUBLIC_BODY.match(phrase):
         return None

@@ -6,6 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from _repo import is_tracked
 from benchmark_session import collect, configuration_functions, create_session, load_predictions
 from benchmark_stats import (align_records, by_type, compare_family, counts, diagnostics, holm,
                              paired_comparison, scores, summarize)
@@ -141,7 +142,10 @@ def test_collect_checkpoints_survive_and_cannot_overwrite(tmp_path):
 
 
 def test_notebook_cells_are_valid_python():
-    nb = json.loads((Path(__file__).parent / "notebooks" / "ViGuard_Benchmark_Colab.ipynb").read_text(encoding="utf-8"))
+    path = Path(__file__).parent / "notebooks" / "ViGuard_Benchmark_Colab.ipynb"
+    if not is_tracked(path):
+        pytest.skip("notebook không nằm trong Git (chạy tại máy trưởng nhóm)")
+    nb = json.loads(path.read_text(encoding="utf-8"))
     assert nb["nbformat"] == 4
     for cell in nb["cells"]:
         if cell["cell_type"] == "code":

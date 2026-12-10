@@ -32,6 +32,8 @@ venv/
 .mypy_cache/
 .ruff_cache/
 .ipynb_checkpoints/
+# Notebook chạy tại máy trưởng nhóm, có output riêng: không đưa lên Git (gỡ khỏi Git 10/12/2026)
+eval/notebooks/*.ipynb
 eval/runs/
 dist/
 build/

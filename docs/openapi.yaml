@@ -132,6 +132,19 @@ paths:
                             height: { type: integer }
                             blocked: { type: boolean }
                             ocr_limited: { type: boolean }
+                      suggested_regions:
+                        type: array
+                        description: >-
+                          S2 (PDF/ảnh): vùng nghi là chữ ký, chỉ là đề xuất để người duyệt giữ hoặc bỏ.
+                          Gửi lại trong trường regions (chỉ page và box được dùng) nếu giữ.
+                        items:
+                          type: object
+                          properties:
+                            page: { type: integer }
+                            box: { type: array, items: { type: number }, minItems: 4, maxItems: 4 }
+                            kind: { type: string, enum: [signature] }
+                            source: { type: string, enum: [image, ink] }
+                            label: { type: string }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { description: policy_id không thuộc phòng mình }
         "411": { description: Thiếu Content-Length }

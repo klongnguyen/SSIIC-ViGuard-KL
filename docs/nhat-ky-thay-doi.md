@@ -5,12 +5,64 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 10/12/2026: Script chuyển comment Word thành nhãn `.labels.json`
+
+- Trưởng nhóm chốt gán nhãn bằng **comment Word** và yêu cầu viết script. Thêm `eval/comment_sang_nhan.py` và `eval/test_comment_sang_nhan.py`; thêm test vào `scripts/kiem_thu.sh`.
+- **Cách hoạt động:** đọc `comments.xml`, coi comment có nội dung đúng một trong 14 mã nhãn là comment nhãn; bỏ chúng khỏi gói rồi trích chữ bằng `viguard_engine.docx_mask._Doc` (cùng bộ trích `read_docx` của notebook), nên chữ trùng chữ của tệp gốc chưa gán. Vùng bôi đen (`commentRangeStart/End`) đổi thành `start`, `end` theo vị trí các nút chữ; bỏ qua mã trường (`instrText`); cắt khoảng trắng đầu/cuối. Ghi `{id}.labels.json` gồm `id`, `text_sha256`, `reviewed`, `entities`. `--manifest` (từ `input_manifest.json` của notebook) ghép tệp với ID `R001...` bằng hash chữ; không khớp thì không ghi. `--am-tinh` khai tài liệu không có thực thể; tài liệu không có comment mà không khai thì bỏ qua (thiếu nhãn khác với âm tính). Mặc định `reviewed=false`, `--da-duyet` để ghi true.
+- **Lỗi (không ghi nhãn):** comment không phải mã nhãn, vùng bôi đen vắt qua nhiều đoạn/ô, comment không bôi đen chữ nào, chỉ có khoảng trắng, hai nhãn chồng nhau, chữ có dấu bị tách giữa các run, chữ không khớp manifest. **Cảnh báo:** vùng bôi đen đầu/cuối là dấu câu, hai comment trùng một vùng, giá trị đã gán còn xuất hiện chỗ khác chưa có nhãn (giá trị được che bớt khi in).
+- **Kiểm chứng:** 9 test trên tệp `.docx` giả dựng trong test, gồm đọc lại bằng `reviewed_gold` thật của `notebook_worker.py`; eval 47 qua/3 bỏ qua (chạy với `PYTHONUTF8=1`). Thử hai đột biến (không bỏ comment nhãn; không bỏ qua `instrText`): test bắt được cả hai. Chạy CLI trên 3 tệp giả cho kết quả đúng.
+- **Lưu ý:** `test_real_input_loader.py` hai test lỗi `UnicodeDecodeError` cp1258 khi chạy không có `PYTHONUTF8=1` trên Windows (có sẵn từ trước, không do thay đổi này, chưa sửa). Chưa thử với Word thật; cấu trúc comment do Word ghi dựa theo chuẩn OOXML, nên nên thử trên 1–2 tệp thật của trưởng nhóm khi gán thử. Chỉ nhận `.docx`. Không đọc tài liệu thực, không chạy mô hình, không commit/push.
+
+## 10/12/2026: Bản hướng dẫn gán nhãn ngắn cho nhóm
+
+- Theo yêu cầu "kế hoạch và cách gán nhãn bằng file md ngắn gọn để team đọc được", thêm `docs/gan-nhan-cho-nhom.md` (một trang): 5 điều không được làm, cách gán bằng comment Word, bảng 14 mã nhãn, sổ ca khó, danh sách tự kiểm, lịch đề xuất. Trỏ về `ke-hoach-gan-nhan.md` (bản đầy đủ) và `eval/HUONG-DAN-GAN-NHAN.md`.
+- Còn đánh dấu [CHỜ CHỐT]: tỉ lệ chia tập, cách đánh dấu, người gán thứ hai; script chuyển comment sang nhãn chưa viết. Không đọc tài liệu thực, không commit/push.
+
+## 10/12/2026: Kế hoạch gán nhãn tập tài liệu tự thu thập
+
+- Trưởng nhóm hỏi cách gán nhãn tài liệu Word (comment tại chỗ hay đánh số rồi liệt kê cuối) và có phải gán cả 30 tài liệu thu thập được không. Đã trả lời bằng danh sách 14 mã nhãn từ `eval/HUONG-DAN-GAN-NHAN.md`, rồi viết `docs/ke-hoach-gan-nhan.md` theo yêu cầu.
+- Nội dung chính: gán đủ cả 30 nhưng **chia phát triển/kiểm thử khóa theo nhóm nguồn trước khi xem dự đoán** (phương án A 10/20 đề xuất, B 15/15, C 8/22); đánh dấu bằng comment Word (đề xuất), kèm cách khác; quy trình 9 bước, người thứ hai gán độc lập 20–30%, sổ ca khó, danh sách kiểm, lịch 10–23/12, rủi ro, tiêu chí hoàn thành.
+- Quan sát khi soạn: repo **chưa có** công cụ chuyển comment Word hay danh sách đánh số sang `.labels.json`; bộ chấm chỉ nhận `.labels.json` có `text_sha256` khớp văn bản trích (`eval/notebook_worker.py`, `reviewed_gold`). Kế hoạch ghi 3 công cụ cần viết (`chia_tap.py`, `comment_sang_nhan.py`, `kiem_tra_nhan.py`), **chưa viết**.
+- Chỉ đọc tài liệu trong repo; không đọc tài liệu thực/nhãn thực, không chạy mô hình, không commit/push. Còn chờ trưởng nhóm chốt phương án chia tập, cách đánh dấu, người gán thứ hai và số tài liệu thực tế.
+
+## 10/12/2026: Triển khai Docker có W1 để trưởng nhóm test trực tiếp
+
+- Theo yêu cầu "triển khai docker để test trực tiếp": bật Docker Desktop (đang tắt), build lại **chỉ image api** bằng cả hai file compose (`docker-compose.yml` + `docker-compose.ocr.yml`, giữ cấu hình OCR) rồi `up -d api`. Image web và container db/volume/tài khoản cũ giữ nguyên, không tạo/đổi mật khẩu. Build exit 0.
+- Kiểm tra sau triển khai: api `healthy`, `/health` = `status ok, model gliner_multi-v2.1, db ok`. Trong container, `detect()` với câu giả ra `Trần Minh Khoa` và `Khoa` (nguồn `dictionary`), nghĩa là W1 đã nằm trong image. Giao diện `http://127.0.0.1:8080`, API `http://127.0.0.1:8000`.
+- Chưa chạy GLiNER thật trên câu giả qua giao diện (trưởng nhóm tự thử), chưa đo hiệu quả W1, không đọc tài liệu thực, không commit/push.
+
+## 10/12/2026: Gỡ 3 notebook khỏi Git
+
+- Trưởng nhóm: "không cần commit notebook", yêu cầu gỡ 3 notebook khỏi Git. `git rm --cached` cho `ViGuard_Benchmark_Colab.ipynb`, `ViGuard_HienPhat_Benchmark.ipynb`, `ViGuard_HienPhat_ThucTe.ipynb`; **tệp và output của trưởng nhóm vẫn nguyên trên máy** (kiểm tra 3 tệp còn). Thêm `eval/notebooks/*.ipynb` vào `.gitignore`. Thay đổi mới ở trạng thái đã đưa vào chỉ mục (staged), **chưa commit/push**; bản trên `origin` còn các notebook cũ cho đến khi trưởng nhóm yêu cầu commit.
+- Hệ quả: `test_embedded_notebook_contains_current_source_without_data` (notebook nhúng hash `detect.py`) và `test_notebook_cells_are_valid_python` chỉ còn ý nghĩa khi notebook nằm trong Git. Thêm `eval/_repo.py` (`is_tracked`) và cho hai test tự bỏ qua khi notebook không được Git theo dõi (hoặc không có tệp, như trên CI). Eval **38 qua/3 bỏ qua**.
+- Các liên kết tới notebook trong `docs/tien-do.md`, `docs/kiem-dinh-thong-ke.md` và `eval/notebooks/README*.md` giờ trỏ tới tệp không có trong repo; nội dung giữ nguyên, chỉ thêm ghi chú ở `eval/notebooks/README.md`. `scripts/tao_notebook_thuc_te.py`, `scripts/dong_bo_notebook_thuc_te.ps1`, `scripts/dong_goi_colab.py` vẫn dùng tệp cục bộ.
+- Không đồng bộ notebook với W1: notebook v2 vẫn nhúng `detect.py` cũ (không có W1), nên kết quả Colab/notebook chạy từ nay phản ánh mã **trước** W1 cho đến khi trưởng nhóm chủ động đồng bộ.
+
+## 10/12/2026: W1 liên kết tên gọi ngắn với họ tên đầy đủ
+
+- **Vấn đề:** phân tích lỗi VL03 (`docs/ket-qua-danh-gia.md`, mục 4) cho thấy 11/11 họ tên bị sót là tên gọi một chữ khi nhắc lại ("chị Mai", "anh Khoa", "Ông Vinh báo cáo", "Ms Mitchell"); mọi họ tên đầy đủ đều đã được che.
+- **Sửa:** thêm `engine/viguard_engine/coref.py` (`link_short_names`) và gọi ở cuối `detect()` sau khi đã giải quyết chồng lấn và áp danh sách loại trừ. Với mỗi `HO_TEN` từ hai từ trở lên, lấy một hoặc hai từ cuối làm tên gọi; thêm thực thể `HO_TEN` cho `danh xưng + tên gọi` (anh, chị, ông, bà, cô, chú, bác, em, cậu, dì, Mr, Mrs, Ms, Miss, Dr) chỉ phủ phần tên. Điều kiện chặt: bắt buộc có danh xưng đứng trước, chữ cái đầu tên viết hoa, khớp nguyên từ, không đè thực thể sẵn có, tên gọi áp danh sách `exclude`. Nguồn thực thể `dictionary` (đã có trong hợp đồng), không đổi `entities.py`/openapi/web. Tối đa 500 họ tên nguồn mỗi tài liệu.
+- **Công tắc đối chứng:** `policy["link_names"]` mặc định bật; đặt `False` để đo ablation. **Lưu ý:** `eval/chay_danh_gia.py` và `eval/benchmark_session.py` gọi `detect()` nên chạy lại VL03 sẽ ra số khác lần đo 1; muốn tái lập đúng số chính thức phải đặt `link_names=False`. Số chính thức VL03 giữ nguyên, không thay.
+- **Lỗi tìm thấy khi viết test:** lần đầu `MAX_NAMES` cắt danh sách đã xếp theo độ dài giảm dần nên các tên một từ bị cắt hết khi có nhiều tên. Đổi thành giới hạn theo số người (`MAX_PERSONS`) và giữ mọi dạng tên gọi.
+- **Kiểm chứng:** `engine/tests/test_coref.py` 18 test bằng dữ liệu giả (ca dương, ca không bắt: thiếu danh xưng/viết thường/khớp một phần/danh xưng nằm trong từ/xuống dòng, từ thường trùng tên, không đè thực thể, NBSP và "Ms.", 500 tên dưới 2 giây, tích hợp `detect()`, tắt công tắc, `exclude`, NFD). Engine **204 qua/1 bỏ qua** (trước 186), backend **100 qua/3 bỏ qua**.
+- **Lỗi test notebook đã xử lý** theo yêu cầu gỡ notebook khỏi Git (mục ngay bên dưới).
+- **Chưa làm:** chưa đo hiệu quả (cần tập phát triển/kiểm thử khóa), chưa W2/W3/P. Không đọc tài liệu thực/holdout, không commit/push.
+
+## 10/12/2026: Kế hoạch cải tiến không đụng tới trọng số mô hình
+
+- Trưởng nhóm chọn làm trước ba cải tiến không đụng trọng số và phương án #2 (chính sách học từ ví dụ). Đã lập `docs/ke-hoach-cai-tien-khong-dung-trong-so.md`: W1 liên kết tên gọi ngắn, W2 họ tên không dấu, W3 tự chọn tên nhãn GLiNER, P chính sách từ ví dụ (P1–P4), cùng cách đo, lịch và rủi ro.
+- Căn cứ lỗi lấy từ mục 4 của `docs/ket-qua-danh-gia.md`; ngưỡng mô hình không chỉnh vì F2 đã phẳng trong khoảng 0,30–0,50.
+- **Chỉ là kế hoạch:** chưa viết mã, chưa chạy đo, chưa thay số VL03, chưa tăng tiến độ VL/CK. Không đọc tài liệu thực/holdout. Trưởng nhóm đang tự thu thập tài liệu; yêu cầu gán đủ nhãn, chia tập phát triển/kiểm thử trước khi chỉnh luật.
+- Không commit/push.
+
 ## 10/12/2026: Đổi mã đề tài DT-17 thành DT36
 
 - Trưởng nhóm yêu cầu đổi mã đề tài trên toàn bộ tài liệu. Đã thay trong `README.md`, `.gitignore`, `docs/bao-cao/README.md`, `docs/phuong-an-huong-a.md` và nhật ký này; trong XML/metadata của 4 tệp `.docx` (báo cáo v2, báo cáo đề xuất, đề cương, tổng quan nghiên cứu), `ViGuard_CongNghe_ThuVien_MoHinh.docx` và hai tệp `.dc.html` của tờ giới thiệu (ngoài repo).
 - Đổi tên tệp: `BaoCao_DeXuat_ViGuard_DT36.docx`, `DeCuong_NghienCuu_ViGuard_DT36.docx`, `DeCuong_ChiTiet_ViGuard_DT36.pdf` (trong `docs/bao-cao/`), `BaoCao_DeXuat_DeTai_DT36_HUIT_SSIIC_2026_v2.docx` (ngoài repo). Đề cương PDF chỉ sửa đúng dòng "Mã đề tài" trên trang 1, không xuất lại từ Word; đã kiểm tra trích xuất văn bản và hình trang 1. Tờ giới thiệu PDF không chứa mã cũ.
 - Không sửa notebook (chuỗi khớp là base64 ngẫu nhiên), không đụng dữ liệu thực, `eval/data` hay kết quả benchmark. Các trang đã đăng trên claude.ai (tờ giới thiệu) vẫn hiện DT-17 cho đến khi đăng lại.
-- Kiểm chứng: quét lại không còn `DT-17`/`DT17` trong tệp văn bản và XML của .docx; các .docx sửa đều mở được bằng python-docx. Chưa commit.
+- Kiểm chứng: quét lại không còn `DT-17`/`DT17` trong tệp văn bản và XML của .docx; các .docx sửa đều mở được bằng python-docx.
+- Git theo yêu cầu: commit `cb18e57` (chỉ tệp liên quan, không đưa ba notebook có output) và push lên `origin/fix/docx-hop-chu-trung` (`8d97027..cb18e57`) thành công. Không đụng trang claude.ai theo chỉ định.
+- Tạo PR vào `dev`: máy không có `gh` CLI (Bash và PowerShell) nên chưa tạo được; đã đưa link compare `dev...fix/docx-hop-chu-trung` và nội dung gợi ý để trưởng nhóm tự mở. Nhánh hơn `origin/dev` 9 commit; PR #16 có thể đã mở từ nhánh này. Chưa có xác nhận PR đã được mở hoặc gộp.
 
 ## 10/12/2026: Sửa CI thiếu thư viện kiểm thử bảng và biểu đồ
 

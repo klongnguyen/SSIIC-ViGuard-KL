@@ -18,6 +18,7 @@ from typing import Any, Callable
 from .address import detect_labeled_addresses
 from .labeled_ids import detect_labeled_ids
 from .org import detect_company_names
+from .coref import link_short_names
 from .custom import detect_keywords, detect_regex_rules
 from .entities import Entity, EntitySource
 from . import validators as v
@@ -210,7 +211,8 @@ def detect(text: str, policy: dict[str, Any] | None = None, model: Any | None = 
         {"labels": [{"code": "MA_DU_AN", "prompt": "project code", "threshold": 0.5}],   # mô hình
          "regex": [{"code": "MA_DU_AN", "pattern": "PH-\d{4}-\d{3}"}],                 # D1, chạy bằng RE2
          "keywords": [{"code": "MA_DU_AN", "terms": ["Phượng Hoàng"], "fold": True}],     # D2, luôn bắt
-         "exclude": ["Tên công ty mình"]}
+         "exclude": ["Tên công ty mình"],
+         "link_names": True}                                                              # W1, mặc định bật
     Nhãn regex và từ khóa chạy cả khi không có mô hình.
     model: mô hình NER theo giao diện ner.NerModel (ví dụ ner.GlinerModel). None thì chỉ chạy regex.
     """
@@ -228,5 +230,9 @@ def detect(text: str, policy: dict[str, Any] | None = None, model: Any | None = 
         from .ner import detect_with_model, labels_from_policy
 
         entities += detect_with_model(text, model, labels_from_policy(policy))
-    entities = _drop_excluded(entities, policy.get("exclude") or [])
-    return _resolve_overlaps(text, entities)
+    exclude = policy.get("exclude") or []
+    resolved = _resolve_overlaps(text, _drop_excluded(entities, exclude))
+    if policy.get("link_names", True):
+        # W1: "anh Khoa" sau khi tài liệu đã có "Trần Minh Khoa". Tắt bằng policy {"link_names": False} khi cần đo đối chứng.
+        resolved = sorted(resolved + _drop_excluded(link_short_names(text, resolved), exclude), key=lambda e: e.start)
+    return resolved

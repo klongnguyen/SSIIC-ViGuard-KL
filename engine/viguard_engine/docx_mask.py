@@ -24,8 +24,10 @@ import copy
 import io
 import posixpath
 import re
+import struct
 import unicodedata
 import zipfile
+import zlib
 from bisect import bisect_right
 from dataclasses import dataclass, field
 from typing import Callable
@@ -34,6 +36,7 @@ from urllib.parse import unquote
 from .anonymize import plan_replacements
 from .detect import normalize
 from .entities import Entity, Mode
+from .signature_anchors import is_anchor
 
 try:
     from lxml import etree
@@ -53,6 +56,16 @@ XML_NS = "http://www.w3.org/XML/1998/namespace"
 MC = "http://schemas.openxmlformats.org/markup-compatibility/2006"
 DOCX_MAIN = "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"
 HYPERLINK_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink"
+R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+IMAGE_REL = R + "/image"
+WP = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
+PIC = "http://schemas.openxmlformats.org/drawingml/2006/picture"
+VML = "urn:schemas-microsoft-com:vml"
+# S1: ảnh chữ ký. Ảnh nằm gần dòng "ĐẠI DIỆN BÊN A", "(Ký, ghi rõ họ tên)"... được thay bằng một khối đặc.
+SIGNATURE_BLANK = "word/media/viguard_signature_blank.png"
+SIGNATURE_REACH = 4                  # số đoạn văn tối đa giữa ảnh và dòng điểm neo
+SIGNATURE_TABLE_ROWS = 6             # bảng ký thường nhỏ; bảng lớn hơn chỉ xét theo khoảng cách đoạn
+SIGNATURE_MAX_EMU = (3_240_000, 2_160_000)  # 9 cm x 6 cm: ảnh to hơn là hình minh họa/bản scan cả trang, không phải chữ ký
 
 _TEXT_PARTS = re.compile(r"word/(document|header\d+|footer\d+|footnotes|endnotes|comments)\.xml")
 _PLAIN_XML = re.compile(r"word/(styles|stylesWithEffects|settings|webSettings|fontTable|numbering|commentsExtended"
@@ -99,6 +112,14 @@ _CORE_MASK = {"title", "subject", "description", "keywords", "category", "conten
 _APP_BLANK = {"Company", "Manager", "HyperlinkBase"}
 
 
+def _blank_png() -> bytes:
+    """PNG 1x1 xám đậm, tự dựng bằng thư viện chuẩn; khi nhúng vào chỗ ảnh chữ ký sẽ được giãn ra thành khối đặc."""
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(b"\x00\x40\x40\x40")) + chunk(b"IEND", b""))
+
+
 class DocxRejected(ValueError):
     """Tệp không che an toàn được: từ chối thay vì xuất một bản che thiếu."""
 
@@ -109,6 +130,7 @@ class DocxResult:
     text: str                               # chữ của tài liệu (đã chấp nhận thay đổi), dùng để xem trước
     entities: list[Entity]                  # thực thể đã che, vị trí tính trên text
     warnings: list[str] = field(default_factory=list)
+    signature_images: int = 0               # số ảnh trong khối chữ ký đã thay bằng khối đặc
 
 
 @dataclass
@@ -231,6 +253,7 @@ class _Doc:
     def __init__(self, data: bytes) -> None:
         self.pkg = _Package(data)
         self.warnings: list[str] = []
+        self.signature_images = 0
         self.units: list[list[_Seg | str]] = []
         self._check_parts()
         self._collect()
@@ -257,10 +280,6 @@ class _Doc:
                                "Hãy xóa khỏi tài liệu (hoặc dán thành ảnh đã kiểm tra) rồi thử lại.")
         if unknown:
             raise DocxRejected("Tệp có thành phần ViGuard chưa biết cách che: " + ", ".join(unknown[:5]))
-        media = [n for n in pkg.order if _MEDIA.fullmatch(n)]
-        if media:
-            self.warnings.append(f"Tài liệu có {len(media)} hình ảnh: ViGuard không đọc chữ trong hình. "
-                                 "Hãy tự kiểm tra hình không chứa thông tin cần che.")
 
     # --- Gom chữ ---
 
@@ -280,6 +299,7 @@ class _Doc:
         for n in pkg.order:
             if n.endswith(".xml") and n != "[Content_Types].xml" and not _RELS.fullmatch(n):
                 self._strip_people(pkg.tree(n))
+        self._mask_signatures()
         self._fallbacks: list[tuple[object, object, list]] = []
         for n in pkg.order:
             if _TEXT_PARTS.fullmatch(n):
@@ -298,6 +318,123 @@ class _Doc:
             elif _RELS.fullmatch(n):
                 self._relationships(pkg.tree(n))
         self._properties()
+
+    # --- S1: ảnh chữ ký ---
+
+    def _mask_signatures(self) -> None:
+        """Thay ảnh nằm trong khối chữ ký bằng khối đặc, bỏ ảnh gốc khỏi gói, rồi cảnh báo phần ảnh còn lại.
+
+        Mô hình không thấy ảnh, nên ngữ cảnh lấy từ chữ đi kèm (signature_anchors): ảnh thuộc khối chữ ký khi
+        (a) nằm trong một bảng nhỏ có ô chứa dòng điểm neo, hoặc (b) cách một đoạn điểm neo không quá
+        SIGNATURE_REACH đoạn. Ảnh lớn hơn 9 x 6 cm không bị coi là chữ ký. Chọn che nhầm hơn bỏ sót: hình
+        trong khối ký như con dấu cũng bị thay; người dùng được báo số lượng.
+        """
+        pkg = self.pkg
+        root = pkg.tree("word/document.xml")
+        paras = list(root.iter(f"{{{W}}}p"))
+        index = {p: i for i, p in enumerate(paras)}
+        texts = ["".join(t.text or "" for t in p.iter(f"{{{W}}}t")) for p in paras]
+        anchors = [i for i, t in enumerate(texts) if is_anchor(t)]
+        containers = list(root.iter(f"{{{W}}}drawing", f"{{{W}}}pict"))
+        chosen = [c for c in containers if self._is_signature_image(c, index, texts, anchors)]
+        rels_name = "word/_rels/document.xml.rels"
+        replaced = 0
+        if chosen and rels_name in pkg.raw:
+            rels = pkg.tree(rels_name)
+            kinds = {r.get("Id"): r for r in rels}
+            old_media: set[str] = set()
+            blank_id = None
+            for c in chosen:
+                for blip in c.iter(f"{{{A}}}blip"):
+                    for ext in blip.findall(f"{{{A}}}extLst"):  # bản SVG phụ của ảnh
+                        blip.remove(ext)
+                for el in c.iter():
+                    if not isinstance(el.tag, str):
+                        continue
+                    if el.tag in (f"{{{WP}}}docPr", f"{{{PIC}}}cNvPr"):
+                        el.set("name", "Chữ ký đã che")
+                        el.set("descr", "")
+                        if "title" in el.attrib:
+                            el.set("title", "")
+                    for k in list(el.attrib):
+                        if not k.startswith(f"{{{R}}}"):
+                            continue
+                        rel = kinds.get(el.get(k))
+                        if rel is None or rel.get("Type") != IMAGE_REL:
+                            continue
+                        if rel.get("TargetMode") != "External":
+                            old_media.add(_resolve("word/document.xml", rel.get("Target", "")))
+                        if blank_id is None:
+                            blank_id = self._add_blank_image(rels)
+                        el.set(k, blank_id)
+                        replaced += 1
+                if c.tag == f"{{{W}}}pict":
+                    for el in c.iter(f"{{{VML}}}imagedata"):
+                        for k in list(el.attrib):
+                            if _local(k) in ("title", "href"):
+                                el.set(k, "")
+            for media in old_media:
+                if media in pkg.raw and not self._media_referenced(media):
+                    pkg.drop(media)
+        self.signature_images = replaced
+        if replaced:
+            self.warnings.append(
+                f"Phát hiện {replaced} ảnh trong khối chữ ký (gần dòng 'Ký, ghi rõ họ tên', 'ĐẠI DIỆN BÊN…'): "
+                "ảnh được thay bằng khối đặc và ảnh gốc bị xóa khỏi tệp khi xuất.")
+        remaining = [n for n in pkg.order if _MEDIA.fullmatch(n) and n != SIGNATURE_BLANK]
+        if remaining:
+            self.warnings.append(f"Tài liệu có {len(remaining)} hình ảnh{' khác' if replaced else ''}: ViGuard không "
+                                 "đọc chữ trong hình. Hãy tự kiểm tra hình không chứa thông tin cần che.")
+
+    @staticmethod
+    def _is_signature_image(container, index, texts, anchors) -> bool:
+        has_image = any(el.tag in (f"{{{A}}}blip", f"{{{VML}}}imagedata") for el in container.iter())
+        if not has_image:
+            return False
+        extent = next(container.iter(f"{{{WP}}}extent"), None)
+        if extent is not None:
+            try:
+                if int(extent.get("cx", "0")) > SIGNATURE_MAX_EMU[0] or int(extent.get("cy", "0")) > SIGNATURE_MAX_EMU[1]:
+                    return False
+            except ValueError:
+                return False
+        para = next(container.iterancestors(f"{{{W}}}p"), None)
+        if para is None or para not in index:
+            return False
+        table = next(para.iterancestors(f"{{{W}}}tbl"), None)
+        if (table is not None and len(table.findall(f"{{{W}}}tr")) <= SIGNATURE_TABLE_ROWS
+                and any(is_anchor(texts[index[q]]) for q in table.iter(f"{{{W}}}p") if q in index)):
+            return True
+        return any(abs(index[para] - a) <= SIGNATURE_REACH for a in anchors)
+
+    def _add_blank_image(self, rels) -> str:
+        pkg = self.pkg
+        if SIGNATURE_BLANK not in pkg.raw:
+            pkg.raw[SIGNATURE_BLANK] = _blank_png()
+            pkg.order.append(SIGNATURE_BLANK)
+        ct = pkg.tree("[Content_Types].xml")
+        if not any(_local(o.tag) == "Default" and o.get("Extension", "").lower() == "png" for o in ct):
+            etree.SubElement(ct, f"{{{CT}}}Default", Extension="png", ContentType="image/png")
+        used = {r.get("Id") for r in rels}
+        rid = "rIdViGuardBlank"
+        while rid in used:
+            rid += "x"
+        etree.SubElement(rels, f"{{{REL}}}Relationship", Id=rid, Type=IMAGE_REL, Target="media/viguard_signature_blank.png")
+        return rid
+
+    def _media_referenced(self, media: str) -> bool:
+        """Còn phần tử nào trong gói dùng ảnh này không (kể cả từ đầu/chân trang có quan hệ riêng)."""
+        pkg = self.pkg
+        for rels_name in [n for n in pkg.order if _RELS.fullmatch(n)]:
+            owner, ids = _rels_base(rels_name), set()
+            for r in pkg.tree(rels_name):
+                if r.get("TargetMode") != "External" and _resolve(owner, r.get("Target", "")) == media:
+                    ids.add(r.get("Id"))
+            if ids and owner in pkg.raw and owner.endswith(".xml"):
+                for el in pkg.tree(owner).iter():
+                    if any(k.startswith(f"{{{R}}}") and v in ids for k, v in el.attrib.items()):
+                        return True
+        return False
 
     @staticmethod
     def _accept_changes(root) -> int:
@@ -511,4 +648,4 @@ def mask_docx(data: bytes, find: Callable[[str], list[Entity]], mode: Mode = Mod
     text = doc.build_text()
     entities = find(text)
     doc.apply(entities, mode)
-    return DocxResult(doc.pkg.save(), text, list(entities), doc.warnings)
+    return DocxResult(doc.pkg.save(), text, list(entities), doc.warnings, doc.signature_images)
