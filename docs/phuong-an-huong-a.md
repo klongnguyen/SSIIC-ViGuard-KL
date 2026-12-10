@@ -108,7 +108,7 @@ Lưu ý cho b: chặn chỉ có tác dụng khi nhãn **bắt được** giá tr
 
 Các tài liệu này đang mô tả luồng có khôi phục. Chưa sửa, chờ trưởng nhóm giao:
 
-- Báo cáo đề xuất `BaoCao_DeXuat_DeTai_DT17_HUIT_SSIIC_2026.docx` (TV1): phần mô tả giải pháp, kiến trúc, chức năng; chuyển khôi phục và tiện ích Chrome sang "hướng phát triển".
+- Báo cáo đề xuất `BaoCao_DeXuat_DeTai_DT36_HUIT_SSIIC_2026.docx` (TV1): phần mô tả giải pháp, kiến trúc, chức năng; chuyển khôi phục và tiện ích Chrome sang "hướng phát triển".
 - Trang kiến trúc (`ViGuard-kien-truc`) và trang mô phỏng (`ViGuard-mo-phong`).
 - Slide và video demo (VL20).
 

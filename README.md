@@ -1,7 +1,7 @@
 # ViGuard – Vietnamese Information Guard
 
 Cổng kiểm duyệt và ẩn danh dữ liệu nhạy cảm cho doanh nghiệp khi sử dụng công cụ AI.
-Đề tài DT-17, cuộc thi HUIT Smart Software and Information Systems Innovation Challenge 2026.
+Đề tài DT36, cuộc thi HUIT Smart Software and Information Systems Innovation Challenge 2026.
 
 ViGuard chạy hoàn toàn trong mạng nội bộ doanh nghiệp. Hệ thống phát hiện dữ liệu cá nhân (CCCD, số điện thoại, email, số tài khoản, họ tên, địa chỉ) và bí mật kinh doanh do doanh nghiệp tự định nghĩa trong văn bản và tệp Office, rồi xuất **bản đã che** để người dùng gửi tới công cụ AI bên ngoài hoặc chia sẻ cho đối tác. Bản gốc vẫn nằm trên máy người dùng; ViGuard không giữ lại giá trị gốc sau khi che (hướng A, [`docs/phuong-an-huong-a.md`](docs/phuong-an-huong-a.md)). Khôi phục giá trị gốc trong câu trả lời của AI qua tiện ích Chrome là hướng phát triển ở Vòng Chung kết.
 

@@ -5,6 +5,13 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 10/12/2026: Đổi mã đề tài DT-17 thành DT36
+
+- Trưởng nhóm yêu cầu đổi mã đề tài trên toàn bộ tài liệu. Đã thay trong `README.md`, `.gitignore`, `docs/bao-cao/README.md`, `docs/phuong-an-huong-a.md` và nhật ký này; trong XML/metadata của 4 tệp `.docx` (báo cáo v2, báo cáo đề xuất, đề cương, tổng quan nghiên cứu), `ViGuard_CongNghe_ThuVien_MoHinh.docx` và hai tệp `.dc.html` của tờ giới thiệu (ngoài repo).
+- Đổi tên tệp: `BaoCao_DeXuat_ViGuard_DT36.docx`, `DeCuong_NghienCuu_ViGuard_DT36.docx`, `DeCuong_ChiTiet_ViGuard_DT36.pdf` (trong `docs/bao-cao/`), `BaoCao_DeXuat_DeTai_DT36_HUIT_SSIIC_2026_v2.docx` (ngoài repo). Đề cương PDF chỉ sửa đúng dòng "Mã đề tài" trên trang 1, không xuất lại từ Word; đã kiểm tra trích xuất văn bản và hình trang 1. Tờ giới thiệu PDF không chứa mã cũ.
+- Không sửa notebook (chuỗi khớp là base64 ngẫu nhiên), không đụng dữ liệu thực, `eval/data` hay kết quả benchmark. Các trang đã đăng trên claude.ai (tờ giới thiệu) vẫn hiện DT-17 cho đến khi đăng lại.
+- Kiểm chứng: quét lại không còn `DT-17`/`DT17` trong tệp văn bản và XML của .docx; các .docx sửa đều mở được bằng python-docx. Chưa commit.
+
 ## 10/12/2026: Sửa CI thiếu thư viện kiểm thử bảng và biểu đồ
 
 - Trưởng nhóm gửi ảnh GitHub Actions PR #16, run `48404473040`: eval **39 qua/1 bỏ qua/1 lỗi**, lỗi `ModuleNotFoundError: No module named 'matplotlib'` tại test dữ liệu giả `test_synthetic_end_to_end_outputs_real_stats_and_plots`. Phần suy luận giả đã chạy; lỗi ở bước tạo biểu đồ, không phải kết quả chất lượng model.
@@ -288,9 +295,9 @@ Mục mới nhất nằm trên cùng.
 | | |
 |---|---|
 | Nhánh | `fix/docx-hop-chu-trung` |
-| File | `docs/bao-cao/BaoCao_DeXuat_ViGuard_DT17.docx`, `docs/bao-cao/ViGuard_ToGioiThieu.pdf` (mới), `docs/bao-cao/DeCuong_ChiTiet_ViGuard_DT17.docx` + `.pdf` (mới), `docs/khung-tap-giu-rieng.md` |
+| File | `docs/bao-cao/BaoCao_DeXuat_ViGuard_DT36.docx`, `docs/bao-cao/ViGuard_ToGioiThieu.pdf` (mới), `docs/bao-cao/DeCuong_ChiTiet_ViGuard_DT36.docx` + `.pdf` (mới), `docs/khung-tap-giu-rieng.md` |
 
-- **Đề cương chi tiết gửi GVHD** (`DeCuong_ChiTiet_ViGuard_DT17.docx`, 8 trang): theo khung đề cương KLCN của Khoa (bỏ bảng thang điểm), chuyển sang đề tài dự thi HUIT SSIIC 2026. Có 3 câu hỏi nghiên cứu, 3 khoảng trống, 3 đóng góp, phương pháp và Hình 1 kiến trúc, dữ liệu, thiết kế thực nghiệm, tính khả thi, định hướng, bảng 6 tuần (01/12/2026 – 08/01/2027), 13 tài liệu tham khảo. **Không** nêu kết quả đo. Thay bản `DeCuong_NghienCuu_ViGuard_DT17.docx` (bản cũ có số liệu lần đo 1, xóa khi đóng Word). Đã xuất PDF bằng Word để kiểm tra.
+- **Đề cương chi tiết gửi GVHD** (`DeCuong_ChiTiet_ViGuard_DT36.docx`, 8 trang): theo khung đề cương KLCN của Khoa (bỏ bảng thang điểm), chuyển sang đề tài dự thi HUIT SSIIC 2026. Có 3 câu hỏi nghiên cứu, 3 khoảng trống, 3 đóng góp, phương pháp và Hình 1 kiến trúc, dữ liệu, thiết kế thực nghiệm, tính khả thi, định hướng, bảng 6 tuần (01/12/2026 – 08/01/2027), 13 tài liệu tham khảo. **Không** nêu kết quả đo. Thay bản `DeCuong_NghienCuu_ViGuard_DT36.docx` (bản cũ có số liệu lần đo 1, xóa khi đóng Word). Đã xuất PDF bằng Word để kiểm tra.
 
 - **Báo cáo đề xuất** (bản 04/12 còn mô tả máy chủ tập trung, khôi phục ngay ở Vòng Loại, python-docx): sửa 95 chỗ cho khớp quyết định và việc đã làm.
   - Kiến trúc lai (Q15): tài liệu xử lý trên máy trạm, máy chủ quản trị không nhận nội dung. Hình 3.1 vẽ lại.
