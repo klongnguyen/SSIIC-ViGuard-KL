@@ -81,6 +81,34 @@ def check_imports(settings):
     print("IMPORT QUA: Torch, GLiNER, Transformers, SentencePiece, Protobuf; pip check sạch.", flush=True)
 
 
+SECOND_DIR = "openmed-pii-vi"
+
+
+def _second_files(models):
+    root = Path(models) / SECOND_DIR
+    return {"model.safetensors": root / "model.safetensors", "config.json": root / "config.json"}
+
+
+def _prepare_second(settings, models):
+    """Bộ dò thứ hai: tải đúng revision đã ghim, kiểm SHA theo danh mục dự án, warm-up bằng câu tổng hợp."""
+    online = {k: v for k, v in os.environ.items() if k not in ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE")}
+    subprocess.run([sys.executable, str(ROOT / "scripts/tai_mo_hinh.py"), "--dest", str(models), "--only", SECOND_DIR],
+                   check=True, env=online)
+    expected = {line.split(maxsplit=1)[1].strip(): line.split(maxsplit=1)[0]
+                for line in (ROOT / "scripts/mo_hinh.sha256").read_text(encoding="utf-8").splitlines() if line.strip()}
+    digests = {}
+    for name, path in _second_files(models).items():
+        digests[name] = file_sha256(path)
+        if expected.get(f"{SECOND_DIR}/{name}") != digests[name]:
+            raise ValueError(f"SHA-256 của {SECOND_DIR}/{name} khác danh mục mô hình đã ghim; dừng, không đọc dữ liệu.")
+    from viguard_engine import TokenClassifierModel
+
+    model = TokenClassifierModel(Path(models) / SECOND_DIR)
+    model.predict_words("Số điện thoại 0912345678, email an.nguyen@abc.vn.")
+    print("BỘ DÒ THỨ HAI QUA: nạp ngoại tuyến, SHA-256 đúng bản ghim, warm-up bằng câu tổng hợp.", flush=True)
+    return digests
+
+
 def prepare_models(settings):
     from huggingface_hub import snapshot_download
 
@@ -106,10 +134,13 @@ def prepare_models(settings):
     model, info = open_model(models / "gliner_multi-v2.1", settings["device"], settings["seed"])
     # open_model đã warm-up một câu tổng hợp, không chạm đầu vào thực.
     del model
+    second = _prepare_second(settings, models) if settings.get("second_detector") else None
     result = {"environment": packages(), "tokenizer": result, "model": info,
               "model_sha256": file_sha256(models / "gliner_multi-v2.1/model.safetensors"),
               "config_sha256": file_sha256(models / "gliner_multi-v2.1/gliner_config.json"),
               "source_sha256": read(ROOT / "embedded_manifest.json")["files_sha256"]}
+    if second:
+        result["second_detector"] = second
     write_json(work / "preflight_ok.json", result)
     print("MÔ HÌNH QUA: nạp và warm-up bằng câu tổng hợp. Bây giờ mới nạp tài liệu.", flush=True)
 
@@ -125,6 +156,12 @@ def require_ready(settings):
     for rel, key in [("model.safetensors", "model_sha256"), ("gliner_config.json", "config_sha256")]:
         if file_sha256(models / "gliner_multi-v2.1" / rel) != ready[key]:
             raise ValueError("Mô hình đã đổi sau preflight.")
+    if settings.get("second_detector"):
+        if "second_detector" not in ready:
+            raise ValueError("Bộ dò thứ hai chưa qua preflight; chạy lại bước chuẩn bị mô hình.")
+        for name, path in _second_files(models).items():
+            if file_sha256(path) != ready["second_detector"][name]:
+                raise ValueError("Bộ dò thứ hai đã đổi sau preflight.")
     spm_path = models / "hf-cache" / "models--microsoft--mdeberta-v3-base" / "snapshots" / REVISION / "spm.model"
     if file_sha256(spm_path) != ready["tokenizer"]["spm_sha256"]:
         raise ValueError("Tokenizer đã đổi sau preflight.")

@@ -14,6 +14,8 @@ export const TYPE_LABELS: Record<string, string> = {
   HO_CHIEU: "Số hộ chiếu",
   BHXH: "Mã số BHXH",
   BHYT: "Số thẻ BHYT",
+  NGAY_SINH: "Ngày sinh",
+  DINH_DANH: "Số định danh",
 };
 
 // Loại người dùng chọn khi tự đánh dấu chỗ hệ thống bỏ sót

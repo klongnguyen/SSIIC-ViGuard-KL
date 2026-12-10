@@ -13,7 +13,9 @@ export type Entity = {
 
 export type User = { id: string; username: string; role: string; dept_id: string | null };
 export type Session = { token: string; user: User; expiresAt: number };
-export type ScanResult = { text: string; entities: Entity[]; warnings?: string[] };
+// Lớp 2 (tùy chọn): chỗ nghi ngờ còn sót hoặc mới che một phần; chưa che, người duyệt quyết định
+export type Suspect = { start: number; end: number; type: string; text: string; score: number; reason: "sot" | "che_mot_phan"; covered: number };
+export type ScanResult = { text: string; entities: Entity[]; suspects?: Suspect[]; warnings?: string[] };
 // kind/source/label chỉ có ở vùng do hệ thống đề xuất (S2: "signature"); máy chủ chỉ dùng page và box khi xuất
 export type Region = { page: number; box: [number, number, number, number]; kind?: string; source?: string; label?: string };
 export type FileUnit = { start: number; end: number; text: string; page: number | null; box: Region["box"] | null; location: string | null };

@@ -54,3 +54,53 @@ def test_anonymize_rejects_misaligned_entities():
     bad = [{"start": 0, "end": 5, "type": "EMAIL", "text": "an@congty.vn"}]
     r = client.post("/api/anonymize", json={"text": RAW, "entities": bad})
     assert r.status_code == 422
+
+
+class _FakeSecond:
+    """Bộ dò thứ hai giả: coi từ "ZETA" là họ tên (xác suất cao) để không cần nạp mô hình thật."""
+
+    name = "fake-second"
+    inside_types = frozenset()
+
+    def predict_words(self, text):
+        import re
+        from viguard_engine.second_detector import WordPred
+
+        return [WordPred(m.start(), m.end(), {"B-FIRSTNAME": 0.9, "O": 0.1} if m.group() == "ZETA" else {"O": 1.0})
+                for m in re.finditer(r"\S+", text)]
+
+
+def test_second_detector_is_off_by_default_and_suspects_empty():
+    assert client.post("/api/scan", json={"text": RAW}).json()["suspects"] == []
+
+
+def test_second_detector_returns_suspects_without_changing_entities(monkeypatch):
+    text = "Liên hệ ZETA , email an@congty.vn."
+    before = client.post("/api/scan", json={"text": text}).json()
+    monkeypatch.setattr(app.state, "second", _FakeSecond(), raising=False)
+    after = client.post("/api/scan", json={"text": text}).json()
+    assert after["entities"] == before["entities"]                       # lớp 1 không đổi
+    assert [(s["type"], s["text"], s["reason"]) for s in after["suspects"]] == [("HO_TEN", "ZETA", "sot")]
+    assert after["text"][after["suspects"][0]["start"]:after["suspects"][0]["end"]] == "ZETA"
+
+
+def test_second_detector_min_score_filters_and_env_is_validated(monkeypatch):
+    from app import main
+    text = "Liên hệ ZETA , email an@congty.vn."
+    app.state.second = _FakeSecond()   # "ZETA" có xác suất 0,9
+    try:
+        app.state.second_min_score = 0.95
+        assert client.post("/api/scan", json={"text": text}).json()["suspects"] == []
+        app.state.second_min_score = 0.75
+        assert len(client.post("/api/scan", json={"text": text}).json()["suspects"]) == 1
+    finally:
+        for name in ("second", "second_min_score"):
+            app.state._state.pop(name, None)
+    monkeypatch.delenv("VIGUARD_SECOND_MIN_SCORE", raising=False)
+    assert main.second_min_score_from_env() == 0.5
+    monkeypatch.setenv("VIGUARD_SECOND_MIN_SCORE", "0.75")
+    assert main.second_min_score_from_env() == 0.75
+    for bad in ("abc", "0", "1.5", "-1", "nan"):
+        monkeypatch.setenv("VIGUARD_SECOND_MIN_SCORE", bad)
+        with pytest.raises(RuntimeError):
+            main.second_min_score_from_env()

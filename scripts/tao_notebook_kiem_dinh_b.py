@@ -24,8 +24,9 @@ _spec.loader.exec_module(_old)
 
 PREDICT_ORDER = [("regex", "Regex"), ("gliner_tho", "GLiNER thuần"), ("gliner_hau_xu_ly", "GLiNER + hậu xử lý"),
                  ("regex_gliner", "Regex + GLiNER"), ("viguard_a0", "ViGuard A0 (tắt W1, W2)"),
-                 ("viguard_a1", "ViGuard A1 (bật W1)"), ("viguard", "ViGuard A2 (hiện hành, bật W1 và W2)")]
-ACCENT_ORDER = [("viguard_a1", "ViGuard A1"), ("viguard", "ViGuard A2")]
+                 ("viguard_a1", "ViGuard A1 (bật W1)"), ("viguard", "ViGuard A2 (hiện hành, bật W1 và W2)"),
+                 ("viguard_so2", "ViGuard A2 + bộ dò thứ hai OpenMed (nghi ngờ, chấp nhận hết)")]
+ACCENT_ORDER = [("viguard_a1", "ViGuard A1"), ("viguard", "ViGuard A2"), ("viguard_so2", "ViGuard A2 + bộ dò thứ hai")]
 
 
 def source_payload():
@@ -156,7 +157,7 @@ def build_notebook(plan="A"):
                     "gold_reviewed": GOLD_REVIEWED, "gold_reviewer": GOLD_REVIEWER, "criteria": CRITERIA,
                     "policy": POLICY, "bootstrap": BOOTSTRAP, "permutations": PERMUTATIONS,
                     "allow_legacy_doc": ALLOW_LEGACY_DOC, "payload_sha256": PAYLOAD_SHA256,
-                    "configurations": []}
+                    "second_detector": True, "configurations": []}
         SETTINGS_PATH.write_text(json.dumps(settings, ensure_ascii=False, indent=2), encoding="utf-8")
     save_settings()
     print("Mã:", CODE)
@@ -323,7 +324,7 @@ def build_notebook(plan="A"):
         md("kd-dev-note", """
         ## 8. Tập phát triển: chạy, xem lỗi, chỉnh luật
 
-        Chạy 7 cấu hình trên văn bản gốc và 2 cấu hình trên biến thể **không dấu** (để đo W2). Kết quả tập phát triển chỉ để học lỗi, không dùng làm bằng chứng.
+        Chạy 8 cấu hình trên văn bản gốc và 3 cấu hình trên biến thể **không dấu** (để đo W2 và bộ dò thứ hai). Kết quả tập phát triển chỉ để học lỗi, không dùng làm bằng chứng.
         Muốn chỉnh luật: sửa mã, dựng lại notebook (mã nhúng đổi), mở bằng cùng `RUN_ID`, chạy lại mục 3, rồi bước khóa (mục 7). Kết quả mỗi lần khóa nằm ở thư mục riêng.
         Nếu bạn không định chỉnh luật, có thể bỏ qua tập phát triển và chuyển thẳng sang mục 9.
         """)
@@ -351,6 +352,7 @@ def build_notebook(plan="A"):
 
     Tính trên tập kiểm thử: micro P/R/F2 và KTC bootstrap **phân tầng theo nguồn, lấy mẫu theo họ mẫu**, F2 từng nguồn, macro F2, che theo thực thể qua mọi lần nhắc, nhóm định danh trực tiếp/gián tiếp, ΔF2 cặp (ba so sánh khẳng định hiệu chỉnh Holm; các so sánh còn lại là thăm dò),
     ΔF2 từng nguồn và khi bỏ lần lượt từng nguồn, chỉ số hẹp cho tên gọi ngắn (W1), recall theo loại kèm khoảng Wilson, rồi áp tiêu chí C1–C8.
+    **Bộ dò thứ hai (thăm dò, ngoài C1–C8):** số nghi ngờ trên mỗi tài liệu, độ chính xác nghi ngờ (chạm đáp án), tác dụng lên tỉ lệ lộ hoàn toàn và F2 ở hai cận (người duyệt chấp nhận hết / lý tưởng), Holm trong họ 4 phép. Bộ dò thứ hai mặc định tắt trong sản phẩm, không đổi đường tự che.
     `errors_PRIVATE.csv` chứa nội dung tài liệu: chỉ để bạn tự xem, không gửi cho agent.
     """)
     code("kd-analyze", '''

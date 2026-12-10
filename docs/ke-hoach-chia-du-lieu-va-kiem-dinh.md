@@ -1,7 +1,7 @@
 # Kế hoạch chia dữ liệu và kiểm định thống kê cho bộ tài liệu tự thu thập
 
 > Soạn 10/12/2026 cho trưởng nhóm. Trạng thái: **đề xuất, chờ chốt mục 8**. Chưa đọc tài liệu nào, chưa mở thư mục Drive, chưa chạy đo.
-> Liên quan: [`ke-hoach-gan-nhan.md`](ke-hoach-gan-nhan.md) (cách gán nhãn; mục 2.1 của file đó chia 10/20 theo tài liệu, **được kế hoạch này thay bằng chia theo nguồn**), [`kiem-dinh-thong-ke.md`](kiem-dinh-thong-ke.md) (thông số và biểu đồ), [`ke-hoach-kiem-dinh-da-dinh-dang.md`](ke-hoach-kiem-dinh-da-dinh-dang.md) (PDF/OCR/XLSX), [`ke-hoach-cai-tien-khong-dung-trong-so.md`](ke-hoach-cai-tien-khong-dung-trong-so.md) (W1–W3).
+> Liên quan: [`ke-hoach-gan-nhan.md`](ke-hoach-gan-nhan.md) (cách gán nhãn; mục 2.1 của file đó chia 10/20 theo tài liệu, **được kế hoạch này thay bằng chia theo nguồn**), [`kiem-dinh-thong-ke.md`](kiem-dinh-thong-ke.md) (thông số và biểu đồ), [`ke-hoach-cai-tien-khong-dung-trong-so.md`](ke-hoach-cai-tien-khong-dung-trong-so.md) (W1–W3).
 
 ## 1. Vấn đề cần giải
 

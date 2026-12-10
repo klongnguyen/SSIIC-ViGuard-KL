@@ -11,7 +11,6 @@
 ## Kiểm định đa định dạng và lưu phiên làm việc 10/12
 
 - Đã sửa và push `5704c67` cho lỗi GitHub Actions PR #16 thiếu matplotlib: khai báo requirements kiểm thử bảng/biểu đồ và cài trong workflow. Môi trường QA sạch đã qua engine 186, eval 40, backend 100 và web 6; số bỏ qua local 1/1/3. Workflow có PostgreSQL service [run 48405567837](https://github.com/klongnguyen/SSIIC-ViGuard-KL/actions/runs/48405567837) đã `completed/success` trên đúng bản vá. Chưa có kết quả kiểm định model mới.
-- Đã lập [kế hoạch kiểm định đa định dạng](ke-hoach-kiem-dinh-da-dinh-dang.md): đánh giá OCR/PII/định vị/bản xuất, dữ liệu theo nhóm nguồn, KTC/so sánh cặp/hoán vị/Holm và 12 biểu đồ. Phương án 20 nguồn phát triển/40 kiểm tra cần đối chiếu lực kiểm định trước đo.
 - Chưa triển khai bộ chấm/notebook đa định dạng mới hoặc có kết quả kiểm định mới. Trưởng nhóm tiếp tục trực tiếp chạy benchmark; giữ nguyên số VL03 và 17/21 việc hoàn tất.
 - Theo yêu cầu trưởng nhóm, đã commit và push **`afee8b5`** (55 tệp) lên `origin/fix/docx-hop-chu-trung`. Notebook trên máy giữ output; bản Git chỉ lưu mã và nội dung hướng dẫn, không lưu output/metadata phiên chạy. Chưa gộp vào `dev`/`main`. Commit tài liệu tiếp theo ghi lại kết quả lưu Git này.
 - Kiểm tra trước commit: engine 186 qua/1 bỏ qua, eval 40 qua/1 bỏ qua (gồm test payload LF/CRLF mới), backend 100 qua/3 bỏ qua, web 6 qua, TypeScript/build qua. Đồng bộ payload notebook theo mã hiện hành và giữ nguyên output trên máy; đây là kiểm thử tổng hợp, không phải kết quả kiểm định đa định dạng mới.
@@ -27,7 +26,7 @@
 - **Khởi chạy test tiếp theo 10/12:** Docker API/web đã build với override OCR, db giữ nguyên; health xác nhận GLiNER và PostgreSQL hoạt động. Smoke dữ liệu giả trong container qua PDF R1/OCR CPU/XLSX E1, browser thấy bundle mới; mở http://127.0.0.1:8080 cho trưởng nhóm test. Chưa tổng duyệt tắt Wi-Fi VL21, không thay benchmark hoặc trạng thái gộp nhánh.
 - **Mở demo/desktop:** `Mo-ViGuard.cmd` dùng bản có sẵn, không build/pull/recreate; kiểm tra không mở cửa sổ khoảng 4,3 giây khi dịch vụ đã sẵn. Chưa đo khởi động nguội; chưa có app desktop độc lập. Q15 Tauri ở Beta chưa đổi; xem [phương án desktop/demo](phuong-an-desktop-demo.md).
 
-Đây là tiến độ hiện hành, đối chiếu với mã nguồn, lịch sử Git và kiểm thử ngày 09/12. Bảng việc chi tiết ở [kế hoạch triển khai](ke-hoach-trien-khai.md); lịch sử ở [nhật ký thay đổi](nhat-ky-thay-doi.md). [Phương án đợt 2](phuong-an-can-chot-dot-2.md) ghi trạng thái ngày 06/12, không dùng để đọc tiến độ hiện tại.
+Đây là tiến độ hiện hành, đối chiếu với mã nguồn, lịch sử Git và kiểm thử ngày 09/12. Bảng việc chi tiết ở [kế hoạch triển khai](ke-hoach-trien-khai.md); lịch sử ở [nhật ký thay đổi](nhat-ky-thay-doi.md).
 
 ## Trạng thái mã nguồn và kiểm thử
 

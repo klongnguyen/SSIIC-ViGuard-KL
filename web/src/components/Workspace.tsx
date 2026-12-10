@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { ApiError, anonymizeText, maskFile, releasePreview, scanFile, scanText, type Entity, type FileScanResult, type MaskedFile, type Mode, type Region } from "../api";
+import { ApiError, anonymizeText, maskFile, releasePreview, scanFile, scanText, type Entity, type FileScanResult, type MaskedFile, type Mode, type Region, type Suspect } from "../api";
 import { addManual, keyOf } from "../entities";
 import { EntityList } from "./EntityList";
 import { Highlighted } from "./Highlighted";
+import { SuspectPanel } from "./SuspectPanel";
 import { DocumentPreview } from "./DocumentPreview";
 
 type Source = "text" | "file";
@@ -36,6 +37,7 @@ export function Workspace() {
   const [reviewedPages, setReviewedPages] = useState<Set<number>>(new Set());
   const [text, setText] = useState<string | null>(null); // chữ đã chuẩn hóa từ máy chủ; vị trí tính trên chuỗi này
   const [entities, setEntities] = useState<Entity[]>([]);
+  const [suspects, setSuspects] = useState<Suspect[]>([]); // lớp 2: chỗ nghi ngờ, chưa che
   const [warnings, setWarnings] = useState<string[]>([]);
   const [excluded, setExcluded] = useState<Set<string>>(new Set());
   const [mode, setMode] = useState<Mode>("reversible");
@@ -58,6 +60,7 @@ export function Workspace() {
     setRegions([]);
     setReviewedPages(new Set());
     setEntities([]);
+    setSuspects([]);
     setWarnings([]);
     setExcluded(new Set());
     setResult(null);
@@ -91,6 +94,7 @@ export function Workspace() {
     if (!r) return;
     setText(r.text);
     setEntities(r.entities);
+    setSuspects(r.suspects ?? []);
     setWarnings(r.warnings ?? []);
     if ("file_type" in r) {
       setFileScan(r as FileScanResult);
@@ -122,6 +126,16 @@ export function Workspace() {
     if (next.has(k)) next.delete(k);
     else next.add(k);
     setExcluded(next);
+    setResult(null);
+  }
+
+  /** Chấp nhận một chỗ nghi ngờ: thêm như chỗ tự đánh dấu (nuốt trọn thực thể chồng lấn), rồi bỏ khỏi danh sách nghi ngờ. */
+  function acceptSuspects(list: Suspect[]) {
+    if (text === null) return;
+    let next = entities;
+    for (const s of list) next = addManual(text, next, s.start, s.end, s.type);
+    setEntities(next);
+    setSuspects(suspects.filter((s) => !list.includes(s)));
     setResult(null);
   }
 
@@ -226,6 +240,7 @@ export function Workspace() {
             <Highlighted
               text={text}
               entities={entities}
+              suspects={suspects}
               excluded={excluded}
               onToggle={toggle}
               onAdd={fileScan?.file_type === "xlsx" ? undefined : (s, e, t) => {
@@ -233,8 +248,14 @@ export function Workspace() {
                 setResult(null);
               }}
             />
-            <EntityList entities={entities} excluded={excluded} scanOnly={fileScan?.file_type === "xlsx"}
-              onChange={(next) => { setExcluded(next); setResult(null); }} />
+            <div className="space-y-4">
+              {suspects.length > 0 && fileScan?.file_type !== "xlsx" && (
+                <SuspectPanel text={text} suspects={suspects} onAccept={(s) => acceptSuspects([s])}
+                  onDismiss={(s) => setSuspects(suspects.filter((x) => x !== s))} onAcceptAll={() => acceptSuspects(suspects)} />
+              )}
+              <EntityList entities={entities} excluded={excluded} scanOnly={fileScan?.file_type === "xlsx"}
+                onChange={(next) => { setExcluded(next); setResult(null); }} />
+            </div>
           </div>
           {fileScan?.can_export !== false && <div className="mt-4 flex flex-wrap items-center gap-4">
             {!fileScan?.pages.length && <fieldset className="flex gap-4 text-sm">

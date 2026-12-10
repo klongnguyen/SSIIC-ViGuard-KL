@@ -48,7 +48,7 @@ def test_test_set_cells_are_one_per_configuration_and_after_lock():
     nb = _builder().build_notebook()
     ids = [c["id"] for c in nb["cells"]]
     test_cells = [i for i in ids if i.startswith("kd-test-") and i != "kd-test-note"]
-    assert len(test_cells) == 9  # 7 cấu hình trên văn bản gốc + 2 trên văn bản không dấu
+    assert len(test_cells) == 11  # 8 cấu hình trên văn bản gốc + 3 trên văn bản không dấu
     assert ids.index("kd-lock") < ids.index(test_cells[0])
     assert ids.index("kd-corpus") < ids.index("kd-gold") < ids.index("kd-lock")
     assert ids.index("kd-test-note") < ids.index("kd-test-regex") < ids.index("kd-analyze")
