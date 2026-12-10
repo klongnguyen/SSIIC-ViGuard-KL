@@ -359,6 +359,58 @@ paths:
         "403": { description: Không có quyền với chính sách này }
         "404": { description: Phòng ban chưa có bản nháp }
 
+  /api/policies/{dept_id}/draft/label-prompts:
+    parameters:
+      - { name: dept_id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      summary: "W3: thử vài cách đặt tên nhãn cho mô hình từ ví dụ rồi xếp hạng (chỉ gợi ý, không tự áp dụng)"
+      description: |
+        Chỉ PolicyAdmin của đúng phòng ban. Mô hình chạy trên các đoạn quanh ví dụ trong tài liệu mẫu (không chạy cả
+        tài liệu); tài liệu âm (không chứa bí mật) dùng để đo báo nhầm. Ví dụ và tài liệu chỉ nằm trong RAM của yêu cầu,
+        nhật ký chỉ ghi số cách đặt tên đã thử. Tối đa 6 cách đặt tên, 5 tài liệu dương, 5 tài liệu âm, 50 ví dụ;
+        quá 150 giây thì bỏ các cách chưa thử và cảnh báo.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, examples, texts]
+              properties:
+                name: { type: string, maxLength: 100, example: Mã dự án }
+                description: { type: [string, "null"], maxLength: 200 }
+                candidates: { type: array, maxItems: 5, items: { type: string, minLength: 2, maxLength: 80 } }
+                examples: { type: array, minItems: 1, maxItems: 50, items: { type: string, maxLength: 200 } }
+                texts: { type: array, minItems: 1, maxItems: 5, items: { type: string, maxLength: 200000 } }
+                negatives: { type: array, maxItems: 5, items: { type: string, maxLength: 200000 } }
+                threshold: { type: number, minimum: 0.1, maximum: 0.95, default: 0.5 }
+      responses:
+        "200":
+          description: Xếp hạng, cao nhất trước
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  best: { type: [string, "null"] }
+                  warnings: { type: array, items: { type: string } }
+                  ranking:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        prompt: { type: string }
+                        found: { type: integer }
+                        total: { type: integer }
+                        recall: { type: number }
+                        precision_estimate: { type: number }
+                        f2: { type: number }
+                        false_positives_on_negatives: { type: integer }
+                        extra_in_positive: { type: integer }
+        "403": { description: Không phải PolicyAdmin của phòng ban này }
+        "422": { description: Dữ liệu không hợp lệ, hoặc không thấy ví dụ nào trong tài liệu mẫu }
+        "503": { description: Chưa nạp mô hình NER }
+
   /api/auth/login:
     post:
       summary: Đăng nhập, trả access token (JWT HS256, hạn 30 phút)

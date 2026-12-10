@@ -1,6 +1,6 @@
 # Kế hoạch cải tiến không đụng tới trọng số mô hình (10/12/2026)
 
-Trạng thái: **W1 (đã commit `5377fda`) và W2 (10/12, chưa commit) đã viết mã và test, chưa đo; W3, P chưa làm.** Chưa thay kết quả chính thức VL03 và chưa tăng số việc VL/CK hoàn tất.
+Trạng thái: **W1 (`5377fda`) và W2 (`39f03ca`) đã commit; W3 (10/12, chưa commit, engine + API, chưa có giao diện) đã viết mã và test; chưa đo hiệu quả; P chưa làm.** Chưa thay kết quả chính thức VL03 và chưa tăng số việc VL/CK hoàn tất.
 
 ## 1. Mục tiêu và căn cứ
 

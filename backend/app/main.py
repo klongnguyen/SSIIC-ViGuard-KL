@@ -22,7 +22,7 @@ import uuid
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from functools import partial
-from typing import Any, AsyncIterator, Literal
+from typing import Annotated, Any, AsyncIterator, Literal
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
@@ -31,13 +31,14 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from fastapi.security import OAuth2PasswordRequestForm
-from pydantic import BaseModel, Field, TypeAdapter, ValidationError
+from pydantic import BaseModel, Field, StringConstraints, TypeAdapter, ValidationError
 from starlette.datastructures import UploadFile
 from starlette.formparsers import MultiPartParser
 
 from viguard_engine import Entity as EngineEntity
 from viguard_engine import DocxRejected, EntitySource, Mode, anonymize, detect, mask_docx, normalize, read_docx, restore
 from viguard_engine.document import DocumentRejected, file_kind
+from viguard_engine.label_tuning import candidate_prompts, rank_label_prompts
 
 from . import auth, db, policy
 from .file_documents import sessions as file_sessions, read_file, export_file, policy_hash
@@ -177,6 +178,37 @@ class RuleOut(BaseModel):
 
 class RuleSaved(RuleOut):
     warnings: list[str] = Field(default_factory=list, description="Kết quả tự kiểm tra nhãn khi lưu (D2)")
+
+
+class LabelPromptRequest(BaseModel):
+    """W3: ví dụ và tài liệu mẫu để thử các cách đặt tên nhãn cho mô hình. Chỉ xử lý trong RAM, không lưu."""
+    name: str = Field(min_length=1, max_length=100, description="Tên nhãn, ví dụ: Mã dự án")
+    description: str | None = Field(None, max_length=200)
+    candidates: list[Annotated[str, StringConstraints(min_length=2, max_length=80)]] = Field(
+        default_factory=list, max_length=5, description="Cách đặt tên quản trị viên muốn thử thêm (nằm ngay sau tên nhãn)")
+    examples: list[Annotated[str, StringConstraints(min_length=1, max_length=200)]] = Field(min_length=1, max_length=50)
+    texts: list[Annotated[str, StringConstraints(max_length=200_000)]] = Field(min_length=1, max_length=5,
+                                                                               description="Tài liệu mẫu có chứa các ví dụ")
+    negatives: list[Annotated[str, StringConstraints(max_length=200_000)]] = Field(
+        default_factory=list, max_length=5, description="Tài liệu không chứa bí mật nào, để đo báo nhầm")
+    threshold: float = Field(0.5, ge=0.1, le=0.95)
+
+
+class LabelPromptRow(BaseModel):
+    prompt: str
+    found: int
+    total: int
+    recall: float
+    precision_estimate: float
+    f2: float
+    false_positives_on_negatives: int
+    extra_in_positive: int
+
+
+class LabelPromptResponse(BaseModel):
+    ranking: list[LabelPromptRow]
+    best: str | None
+    warnings: list[str]
 
 
 class DraftOut(BaseModel):
@@ -650,6 +682,31 @@ def delete_rule(
     if not store.delete_rule(dept_id, rule_id):
         raise HTTPException(status_code=404, detail="Không tìm thấy nhãn trong bản nháp")
     sink.write(new_record("policy_rule_delete", user.user_id, user.dept_id, decision=str(rule_id)))
+
+
+@app.post("/api/policies/{dept_id}/draft/label-prompts", response_model=LabelPromptResponse,
+          responses={403: {}, 422: {}, 503: {}})
+async def suggest_label_prompts(
+    dept_id: uuid.UUID, req: LabelPromptRequest, user: CurrentUser = Depends(current_user),
+    sink: AuditSink = Depends(get_audit_sink),
+) -> LabelPromptResponse:
+    """W3: thử vài cách đặt tên nhãn cho mô hình trên đoạn quanh các ví dụ rồi xếp hạng (gợi ý, không tự áp dụng).
+
+    Tài liệu mẫu và ví dụ chỉ nằm trong RAM của yêu cầu; nhật ký chỉ ghi số cách đặt tên đã thử.
+    """
+    policy.require_policy_admin(user, dept_id)
+    model = getattr(app.state, "model", None)
+    if model is None:
+        raise HTTPException(status_code=503, detail="Chưa nạp mô hình NER nên chưa thử được tên nhãn.")
+    try:
+        prompts = candidate_prompts(req.name, req.description, tuple(req.candidates))
+        result = await run_in_threadpool(rank_label_prompts, model, req.examples, req.texts, req.negatives, prompts,
+                                         req.name, req.description, req.threshold)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from None
+    await run_in_threadpool(sink.write, new_record("policy_label_prompts", user.user_id, user.dept_id,
+                                                   {"prompts": len(result["ranking"])}, str(dept_id)))
+    return LabelPromptResponse(**result)
 
 
 @app.post("/api/policies/{dept_id}/draft/apply", response_model=PolicyVersion, responses={404: {}})
