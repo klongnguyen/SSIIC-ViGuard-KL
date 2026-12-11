@@ -11,7 +11,8 @@ Mục mới nhất nằm trên cùng.
 - Dựng từ mã hiện tại (`backend/app/main.py`, `engine/viguard_engine/`, `web/src/components/`, `deploy/`), không đọc tài liệu thực. Không sửa mã trong repo; script sinh nằm ở scratchpad phiên Claude (tạm).
 - Ghi chú: tệp `second_detector` mặc định tắt nên vẽ nét đứt; hai bước "Staff không mở được trang Chính sách" suy từ `isAdmin` trong `App.tsx`.
 - Đưa lên Git: `scripts/ve_so_do.py` (script sinh, thay bản ở scratchpad), `docs/so-do/` gồm 5 ảnh PNG, `html/`, `canvas/` và README. Chụp PNG bằng Edge không giao diện, đã xem lại từng ảnh. Không đổi mã engine/backend/web, không chạy test.
-- README tổng: giữ ảnh khái niệm `docs/architecture.png`, thêm mục "Sơ đồ chi tiết" (4 sơ đồ mới + link canvas), bổ sung lớp 2 vào bước 4 và bảng trạng thái (số đo thăm dò kèm giới hạn), thêm `docs/so-do/` vào bảng cấu trúc repo.
+- README tổng viết lại lần 2 (phát hiện còn nội dung cũ): bỏ câu "chưa đo riêng", thêm mục "Kết quả đo" (bộ giả VL03 cạnh kiểm định tài liệu thật 10/12, nêu thẳng: không hơn Regex+GLiNER, định danh trực tiếp còn lộ ~27%, W1/W2 chưa thấy tác dụng, lớp 2 chỉ là gợi ý), đổi "ba lớp" thành "lớp 1 từ ba nguồn" để khỏi nhầm với lớp 2, thêm dòng Chữ ký, `scripts/`, `find_suspects`, lệnh compose có lớp 2, sửa mốc thời gian (bỏ Beta 27/12 và 'dừng thêm tính năng 03/01' không có trong thể lệ; Beta 13–23/12 là kế hoạch nội bộ). `deploy/README.md`: thêm lớp 2, sửa 'chỉ che .docx'.
+- README tổng (lần 1): giữ ảnh khái niệm `docs/architecture.png`, thêm mục "Sơ đồ chi tiết" (4 sơ đồ mới + link canvas), bổ sung lớp 2 vào bước 4 và bảng trạng thái (số đo thăm dò kèm giới hạn), thêm `docs/so-do/` vào bảng cấu trúc repo.
 
 ## 11/12/2026 — Cập nhật báo cáo SSIIC (Word + PDF) với bộ dò thứ hai
 
