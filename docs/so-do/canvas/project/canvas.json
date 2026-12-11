@@ -1,0 +1,58 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-10T12:00:00Z"
+ },
+ "title": "Kiến trúc hệ thống ViGuard",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 2012,
+   "h": 1620,
+   "title": "Kiến trúc hệ thống"
+  },
+  "Pipeline.dc.html": {
+   "x": 2092,
+   "y": 0,
+   "w": 1700,
+   "h": 1110,
+   "title": "Luồng xử lý một tài liệu"
+  },
+  "Simple.dc.html": {
+   "x": 3872,
+   "y": 0,
+   "w": 1500,
+   "h": 760,
+   "title": "Kiến trúc tổng quan (gọn)"
+  },
+  "UserFlow.dc.html": {
+   "x": 0,
+   "y": 1740,
+   "w": 1700,
+   "h": 1440,
+   "title": "Luồng người dùng · Nhân viên"
+  },
+  "AdminFlow.dc.html": {
+   "x": 1780,
+   "y": 1740,
+   "w": 1700,
+   "h": 880,
+   "title": "Luồng người dùng · Quản trị chính sách"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Pipeline.dc.html",
+  "Simple.dc.html",
+  "UserFlow.dc.html",
+  "AdminFlow.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}

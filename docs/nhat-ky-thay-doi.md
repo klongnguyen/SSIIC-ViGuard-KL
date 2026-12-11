@@ -5,6 +5,20 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 11/12/2026 — Vẽ lại sơ đồ kiến trúc và luồng người dùng trên claude.ai
+
+- Canvas https://claude.ai/artifact/DLa6j3P5zZDu6kDDVWXsLm cập nhật 5 artboard: Kiến trúc hệ thống (thêm lớp 2 OpenMed, chữ ký S1/S2, W1/W2 trong nhận diện, gợi ý chính sách P1/W3, tệp compose `.lop2.yml`, hướng phát triển LLM cục bộ + RAG), Luồng xử lý một tài liệu (thêm bước 5b lớp 2), **mới** Luồng người dùng · Nhân viên (9 bước, làn người dùng/web/hệ thống) và Luồng người dùng · Quản trị chính sách (soạn nháp, gợi ý, quét thử, áp dụng), bản gọn.
+- Dựng từ mã hiện tại (`backend/app/main.py`, `engine/viguard_engine/`, `web/src/components/`, `deploy/`), không đọc tài liệu thực. Không sửa mã trong repo; script sinh nằm ở scratchpad phiên Claude (tạm).
+- Ghi chú: tệp `second_detector` mặc định tắt nên vẽ nét đứt; hai bước "Staff không mở được trang Chính sách" suy từ `isAdmin` trong `App.tsx`.
+- Đưa lên Git: `scripts/ve_so_do.py` (script sinh, thay bản ở scratchpad), `docs/so-do/` gồm 5 ảnh PNG, `html/`, `canvas/` và README. Chụp PNG bằng Edge không giao diện, đã xem lại từng ảnh. Không đổi mã engine/backend/web, không chạy test.
+
+## 11/12/2026 — Cập nhật báo cáo SSIIC (Word + PDF) với bộ dò thứ hai
+
+- Sửa tại chỗ `docs/bao-cao/BaoCao_SSIIC_ViGuard_DT36.docx` (bản 08:41 ngày 11/12 giữ nguyên các chỉnh sửa tay, không dựng lại từ mẫu), xuất lại PDF bằng Word; hai tệp gitignore vì có MSSV. Bản sao trước khi sửa ở thư mục tạm của phiên.
+- Thêm: mục 3.3.6 (bộ dò thứ hai tùy chọn), mục 4.4.11 + Bảng 4.12/4.13 + Hình 4.11 (kết quả thăm dò từ `results.json` tổng hợp, ngoài các so sánh đăng ký trước), một đoạn hạn chế, cập nhật Kết luận/Hướng phát triển, tài liệu tham khảo [18], [19]; Bảng 3.1 và Bảng 4.2 cập nhật (engine 316, backend 112, giao diện 6, bộ đánh giá 75, tổng 509 thay 487).
+- Giữ đúng giới hạn: 0,5% lộ hoàn toàn là cận trên khi chấp nhận hết, F2 giảm 0,706 → 0,655, 83% gợi ý là báo nhầm, MST/CMND chưa cứu, chưa đo người duyệt, ngưỡng 0,75 chưa đo, giấy phép dữ liệu huấn luyện OpenMed chưa kiểm.
+- Cập nhật mục lục/danh mục hình/bảng bằng Word (41 trang, trước là 34); mục "3.6 Thiết kế API" từng còn trong mục lục cũ nhưng không có trong thân tài liệu, nay đã biến mất khỏi mục lục. Không đọc `errors_PRIVATE`, nhãn hay tài liệu thật.
+
 ## 11/12/2026 — Build lại api + web có lớp 2, bật bằng tệp compose riêng
 
 - Trưởng nhóm mở http://127.0.0.1:8080 (bản Docker cũ) và không thấy gợi ý. Đã build lại `viguard-api:vl18` và `viguard-web:vl18` từ mã mới, thêm `deploy/docker-compose.lop2.yml` (chỉ đặt `VIGUARD_SECOND_DETECTOR_PATH=/models/openmed-pii-vi`; `docker-compose.yml` giữ nguyên nên lớp 2 vẫn mặc định tắt). Khởi động: `docker compose -f docker-compose.yml -f docker-compose.ocr.yml -f docker-compose.lop2.yml up -d`; launcher `mo_demo.ps1` chưa dùng tệp thứ ba. Image tag cũ bị ghi đè.
