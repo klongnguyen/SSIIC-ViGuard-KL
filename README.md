@@ -14,8 +14,26 @@ ViGuard theo **kiến trúc lai**: tài liệu được xử lý ngay trên máy
 1. **Đọc tệp.** Word đọc theo cấu trúc XML, gồm cả phần ẩn (hộp chữ, chú thích, bình luận, thay đổi được theo dõi, siêu dữ liệu, ảnh chữ ký). PDF lấy lớp chữ kèm vị trí. Ảnh và bản quét đi qua OCR. Excel đọc ô, trang tính ẩn, ghi chú, công thức. Chữ được chuẩn hóa Unicode NFC.
 2. **Nhận diện ba lớp.** (1) Luật kèm kiểm tra hợp lệ: CCCD (mã tỉnh), mã số thuế, số thẻ (Luhn), số điện thoại, email, số giấy tờ theo nhãn. (2) Mô hình GLiNER zero-shot cho họ tên, tổ chức, địa chỉ, cộng luật ngữ cảnh tiếng Việt và nhận họ tên không dấu. (3) Từ khóa, mẫu và nhãn riêng của phòng ban.
 3. **Gộp kết quả.** Xử lý chồng lấn, ưu tiên kết quả đã qua kiểm tra hợp lệ, liên kết tên gọi ngắn với tên đầy đủ.
-4. **Người dùng duyệt.** Bỏ chỗ bắt nhầm, thêm chỗ bị sót. Với PDF và ảnh thì xem từng trang, vẽ thêm vùng che, giữ hoặc bỏ vùng chữ ký được đề xuất.
+4. **Người dùng duyệt.** Bỏ chỗ bắt nhầm, thêm chỗ bị sót. Với PDF và ảnh thì xem từng trang, vẽ thêm vùng che, giữ hoặc bỏ vùng chữ ký được đề xuất. Nếu bật lớp 2 (tùy chọn, mặc định tắt), một mô hình thứ hai (OpenMed) chỉ đánh dấu các chỗ **nghi ngờ** lớp 1 đã bỏ sót; những chỗ này chưa được che cho tới khi người dùng bấm Che.
 5. **Che và xuất.** Word: thay giá trị bằng mã giữ chỗ như `[HO_TEN_1]`, giữ bố cục. PDF và ảnh: tô kín vùng trên ảnh trang rồi dựng PDF mới. Excel: chỉ quét và cảnh báo, không xuất.
+
+### Sơ đồ chi tiết
+
+Dựng từ mã nguồn hiện tại, xem [`docs/so-do/`](docs/so-do/README.md) (bản tương tác: [canvas claude.ai](https://claude.ai/artifact/DLa6j3P5zZDu6kDDVWXsLm)).
+
+**Kiến trúc hệ thống** (máy người dùng, nginx, FastAPI, engine, mô hình, PostgreSQL, bí mật, hướng phát triển):
+
+![Kiến trúc hệ thống ViGuard](docs/so-do/kien-truc.png)
+
+**Luồng xử lý một tài liệu** (8 bước, 5b là lớp 2):
+
+![Luồng xử lý một tài liệu](docs/so-do/luong-tai-lieu.png)
+
+**Luồng người dùng.** Nhân viên quét, duyệt, che, tải tài liệu; quản trị viên soạn nháp, quét thử, áp dụng chính sách:
+
+![Luồng người dùng: nhân viên](docs/so-do/luong-nhan-vien.png)
+
+![Luồng người dùng: quản trị chính sách](docs/so-do/luong-quan-tri.png)
 
 ## Trạng thái hiện tại
 
@@ -25,6 +43,7 @@ ViGuard theo **kiến trúc lai**: tài liệu được xử lý ngay trên máy
 | PDF, ảnh | Xem từng trang, vẽ vùng, đề xuất vùng chữ ký, xuất PDF từ ảnh đã tô. OCR còn mất một số dấu tiếng Việt nên ảnh luôn phải duyệt tay |
 | Excel (.xlsx) | Chỉ quét và cảnh báo, chưa xuất bản che |
 | Chính sách phòng ban | Từ khóa, regex (RE2), nhãn riêng; quản trị viên đưa ví dụ để hệ thống gợi ý mẫu và tên nhãn, duyệt rồi mới áp dụng |
+| Lớp 2 · bộ dò thứ hai (OpenMed) | Tùy chọn, mặc định tắt (`VIGUARD_SECOND_DETECTOR_PATH`, bật bằng `deploy/docker-compose.lop2.yml`). Chỉ gợi ý chỗ nghi ngờ, không tự che. Đo thăm dò: lộ hoàn toàn 6,3% → 0,5% nhưng F2 giảm 0,706 → 0,655 và 83% gợi ý là báo nhầm; chưa cứu được MST/CMND |
 | Khôi phục giá trị gốc, tiện ích Chrome | Chưa làm, thuộc Vòng Chung kết (Q14). Mặc định tắt |
 | Ứng dụng máy trạm độc lập (Tauri) | Chưa làm. Hiện chạy bằng Docker, giao diện mở trong trình duyệt |
 
@@ -40,7 +59,7 @@ Số đo chính thức trên bộ 12 tài liệu giả (204 thực thể): F2 0,
 | `eval/` | Bộ dữ liệu giả, script đo chỉ số, thống kê (bootstrap, hoán vị, Holm), notebook kiểm định |
 | `deploy/` | Docker Compose (api, web, PostgreSQL), nginx, bản OCR |
 | `extension/` | Tiện ích Chrome (Manifest V3), để dành cho Vòng Chung kết |
-| `docs/` | Hợp đồng API ([`openapi.yaml`](docs/openapi.yaml)), phương án, kế hoạch, nhật ký thay đổi |
+| `docs/` | Hợp đồng API ([`openapi.yaml`](docs/openapi.yaml)), phương án, kế hoạch, nhật ký thay đổi; [`docs/so-do/`](docs/so-do/README.md) là sơ đồ kiến trúc và luồng người dùng (dựng bằng `scripts/ve_so_do.py`) |
 
 ## Hợp đồng giữa các module
 
