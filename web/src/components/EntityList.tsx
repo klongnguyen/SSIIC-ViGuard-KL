@@ -5,6 +5,7 @@ const SOURCE: Record<string, string> = {
   regex: "mẫu",
   gliner: "AI",
   ner: "AI",
+  openmed: "AI",
   dictionary: "từ khóa",
   user: "bạn thêm",
 };

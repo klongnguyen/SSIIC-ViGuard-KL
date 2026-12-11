@@ -166,3 +166,40 @@ def is_valid_hotline(value: str) -> bool:
     """Tổng đài 1800/1900 (8 hoặc 10 chữ số); bộ nhận diện bắt buộc có từ khóa ngữ cảnh."""
     digits = only_digits(value)
     return len(digits) in (8, 10) and digits[:4] in ("1800", "1900")
+
+
+# --- Kiểm hình thức theo loại (dùng chung cho lọc gợi ý lớp 2 và kiến trúc lai) ---
+
+_EMAIL_FULL = re.compile(r"[^@\s]+@[^@\s]+\.[A-Za-z]{2,}")
+_DATE_PARTS = re.compile(r"(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})")
+
+
+def is_valid_date(value: str) -> bool:
+    """Ngày dd/mm/yyyy có thật, từ năm 1900 và không ở tương lai."""
+    m = _DATE_PARTS.search(value)
+    if not m:
+        return False
+    d, mo, y = (int(x) for x in m.groups())
+    try:
+        born = date(y, mo, d)
+    except ValueError:
+        return False
+    return 1900 <= y and born <= date.today()
+
+
+def form_ok(vtype: str, value: str) -> bool:
+    """Giá trị có đúng hình thức của loại không (SDT, STK, SO_THE, DINH_DANH, NGAY_SINH, EMAIL). Loại khác: True."""
+    if vtype == "SDT":
+        return is_phone_number(value)
+    if vtype == "STK":
+        return is_valid_bank_account(value)
+    if vtype == "SO_THE":
+        return is_valid_luhn(value)
+    if vtype == "DINH_DANH":
+        digits = only_digits(value)
+        return len(digits) in (9, 12) and not is_dummy_number(digits)
+    if vtype == "NGAY_SINH":
+        return is_valid_date(value)
+    if vtype == "EMAIL":
+        return _EMAIL_FULL.fullmatch(value.strip()) is not None
+    return True

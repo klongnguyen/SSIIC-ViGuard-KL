@@ -48,6 +48,25 @@ export function colorFor(type: string): string {
 
 export const keyOf = (e: Pick<Entity, "start" | "end">) => `${e.start}-${e.end}`;
 
+/** Nhãn xem trước khi che, theo thứ tự xuất hiện: `[HO_TEN_1]` (cùng giá trị thì cùng mã), hoặc `[DA_CHE]` khi che kín. Chỉ để hiển thị. */
+export function previewLabels(entities: Entity[], redact: boolean): Map<string, string> {
+  const out = new Map<string, string>();
+  const seen = new Map<string, string>();
+  const counter: Record<string, number> = {};
+  for (const e of [...entities].sort((a, b) => a.start - b.start)) {
+    if (redact) { out.set(keyOf(e), "[DA_CHE]"); continue; }
+    const same = `${e.type}|${e.text.trim().toLowerCase()}`;
+    let code = seen.get(same);
+    if (!code) {
+      counter[e.type] = (counter[e.type] ?? 0) + 1;
+      code = `[${e.type}_${counter[e.type]}]`;
+      seen.set(same, code);
+    }
+    out.set(keyOf(e), code);
+  }
+  return out;
+}
+
 export type Piece = { start: number; text: string; entity: Entity | null };
 
 /** Cắt văn bản thành các đoạn thường và đoạn thực thể (thực thể đã sắp, không chồng lấn). */

@@ -8,13 +8,15 @@ export type Entity = {
   type: string;
   text: string;
   score: number;
-  source: "regex" | "gliner" | "ner" | "dictionary" | "user";
+  source: "regex" | "gliner" | "ner" | "dictionary" | "user" | "openmed";
+  // Kiến trúc lai: dong_thuan = hai mô hình cùng thấy; xung_dot = hai nguồn không thống nhất (đã che, nên xem lại). Chỉ để hiển thị.
+  flags?: string[];
 };
 
 export type User = { id: string; username: string; role: string; dept_id: string | null };
 export type Session = { token: string; user: User; expiresAt: number };
-// Lớp 2 (tùy chọn): chỗ nghi ngờ còn sót hoặc mới che một phần; chưa che, người duyệt quyết định
-export type Suspect = { start: number; end: number; type: string; text: string; score: number; reason: "sot" | "che_mot_phan"; covered: number };
+// Chỗ cần xem lại (có khi bật kiến trúc lai hoặc bộ dò thứ hai): còn sót hoặc mới che một phần; chưa che, người duyệt quyết định
+export type Suspect = { start: number; end: number; type: string; text: string; score: number; reason: "sot" | "che_mot_phan"; covered: number; source?: "gliner" | "openmed" };
 export type ScanResult = { text: string; entities: Entity[]; suspects?: Suspect[]; warnings?: string[] };
 // kind/source/label chỉ có ở vùng do hệ thống đề xuất (S2: "signature"); máy chủ chỉ dùng page và box khi xuất
 export type Region = { page: number; box: [number, number, number, number]; kind?: string; source?: string; label?: string };

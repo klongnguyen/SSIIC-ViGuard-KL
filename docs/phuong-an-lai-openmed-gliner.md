@@ -1,6 +1,6 @@
 # Q17 · Nhận diện lai: OpenMed + GLiNER + bộ luật ViGuard
 
-**Trạng thái:** trưởng nhóm **chốt kiến trúc ngày 11/12/2026** và quyết định **triển khai hoàn toàn**: kiến trúc lai thay luồng nhận diện hiện tại (lớp 1 tự che + lớp 2 gợi ý) và trở thành đường chạy chính của sản phẩm. **Đang chuẩn bị, chưa viết mã.** Mã hiện tại (commit `0c71564`) vẫn chạy kiến trúc cũ; các số đã báo cáo là của kiến trúc cũ và không đổi. Những điểm còn chờ chốt nằm ở mục 11.
+**Trạng thái:** trưởng nhóm **chốt kiến trúc ngày 11/12/2026** và quyết định **triển khai hoàn toàn**: kiến trúc lai thay luồng nhận diện hiện tại (lớp 1 tự che + lớp 2 gợi ý) và trở thành đường chạy chính của sản phẩm. **CK07a–CK07f xong ngày 11/12 (engine, backend, web, openapi, deploy, đo thăm dò, khóa cấu hình); kiến trúc lai là đường chạy mặc định, lớp 2 cũ đã gỡ khỏi sản phẩm.** CK07g (đo trên tập kiểm thử sạch) còn chờ tập đó. **Sàn ứng viên GLiNER chốt 0,30:** trên VL03 giả, sàn 0,30 cho lộ hoàn toàn 3,4% (7/204) so với E 3,9% (8/204), còn sàn 0,40 và 0,50 đều 3,9% (bằng E); phần tự che của H chứa phần tự che của E ở 12/12 tài liệu. Ngưỡng OpenMed 0,5 và thứ tự 6 tiêu chí giữ nguyên. Cấu hình được khóa bằng băm ở `eval/cau_hinh_lai.khoa.json` (tạo và kiểm bằng `eval/khoa_cau_hinh_lai.py`); sửa engine sau khi khóa thì phải khóa lại và ghi nhật ký. Số đo thăm dò trên bộ giả VL03, cấu hình khác, không thay số chính thức (VL03 0,889; tài liệu thật 0,706); E hiện là 0,914 vì engine đã có W1/W2. Những điểm còn chờ chốt nằm ở mục 11.
 
 Sơ đồ: [`docs/so-do/`](so-do/README.md) (5 sơ đồ có tiền tố `lai-`; sơ đồ kiến trúc cũ chuyển vào `docs/so-do/truoc-q17/`). Kế hoạch: việc CK07a–CK07g trong [kế hoạch triển khai](ke-hoach-trien-khai.md).
 
@@ -46,7 +46,7 @@ Văn bản NFC ──┼─ Nguồn 2 · GLiNER (cả ứng viên dưới ngư�
 | Thành phần | Việc | Hiện có hay mới |
 |---|---|---|
 | Nguồn 1 · Luật và regex (`detect.py`, `validators.py`, `labeled_ids.py`, `address.py`, `org.py`) | Định danh số có kiểm hợp lệ, giấy tờ theo nhãn, địa chỉ, tổ chức | Có, giữ nguyên |
-| Nguồn 2 · GLiNER (`ner.py`) | Họ tên, tổ chức, địa chỉ, nhãn riêng | Có. **Mới:** trả thêm ứng viên dưới ngưỡng (đề xuất từ 0,30), gắn nhãn "dưới ngưỡng", không tự che khi đứng một mình |
+| Nguồn 2 · GLiNER (`ner.py`) | Họ tên, tổ chức, địa chỉ, nhãn riêng | Có. **Mới:** trả thêm ứng viên dưới ngưỡng (từ 0,30, đã chốt ở CK07f), gắn nhãn "dưới ngưỡng", không tự che khi đứng một mình |
 | Nguồn 3 · OpenMed (`second_detector.py`, Base-184M) | 54 loại ánh xạ sang mã ViGuard | Có (lớp 2). **Đổi vai trò:** đưa mọi dự đoán vào Fusion, không chỉ phần chưa che |
 | Nhãn phòng ban (`custom.py`, chính sách) | Từ khóa, regex RE2, tên nhãn cho GLiNER | Có. OpenMed không nhận nhãn riêng |
 | Fusion (dự kiến `fusion.py`) | Gom cụm chồng nhau, bỏ trùng y hệt, ghi nguồn, cờ "hai mô hình cùng thấy" | **Mới.** Không loại phương án nào |
@@ -103,8 +103,8 @@ Hệ quả cần kiểm chứng: xét theo ký tự, phần được tự che c�
 ## 6. Những gì không đổi
 
 - Q14 (che một chiều), Q15 (xử lý trên máy), chạy không cần mạng, đường đọc và che DOCX/PDF/XLSX, lan che, kiểm tra rò rỉ, nhật ký chỉ ghi số lượng.
-- **Kiến trúc lai là đường chạy chính.** Trong lúc phát triển (CK07b–CK07e) nó nằm sau cờ cấu hình để luồng cũ vẫn chạy và so được từng bước. Tới CK07f, sau khi khóa cấu hình, bật làm mặc định và gỡ lớp 2 cũ (OpenMed chỉ gợi ý). Phần đó được thay bằng Nguồn 3 + định tuyến.
-- Số đã báo cáo (VL03 F2 0,889; tài liệu thật F2 0,706) là của kiến trúc cũ. Sau CK07f báo số của kiến trúc lai, ghi rõ là cấu hình khác, không viết đè số cũ.
+- **Kiến trúc lai là đường chạy chính (CK07f, 11/12).** Trong lúc phát triển (CK07b–CK07e) nó nằm sau cờ cấu hình để luồng cũ chạy và so được từng bước. Sau khi khóa cấu hình, nó bật mặc định (`VIGUARD_HYBRID` bỏ trống là bật; `VIGUARD_HYBRID=0` là đường dự phòng chỉ luật và GLiNER). Lớp 2 cũ (OpenMed chỉ gợi ý) đã gỡ khỏi backend và deploy; engine giữ `find_suspects`, `accept_suspects`, `filter_suspects` chỉ để các công cụ đo tái lập số cũ. Phần đó được thay bằng Nguồn 3 + định tuyến.
+- Số đã báo cáo (VL03 F2 0,889; tài liệu thật F2 0,706) là của kiến trúc cũ. Số của kiến trúc lai ghi riêng, là cấu hình khác, không viết đè số cũ.
 - API: `/api/files/scan` giữ `entities` (tự che) và `suspects` (cần duyệt), thêm trường nguồn và cờ. Phải sửa `docs/openapi.yaml`, cần TV2 duyệt.
 
 ## 7. Đóng góp nêu trong hồ sơ
@@ -134,15 +134,15 @@ Nói: "mô hình đề xuất, luật quyết định tự che hay hỏi ngườ
 
 | Mã | Việc | Đầu ra và cổng kiểm | Hạn dự kiến |
 |---|---|---|---|
-| CK07a | Đo nền trên VL03 (GLiNER ngưỡng 0,30 + OpenMed, có dấu và không dấu); lập bảng bổ trợ | Bảng bổ trợ dùng để chọn ngưỡng ứng viên và ưu tiên nguồn. Nếu "chỉ OpenMed đúng" và "đồng thuận dưới ngưỡng" đều nhỏ thì phần thêm vào đi vào **cần duyệt** thay vì tự che | 13/12 |
-| CK07b | Nguồn và ứng viên: thêm nguồn GLiNER/OpenMed vào thực thể; GLiNER trả ứng viên dưới ngưỡng; OpenMed trả mọi dự đoán | Mặc định không đổi kết quả: test hồi quy E giống hệt engine cũ | 15/12 |
-| CK07c | Fusion: gom cụm, bỏ trùng, cờ đồng thuận | Test bốn trường hợp trên câu giả | 17/12 |
-| CK07d | Bộ luật chọn + định tuyến, sau cờ cấu hình trong lúc phát triển | Test thứ tự tiêu chí; test phần tự che chứa phần tự che cũ (theo ký tự) | 19/12 |
-| CK07e | Backend + web: trả nguồn, cờ; khung "Lớp 2" đổi thành "Cần bạn xem lại" theo định tuyến; `openapi.yaml` | Test backend/web qua; TV2 duyệt | 22/12 |
-| CK07f | Đo trên tập phát triển; chốt ngưỡng ứng viên, thứ tự tiêu chí; khóa cấu hình (ghi hash); **bật kiến trúc lai làm mặc định, gỡ lớp 2 cũ** | Báo cáo thăm dò + tệp cấu hình khóa; test toàn bộ qua với cấu hình mặc định mới | 27/12 |
-| CK07g | Đo một lần trên tập kiểm thử sạch; đưa số vào báo cáo Chung kết | Kết quả kèm khoảng tin cậy, không sửa sau khi xem | 31/12 |
+| CK07a | **Xong 11/12.** Đo nền trên VL03 (GLiNER ngưỡng 0,30 + OpenMed, có dấu và không dấu); lập bảng bổ trợ | Bảng bổ trợ dùng để chọn ngưỡng ứng viên và ưu tiên nguồn. Nếu "chỉ OpenMed đúng" và "đồng thuận dưới ngưỡng" đều nhỏ thì phần thêm vào đi vào **cần duyệt** thay vì tự che | 13/12 |
+| CK07b | **Xong 11/12.** Nguồn và ứng viên: thêm nguồn GLiNER/OpenMed vào thực thể; GLiNER trả ứng viên dưới ngưỡng; OpenMed trả mọi dự đoán | Mặc định không đổi kết quả: test hồi quy E giống hệt engine cũ | 15/12 |
+| CK07c | **Xong 11/12.** Fusion: gom cụm, bỏ trùng, cờ đồng thuận | Test bốn trường hợp trên câu giả | 17/12 |
+| CK07d | **Xong 11/12.** Bộ luật chọn + định tuyến, sau cờ cấu hình trong lúc phát triển | Test thứ tự tiêu chí; test phần tự che chứa phần tự che cũ (theo ký tự) | 19/12 |
+| CK07e | **Xong 11/12.** Backend + web: trả nguồn, cờ; khung "Lớp 2" đổi thành "Cần bạn xem lại" theo định tuyến; `openapi.yaml` | Test backend/web qua; TV2 duyệt | 22/12 |
+| CK07f | **Xong 11/12.** Đo trên tập phát triển (bộ giả VL03); chốt sàn ứng viên 0,30, thứ tự tiêu chí; khóa cấu hình (ghi hash); **bật kiến trúc lai làm mặc định, gỡ lớp 2 cũ khỏi sản phẩm** | Báo cáo thăm dò + tệp cấu hình khóa; test toàn bộ qua với cấu hình mặc định mới | 27/12 |
+| CK07g | **Chờ tập kiểm thử sạch.** Đo một lần trên tập kiểm thử sạch; đưa số vào báo cáo Chung kết | Kết quả kèm khoảng tin cậy, không sửa sau khi xem | 31/12 |
 
-Đóng băng tính năng 03/01/2027. **Dự phòng:** nếu tới CK07f kiến trúc lai làm tăng mức lộ so với bản cũ (E) thì giữ bản cũ làm mặc định cho buổi demo Chung kết và ghi kết quả vào báo cáo. Mục 5 bảo đảm phần tự che chỉ thêm, nên trường hợp này khó xảy ra; nếu xảy ra là có lỗi cần sửa.
+Đóng băng tính năng 03/01/2027. **Dự phòng:** nếu kiến trúc lai làm tăng mức lộ so với bản cũ (E) thì giữ bản cũ làm mặc định cho buổi demo Chung kết. Trên VL03 giả, kiến trúc lai không tăng lộ so với E (3,4% so với 3,9%), nên dự phòng này không kích hoạt; đường dự phòng vẫn dùng được bằng `VIGUARD_HYBRID=0`.
 
 ### Tệp và thư mục sẽ thêm hoặc sửa
 
@@ -158,10 +158,35 @@ Nói: "mô hình đề xuất, luật quyết định tự che hay hỏi ngườ
 | `engine/tests/` | Thêm | Test bốn trường hợp Fusion, thứ tự tiêu chí, định tuyến, và test "phần tự che mới chứa phần tự che cũ" (câu giả) |
 | `backend/app/main.py`, `docs/openapi.yaml` | Sửa | `/api/scan`, `/api/files/scan` trả nguồn, cờ, hướng định tuyến; nạp OpenMed như một nguồn thay `VIGUARD_SECOND_DETECTOR_PATH`. TV2 duyệt |
 | `web/src/components/SuspectPanel.tsx`, `Highlighted.tsx`, `Workspace.tsx` | Sửa | Khung "Cần bạn xem lại" theo định tuyến, hiện nguồn và cờ |
-| `deploy/docker-compose*.yml`, `scripts/mo_demo.ps1` | Sửa | OpenMed thành mô hình bắt buộc khi bật kiến trúc lai; gộp `docker-compose.lop2.yml` vào cấu hình chính ở CK07f |
+| `deploy/docker-compose*.yml`, `scripts/mo_demo.ps1` | Sửa | OpenMed thành mô hình bắt buộc của đường mặc định; CK07f đã đưa biến lai vào `docker-compose.yml` và xóa `docker-compose.lop2.yml`, `docker-compose.lai.yml` |
 | `eval/` | Thêm | Kịch bản đo cấu hình R, A, B, D, E, G, H′, bảng bổ trợ, ba chế độ của H′ |
 
 Tên tệp mới là đề xuất, có thể đổi khi viết mã. Mọi thay đổi chạm engine, backend, web, openapi cần người thứ hai duyệt.
+
+### Quyết định kỹ thuật khi viết mã (11/12)
+
+Đối chiếu kế hoạch với mã cho thấy một số chỗ chưa định nghĩa hoặc chưa khớp. Chốt như sau; các mục trưởng nhóm cần quyết vẫn ở mục 11.
+
+| # | Chỗ chưa rõ | Chốt |
+|---|---|---|
+| Q1 | Mốc so sánh | Cấu hình E = engine hiện tại (cờ lai tắt), đo lại cùng lượt với kiến trúc lai trên VL03 để so cặp. Số chính thức 0,889 và số thăm dò 0,914 giữ nguyên, không ghi đè |
+| Q2 | Nguồn OpenMed | Thêm `EntitySource.OPENMED = "openmed"`. `Entity` thêm trường `flags` (tuple, mặc định rỗng); luồng cũ không gắn cờ nên kết quả không đổi |
+| Q3 | Nút luật có nguồn DICTIONARY (từ khóa nhãn, W2) | Thuộc Nguồn 1 khi định tuyến (tự che như hiện tại). W1 và lan che chạy **sau** bước chọn và định tuyến, như luồng cũ |
+| Q4 | OpenMed không có nhãn MST, CCCD | Hàng "OpenMed thấy loại số và qua kiểm" chỉ áp dụng cho SĐT, email, số thẻ, STK (loại có trong ánh xạ). MST, CCCD chỉ do luật bắt |
+| Q5 | Ngày sinh | ViGuard không có loại che ngày sinh. Dự đoán ngày sinh và `DINH_DANH` (SSN) của OpenMed chỉ vào "cần duyệt", không tự che. Tiêu chí 5 không dùng ví dụ ngày sinh |
+| Q6 | "Chồng lấn", "cùng ranh giới" | Chồng lấn: hai khoảng chung ít nhất một ký tự. Cùng ranh giới: bằng nhau sau khi cắt khoảng trắng và dấu câu ở hai đầu. "Hai mô hình cùng thấy": trong một cụm có ứng viên GLiNER (kể cả dưới ngưỡng) và ứng viên OpenMed, cả hai thuộc loại ViGuard che (không tính ngày sinh, `DINH_DANH`); khác loại thì vẫn tự che, loại do tiêu chí 4–5 quyết (trường hợp 3) |
+| Q7 | Tiêu chí 4 (nhãn trường) | Bảng nhãn trường riêng trong `chon_ket_qua.py`, xét đoạn đứng trước trên cùng dòng (tối đa 40 ký tự): "Họ và tên", "Họ tên", "Ông", "Bà", "Người đại diện" → họ tên; "Địa chỉ", "Trụ sở", "Thường trú", "Nơi ở" → địa chỉ; "Công ty", "Tên doanh nghiệp", "Đơn vị" → tổ chức |
+| Q8 | Tiêu chí 1 | Áp dụng khi cụm có ứng viên của Nguồn 1 hoặc ứng viên OpenMed loại số qua `validators`. Trước Fusion, `_carve_identifiers` tách số định danh ra khỏi địa chỉ và tổ chức (trường hợp 4) |
+| Q9 | Thứ tự hàm | Ba nguồn → `_drop_excluded` → tách số định danh → Fusion → chọn → định tuyến → bảo đảm chứa phần cũ → W1 → lan che. Bảo đảm chứa phần cũ: tập tự che cũ (`_resolve_overlaps` trên Nguồn 1 + GLiNER đạt ngưỡng) được giữ; khoảng mới chứa khoảng cũ thì thay; chồng một phần thì gộp thành hợp hai khoảng, giữ loại cũ, gắn cờ xung đột |
+| Q10 | Cờ cấu hình | Toàn hệ thống, không theo phòng ban: biến môi trường backend `VIGUARD_HYBRID` (mặc định bật từ CK07f; `0` là đường dự phòng), cần `VIGUARD_SECOND_DETECTOR_PATH` trỏ tới OpenMed. Engine có hàm vào riêng `detect_hybrid`; `detect()` giữ nguyên |
+| Q11 | `find_suspects` lọc theo lớp 1 | Giữ nguyên cho luồng cũ tới khi gỡ lớp 2. Nguồn 3 dùng hàm mới trả mọi dự đoán đã ánh xạ |
+| Q12 | Vòng import | `detect_hybrid` nạp `second_detector`, `fusion`, `chon_ket_qua`, `dinh_tuyen` muộn (trong thân hàm); ba module mới không import `detect` hay `second_detector` ở mức module |
+| Q13 | Đo CK07a | Bảng bổ trợ đo bằng kịch bản mới trong `eval/`, dùng cache GLiNER sàn 0,1 rồi lọc theo ngưỡng, không sửa engine. "Nhỏ" = dưới 2% số thực thể đáp án |
+| Q14 | Ưu tiên nguồn theo loại (tiêu chí 5) | Mặc định chưa chốt trên tập phát triển: họ tên, tổ chức, địa chỉ → GLiNER; SĐT, email, STK, số thẻ → OpenMed; loại khác → GLiNER |
+| Q15 | Hợp đồng API | Chỉ thêm, không bỏ: `Entity.source` thêm `openmed`; `Entity.flags` (`dong_thuan`, `xung_dot`); `Suspect.source` (`gliner`, `openmed`); `Suspect.reason` giữ `sot`/`che_mot_phan`. Chữ "Lớp 2" trên web đổi thành "Cần bạn xem lại". TV2 duyệt trước khi gộp |
+| Q16 | RAM, thời gian | Đo bằng `psutil` (RSS tiến trình) và đồng hồ đầu-cuối mỗi tài liệu trong kịch bản đo |
+| Q17 | Mô hình | Dùng Base-184M đã ghim tới khi trưởng nhóm chốt khác |
+| Q18 | Cấu hình đo | R, A, E, E + lớp 2 cũ (chấp nhận hết), H′ (lai); thêm độ nhạy ngưỡng ứng viên 0,30 / 0,40 / 0,50. D, G làm sau nếu cần |
 
 ## 11. Rủi ro và việc còn chờ chốt
 
@@ -179,5 +204,4 @@ Tên tệp mới là đề xuất, có thể đổi khi viết mã. Mọi thay �
 1. Giữ Base-184M (đã tải, đã đo; tài liệu này mặc định dùng) hay thử Small-44M (prompt v2 ghi).
 2. Tập kiểm thử sạch: thu tài liệu mới chưa ai xem, hay dùng tập giữ riêng 20/448 sau khi duyệt (kèm giới hạn Q16 đã ghi).
 3. Bỏ cấu hình F và I khỏi kế hoạch đo.
-4. Ngưỡng ứng viên GLiNER (đề xuất 0,30, chốt ở CK07f).
-5. Hồ sơ Vòng Loại (11–12/12): đề xuất chỉ nêu kiến trúc lai ở mục hướng phát triển, không nêu như việc đã làm.
+4. Hồ sơ Vòng Loại (11–12/12): đề xuất chỉ nêu kiến trúc lai ở mục hướng phát triển, không nêu như việc đã làm.

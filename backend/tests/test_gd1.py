@@ -45,6 +45,7 @@ def test_health_reports_model_and_db_off_by_default(monkeypatch):
     with TestClient(app) as client:  # chạy lifespan: không có đường dẫn mô hình thì chỉ dùng regex
         body = client.get("/health").json()
     assert body["status"] == "ok" and body["model"] == "off"
+    assert body["hybrid"] is False   # conftest đặt VIGUARD_HYBRID=0
     assert body["db"] in ("off", "ok", "error")
 
 

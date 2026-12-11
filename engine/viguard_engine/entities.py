@@ -18,6 +18,7 @@ class EntitySource(str, Enum):
     NER = "ner"                # Mô hình NER tiếng Việt chuyên biệt
     DICTIONARY = "dictionary"  # Từ điển họ tên, đơn vị hành chính
     USER = "user"              # Người dùng tự đánh dấu
+    OPENMED = "openmed"        # Mô hình gán nhãn token OpenMed PII (nguồn của kiến trúc lai, Q17)
 
 
 class Mode(str, Enum):
@@ -33,6 +34,8 @@ class Entity:
     sau khi đã chuẩn hóa Unicode NFC.
     type là mã loại viết hoa không dấu, ví dụ HO_TEN, CCCD, SDT, MST,
     hoặc mã của nhãn tùy biến do quản trị viên tạo.
+    flags là cờ ghi chú cho kiến trúc lai (ví dụ "duoi_nguong": ứng viên GLiNER dưới ngưỡng của nhãn).
+    Luồng detect() hiện tại không gắn cờ nào, nên mặc định rỗng và kết quả cũ không đổi.
     """
 
     start: int
@@ -41,10 +44,29 @@ class Entity:
     text: str
     score: float = 1.0
     source: EntitySource = EntitySource.REGEX
+    flags: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if self.start < 0 or self.end <= self.start:
             raise ValueError(f"Vị trí không hợp lệ: {self.start}..{self.end}")
+
+
+@dataclass(frozen=True)
+class Suspect:
+    """Một chỗ nghi ngờ còn sót hoặc mới che một phần, chờ người duyệt quyết định.
+
+    Dùng chung cho bộ dò thứ hai (second_detector.find_suspects) và kiến trúc lai (detect_hybrid).
+    """
+
+    start: int
+    end: int
+    type: str
+    text: str
+    score: float
+    reason: str      # "sot": chưa có thực thể nào phủ; "che_mot_phan": thực thể hiện có chỉ phủ một phần
+    covered: float   # tỉ lệ ký tự đã nằm trong thực thể hiện có (0 đến dưới 1)
+    source_labels: tuple[str, ...] = ()   # nhãn gốc của mô hình, để giải thích cho người duyệt
+    source: str = "openmed"               # nguồn của chỗ nghi ngờ: "openmed" hoặc "gliner"
 
 
 @dataclass
