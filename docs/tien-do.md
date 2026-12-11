@@ -1,4 +1,12 @@
-# Tiến độ ViGuard (cập nhật 10/12/2026)
+# Tiến độ ViGuard (cập nhật 11/12/2026: thêm Q17; các mục khác đối chiếu 10/12)
+
+## Kiến trúc nhận diện lai (Q17): kiến trúc chính thức, đang triển khai
+
+- **Đã chốt:** trưởng nhóm chọn kiến trúc lai OpenMed + GLiNER + bộ luật ViGuard. Ba nguồn (luật, GLiNER, OpenMed) → Fusion gom cụm, ghi nguồn → bộ luật chấm, chọn, quét bổ sung → định tuyến tự che hoặc người duyệt. Đặc tả, lý do và số đo làm căn cứ: [phương án Q17](phuong-an-lai-openmed-gliner.md). Sơ đồ: `docs/so-do/lai-*.png`.
+- **Triển khai hoàn toàn** (trưởng nhóm quyết định 11/12): kiến trúc lai thay lớp 1 + lớp 2 làm đường chạy chính. Đang chuẩn bị, chưa viết mã. Mã hiện tại (`0c71564`) và các số đã báo cáo (của kiến trúc cũ) không đổi. Trong lúc phát triển (CK07b–CK07e) kiến trúc lai nằm sau cờ cấu hình; tới CK07f bật mặc định và gỡ lớp 2 cũ.
+- **Việc tiếp theo:** CK07a đo nền khoảng bổ trợ của hai mô hình trên VL03 (hạn 13/12), dùng để chọn ngưỡng ứng viên và ưu tiên nguồn; nếu khoảng bổ trợ nhỏ thì phần thêm đi vào "cần duyệt" thay vì tự che. Sau đó CK07b–CK07g đến 31/12, xem [kế hoạch](ke-hoach-trien-khai.md) và danh sách tệp sẽ sửa trong [phương án Q17](phuong-an-lai-openmed-gliner.md).
+- **Chờ trưởng nhóm chốt:** OpenMed Base-184M hay Small-44M; tập kiểm thử sạch; bỏ cấu hình F, I khỏi kế hoạch đo; ngưỡng ứng viên GLiNER; cách nêu trong hồ sơ Vòng Loại (đề xuất: chỉ ở mục hướng phát triển).
+- Các việc khác ngày 11/12 (kiểm định thật, lớp 2, 7 việc sau đánh giá tổng thể) ghi ở [nhật ký thay đổi](nhat-ky-thay-doi.md) và README; mục này chỉ thêm Q17.
 
 ## Cải tiến nhận diện và che chữ ký 10/12 (đối chiếu lại tiến độ)
 
