@@ -5,6 +5,14 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 11/12/2026 — README thêm luồng xử lý một tài liệu (kiến trúc lai); gộp vào `main`
+
+- Trưởng nhóm xem trang GitHub và thấy README vẫn là kiến trúc cũ. Lý do: commit `45b0ae3` mới ở nhánh `fix/docx-hop-chu-trung`, còn
+  trang chủ hiện nhánh `main`. Theo yêu cầu, đã mở PR #23 (`fix/docx-hop-chu-trung` → `main`) qua GitHub API và gộp (`57fa5e1`).
+  Trước khi gộp đã kiểm tra nội dung sau gộp giống hệt `45b0ae3` (đã qua hook kiểm thử).
+- README, mục kiến trúc lai: thêm sơ đồ `lai-luong-tai-lieu.png` và 10 bước xử lý một tài liệu, ghi rõ các bước mới chưa triển khai.
+  Chỉ đổi tài liệu.
+
 ## 11/12/2026 — Q17 triển khai hoàn toàn: cập nhật tài liệu, thư mục sơ đồ, sơ đồ kiến trúc chỉ ghi tiêu đề
 
 Trưởng nhóm quyết định **triển khai hoàn toàn** kiến trúc lai: kiến trúc lai thay lớp 1 tự che + lớp 2 gợi ý và thành đường chạy

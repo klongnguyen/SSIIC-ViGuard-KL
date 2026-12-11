@@ -25,7 +25,28 @@ Lịch: CK07a–CK07g, từ 13/12 đến 31/12/2026. Trong lúc phát triển, k
 
 ![Kiến trúc hệ thống ViGuard · nhận diện lai](docs/so-do/lai-kien-truc.png)
 
-Sơ đồ khác ([`docs/so-do/`](docs/so-do/README.md), bản tương tác trên [canvas claude.ai](https://claude.ai/artifact/DLa6j3P5zZDu6kDDVWXsLm)): [tổng quan gọn](docs/so-do/lai-tong-quan-gon.png), [luồng xử lý một tài liệu](docs/so-do/lai-luong-tai-lieu.png), [Fusion và bộ luật](docs/so-do/lai-fusion-bo-luat.png), [luồng nhân viên](docs/so-do/lai-luong-nhan-vien.png), [luồng quản trị chính sách](docs/so-do/luong-quan-tri.png) (không đổi theo Q17).
+#### Luồng xử lý một tài liệu (kiến trúc lai)
+
+![Luồng xử lý một tài liệu · nhận diện lai](docs/so-do/lai-luong-tai-lieu.png)
+
+1. **Tải tệp lên** (DOCX, PDF, ảnh, XLSX, tối đa 20 MB), chọn chính sách phòng ban.
+2. **Cổng vào API**: kiểm tra vé đăng nhập và phòng ban; nội dung chỉ giữ trong RAM.
+3. **Đọc và kiểm tra tệp**: từ chối macro, đối tượng nhúng, bom zip; PDF dựng ảnh trang; ảnh và bản quét qua OCR cục bộ.
+4. **Nhận diện ba nguồn song song**, trên văn bản đã chuẩn hóa NFC:
+   - Nguồn 1, luật và regex: định danh có kiểm tra hợp lệ (CCCD, MST, số thẻ, SĐT, email, giấy tờ theo nhãn).
+   - Nguồn 2, GLiNER: họ tên, tổ chức, địa chỉ, nhãn riêng; giữ cả ứng viên dưới ngưỡng.
+   - Nguồn 3, OpenMed: 54 loại thông tin cá nhân, ánh xạ sang mã ViGuard.
+   - Nhãn của phòng ban (từ khóa, regex) dùng cho luật và GLiNER.
+5. **Fusion**: gom các kết quả chồng nhau, bỏ trùng y hệt, ghi nguồn, đánh dấu chỗ hai mô hình cùng thấy. Không loại phương án nào.
+6. **Bộ luật ViGuard**: kiểm tra hợp lệ, ngữ cảnh, sửa ranh giới; chọn kết quả tốt hơn trong mỗi cụm theo 6 tiêu chí; quét bổ sung chỗ cả hai mô hình sót.
+7. **Định tuyến**: chỗ có căn cứ thì tự che; xung đột chưa quyết thì che và gắn cờ; chỗ chỉ một mô hình thấy thì chuyển người duyệt.
+8. **Người dùng duyệt**: xem nguồn của phần tự che, xem trước các mục gắn cờ, bấm Che hoặc Bỏ qua ở mục cần duyệt; ảnh và bản quét duyệt từng trang.
+9. **Che, xuất, kiểm tra**: Word thay chữ trong XML; PDF và ảnh thay pixel rồi dựng PDF mới; lan che mọi lần xuất hiện; còn rò rỉ thì từ chối trả tệp.
+10. **Trả tệp, ghi nhật ký**: phiên trong RAM tự hết hạn; nhật ký chỉ ghi số lượng theo loại, không lưu giá trị gốc.
+
+Các bước 4 (Nguồn 2 giữ ứng viên dưới ngưỡng, Nguồn 3), 5, 6 (chọn trong cụm), 7 và phần nguồn, cờ ở bước 8 là phần mới, **chưa triển khai**.
+
+Sơ đồ khác ([`docs/so-do/`](docs/so-do/README.md), bản tương tác trên [canvas claude.ai](https://claude.ai/artifact/DLa6j3P5zZDu6kDDVWXsLm)): [tổng quan gọn](docs/so-do/lai-tong-quan-gon.png), [Fusion và bộ luật](docs/so-do/lai-fusion-bo-luat.png), [luồng nhân viên](docs/so-do/lai-luong-nhan-vien.png), [luồng quản trị chính sách](docs/so-do/luong-quan-tri.png) (không đổi theo Q17).
 
 Sơ đồ của luồng hiện tại (trước Q17, sẽ được thay) nằm ở [`docs/so-do/truoc-q17/`](docs/so-do/truoc-q17/): [kiến trúc hệ thống](docs/so-do/truoc-q17/kien-truc.png), [luồng xử lý một tài liệu](docs/so-do/truoc-q17/luong-tai-lieu.png), [luồng nhân viên](docs/so-do/truoc-q17/luong-nhan-vien.png), [tổng quan gọn](docs/so-do/truoc-q17/tong-quan-gon.png).
 
