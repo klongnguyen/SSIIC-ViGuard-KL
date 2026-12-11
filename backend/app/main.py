@@ -67,23 +67,26 @@ def _load_model() -> Any | None:
     return model
 
 
-def _load_second() -> Any | None:
-    """Bộ dò thứ hai (lớp rà soát "nghi ngờ"), mặc định TẮT: chỉ bật khi đặt VIGUARD_SECOND_DETECTOR_PATH.
+def _load_second(hybrid: bool) -> Any | None:
+    """Nạp OpenMed, nguồn thứ ba của kiến trúc lai (Q17). Chỉ nạp khi lai bật; lai tắt (đường dự phòng) thì bỏ qua để đỡ RAM.
 
-    Chỉ đề xuất cho người duyệt, không tự che và không đổi kết quả của lớp 1. Đã đặt đường dẫn mà nạp lỗi thì dừng khởi động.
+    Đã đặt đường dẫn mà nạp lỗi thì dừng khởi động.
     """
     path = os.environ.get("VIGUARD_SECOND_DETECTOR_PATH")
     if not path:
         return None
+    if not hybrid:
+        log.info("VIGUARD_HYBRID tắt: bỏ qua VIGUARD_SECOND_DETECTOR_PATH, không nạp OpenMed")
+        return None
     from viguard_engine import TokenClassifierModel
 
     model = TokenClassifierModel(path)
-    log.info("Đã nạp bộ dò thứ hai %s (tầng nghi ngờ)", model.name)
+    log.info("Đã nạp OpenMed %s (nguồn thứ ba của kiến trúc lai)", model.name)
     return model
 
 
 def second_min_score_from_env() -> float:
-    """Ngưỡng điểm của lớp 2 (VIGUARD_SECOND_MIN_SCORE), mặc định 0,5 như engine. Giá trị lạ thì dừng khởi động."""
+    """Ngưỡng điểm của OpenMed trong kiến trúc lai (VIGUARD_SECOND_MIN_SCORE), mặc định 0,5 như engine. Giá trị lạ thì dừng khởi động."""
     from viguard_engine.second_detector import DEFAULT_MIN_SCORE
 
     raw = os.environ.get("VIGUARD_SECOND_MIN_SCORE", "").strip()
@@ -98,10 +101,48 @@ def second_min_score_from_env() -> float:
     return value
 
 
+_TRUE, _FALSE = {"1", "true", "yes", "on"}, {"", "0", "false", "no", "off"}
+
+
+def hybrid_from_env() -> bool:
+    """Kiến trúc nhận diện lai (Q17, VIGUARD_HYBRID), mặc định BẬT từ CK07f.
+
+    Không đặt hoặc để rỗng: bật. 0/false/no/off: tắt (đường dự phòng, chỉ detect(), không có chỗ cần duyệt).
+    Bật thì bắt buộc có VIGUARD_SECOND_DETECTOR_PATH (OpenMed là nguồn thứ ba của kiến trúc lai).
+    Giá trị không nhận ra hoặc thiếu OpenMed thì dừng khởi động, không lặng lẽ chạy luồng khác.
+    """
+    raw = os.environ.get("VIGUARD_HYBRID", "").strip().lower()
+    if raw in _FALSE - {""}:
+        return False
+    if raw != "" and raw not in _TRUE:
+        raise RuntimeError("VIGUARD_HYBRID chỉ nhận true/false (hoặc 1/0, yes/no, on/off); bỏ trống là bật")
+    if not os.environ.get("VIGUARD_SECOND_DETECTOR_PATH", "").strip():
+        raise RuntimeError("Kiến trúc lai (mặc định) cần mô hình OpenMed: đặt VIGUARD_SECOND_DETECTOR_PATH tới thư mục mô hình, "
+                           "hoặc đặt VIGUARD_HYBRID=0 để chạy đường dự phòng (chỉ luật và GLiNER, không có chỗ cần duyệt)")
+    return True
+
+
+def candidate_floor_from_env() -> float:
+    """Sàn điểm ứng viên GLiNER của kiến trúc lai (VIGUARD_CANDIDATE_FLOOR), mặc định 0,30. Giá trị lạ thì dừng khởi động."""
+    raw = os.environ.get("VIGUARD_CANDIDATE_FLOOR", "").strip()
+    if not raw:
+        return 0.30
+    try:
+        value = float(raw)
+    except ValueError:
+        value = float("nan")
+    if not 0.0 < value <= 1.0:
+        raise RuntimeError("VIGUARD_CANDIDATE_FLOOR phải là số trong khoảng (0, 1], ví dụ 0.30")
+    return value
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    # Kiểm tra cấu hình trước khi nạp mô hình nặng để lỗi cấu hình dừng khởi động ngay
+    app.state.hybrid = hybrid_from_env()
+    app.state.candidate_floor = candidate_floor_from_env()
     app.state.model = await run_in_threadpool(_load_model)
-    app.state.second = await run_in_threadpool(_load_second)
+    app.state.second = await run_in_threadpool(_load_second, app.state.hybrid)
     app.state.second_min_score = second_min_score_from_env()
     yield
 
@@ -123,9 +164,6 @@ async def validation_error(request: Request, exc: RequestValidationError) -> JSO
     Chỉ trả vị trí và loại lỗi, không bao giờ trả lại dữ liệu người dùng gửi lên."""
     detail = [{"type": e.get("type"), "loc": list(e.get("loc", ())), "msg": e.get("msg")} for e in exc.errors()]
     return JSONResponse(status_code=422, content={"detail": detail})
-
-_TRUE, _FALSE = {"1", "true", "yes", "on"}, {"", "0", "false", "no", "off"}
-
 
 def restore_enabled_from_env() -> bool:
     """Đọc VIGUARD_ENABLE_RESTORE (H2 = a). Mặc định tắt: Vòng Loại không khôi phục (Q14).
@@ -282,7 +320,9 @@ class Entity(BaseModel):
     type: str
     text: str
     score: float = 1.0
-    source: Literal["regex", "gliner", "ner", "dictionary", "user"] = "regex"
+    source: Literal["regex", "gliner", "ner", "dictionary", "user", "openmed"] = "regex"
+    flags: list[Literal["dong_thuan", "xung_dot"]] = Field(
+        default_factory=list, max_length=4, description="Cờ của kiến trúc lai, chỉ để hiển thị: dong_thuan, xung_dot")
 
 
 class ScanRequest(BaseModel):
@@ -291,7 +331,7 @@ class ScanRequest(BaseModel):
 
 
 class Suspect(BaseModel):
-    """Chỗ lớp 2 nghi ngờ còn sót hoặc mới che một phần. Chưa che: người duyệt quyết định."""
+    """Chỗ cần xem lại: còn sót hoặc mới che một phần. Chưa che: người duyệt quyết định."""
 
     start: int
     end: int
@@ -300,12 +340,13 @@ class Suspect(BaseModel):
     score: float
     reason: Literal["sot", "che_mot_phan"] = Field(description="sot: chưa thực thể nào phủ; che_mot_phan: thực thể hiện có chỉ phủ một phần")
     covered: float = Field(description="Tỉ lệ ký tự đã nằm trong thực thể hiện có")
+    source: Literal["gliner", "openmed"] = Field("openmed", description="Mô hình đề xuất chỗ này")
 
 
 class ScanResponse(BaseModel):
     text: str = Field(description="Văn bản đã chuẩn hóa NFC; vị trí thực thể tính trên chuỗi này")
     entities: list[Entity]
-    suspects: list[Suspect] = Field(default_factory=list, description="Lớp 2 (tùy chọn, mặc định tắt): chỗ nghi ngờ, chưa che")
+    suspects: list[Suspect] = Field(default_factory=list, description="Chỗ cần bạn xem lại, chưa che (kiến trúc lai; rỗng khi VIGUARD_HYBRID=0)")
 
 
 class AnonymizeRequest(BaseModel):
@@ -335,30 +376,49 @@ class RestoreResponse(BaseModel):
 
 
 def _to_api(e: EngineEntity) -> Entity:
-    return Entity(start=e.start, end=e.end, type=e.type, text=e.text, score=e.score, source=e.source.value)
+    return Entity(start=e.start, end=e.end, type=e.type, text=e.text, score=e.score, source=e.source.value,
+                  flags=list(e.flags))
 
 
 def _to_engine(e: Entity) -> EngineEntity:
-    return EngineEntity(e.start, e.end, e.type, e.text, e.score, EntitySource(e.source))
+    return EngineEntity(e.start, e.end, e.type, e.text, e.score, EntitySource(e.source), tuple(e.flags))
 
 
-def _detect(text: str, rules: list[policy.RuleRecord]):
+def _run_detect(text: str, pol: dict[str, Any]):
+    """Đồng bộ (chạy trong threadpool). Bật VIGUARD_HYBRID: HybridResult của detect_hybrid; tắt: danh sách của detect()."""
+    model = getattr(app.state, "model", None)
+    if not getattr(app.state, "hybrid", False):
+        return detect(text, pol, model)
+    from viguard_engine import detect_hybrid
+
+    return detect_hybrid(text, pol, model, getattr(app.state, "second", None),
+                         candidate_floor=getattr(app.state, "candidate_floor", 0.30),
+                         second_min_score=getattr(app.state, "second_min_score", None))
+
+
+def _auto_entities(text: str, pol: dict[str, Any]) -> list[EngineEntity]:
+    """Tập tự che khi hệ thống tự nhận diện (client không gửi entities): khi bật lai là tập tự che của detect_hybrid."""
+    result = _run_detect(text, pol)
+    return result.entities if getattr(app.state, "hybrid", False) else result
+
+
+async def _detect(text: str, rules: list[policy.RuleRecord]) -> list[EngineEntity]:
     """Chạy trong threadpool: suy luận nặng CPU không được chặn vòng lặp sự kiện (VL10)."""
-    return run_in_threadpool(partial(detect, text, policy.engine_policy(rules), getattr(app.state, "model", None)))
+    return await run_in_threadpool(_auto_entities, text, policy.engine_policy(rules))
 
 
-async def _suspects(text: str, found: list[EngineEntity], rules: list[policy.RuleRecord]) -> list[Suspect]:
-    """Lớp 2: rỗng khi chưa bật VIGUARD_SECOND_DETECTOR_PATH. `found` là kết quả lớp 1 trên đúng `text`."""
-    second = getattr(app.state, "second", None)
-    if second is None:
-        return []
-    from viguard_engine import find_suspects
+def _to_suspect(x: Any) -> Suspect:
+    return Suspect(start=x.start, end=x.end, type=x.type, text=x.text, score=x.score, reason=x.reason,
+                   covered=x.covered, source=x.source)
 
-    exclude = policy.engine_policy(rules).get("exclude") or []
-    out = await run_in_threadpool(partial(find_suspects, text, found, second, exclude=exclude,
-                                          min_score=getattr(app.state, "second_min_score", 0.5)))
-    return [Suspect(start=x.start, end=x.end, type=x.type, text=x.text, score=x.score, reason=x.reason, covered=x.covered)
-            for x in out]
+
+async def _analyze(text: str, rules: list[policy.RuleRecord]) -> tuple[list[EngineEntity], list[Suspect]]:
+    """Thực thể đã che và chỗ cần xem lại của một văn bản. Bật VIGUARD_HYBRID (mặc định): một lần detect_hybrid.
+    Tắt (đường dự phòng): chỉ detect(), không có chỗ cần xem lại."""
+    result = await run_in_threadpool(_run_detect, text, policy.engine_policy(rules))
+    if not getattr(app.state, "hybrid", False):
+        return result, []
+    return result.entities, [_to_suspect(x) for x in result.suspects]
 
 
 async def _rules(user: CurrentUser, policy_id: str | None, store: PolicyStore) -> tuple[list[policy.RuleRecord], str | None]:
@@ -368,9 +428,10 @@ async def _rules(user: CurrentUser, policy_id: str | None, store: PolicyStore) -
 
 
 @app.get("/health")
-def health() -> dict[str, str]:
+def health() -> dict[str, Any]:
     model = getattr(app.state, "model", None)
-    return {"status": "ok", "model": model.name if model else "off", "db": db.status()}
+    return {"status": "ok", "model": model.name if model else "off", "db": db.status(),
+            "hybrid": bool(getattr(app.state, "hybrid", False))}
 
 
 def _login_failed(status: int, headers: dict[str, str] | None = None) -> JSONResponse:
@@ -426,8 +487,7 @@ async def scan(
 ) -> ScanResponse:
     text = normalize(req.text)
     rules, decision = await _rules(user, req.policy_id, store)
-    found = await _detect(text, rules)
-    suspects = await _suspects(text, found, rules)
+    found, suspects = await _analyze(text, rules)
     await run_in_threadpool(sink.write, new_record("scan", user.user_id, user.dept_id, counts_by_type(found), decision))
     return ScanResponse(text=text, entities=[_to_api(e) for e in found], suspects=suspects)
 
@@ -519,8 +579,7 @@ async def scan_file(
     if kind != "docx":
         try:
             document = await run_in_threadpool(read_file, data, kind)
-            found = await _detect(document.text, rules)
-            suspects = await _suspects(document.text, found, rules)
+            found, suspects = await _analyze(document.text, rules)
             scan_id = file_sessions.put(user.user_id, data, document, fields.get("policy_id"), rules)
         except DocumentRejected as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from None
@@ -536,8 +595,7 @@ async def scan_file(
         text, warnings = await run_in_threadpool(read_docx, data)
     except DocxRejected as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from None
-    found = await _detect(text, rules)
-    suspects = await _suspects(text, found, rules)
+    found, suspects = await _analyze(text, rules)
     await run_in_threadpool(sink.write, new_record("file_scan", user.user_id, user.dept_id, counts_by_type(found), decision))
     return FileScanResponse(text=text, entities=[_to_api(e) for e in found], suspects=suspects, warnings=warnings)
 
@@ -596,8 +654,8 @@ async def anonymize_file(
         find = lambda _text: reviewed  # noqa: E731
     else:
         rules, _ = await _rules(user, fields.get("policy_id"), store)
-        pol, model = policy.engine_policy(rules), getattr(app.state, "model", None)
-        find = lambda text: detect(text, pol, model)  # noqa: E731
+        pol = policy.engine_policy(rules)
+        find = lambda text: _auto_entities(text, pol)  # noqa: E731
     try:
         result = await run_in_threadpool(mask_docx, data, find, Mode(mode))
     except ValueError as exc:  # DocxRejected, hoặc thực thể đã duyệt không khớp chữ của tệp

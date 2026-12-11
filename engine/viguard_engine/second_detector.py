@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping, Protocol
 
 from .detect import _drop_excluded, normalize
-from .entities import Entity, EntitySource
+from .entities import Entity, EntitySource, Suspect
 from .ner import _clean, _extend_addresses
 
 # Ánh xạ từ nhãn của mô hình sang mã loại của ViGuard. Loại không có trong bảng (ngày thường, tiền, giờ, giới tính,
@@ -73,20 +73,6 @@ class WordModel(Protocol):
 
     def predict_words(self, text: str) -> list[WordPred]:
         ...
-
-
-@dataclass(frozen=True)
-class Suspect:
-    """Một chỗ nghi ngờ còn sót hoặc mới che một phần, chờ người duyệt quyết định."""
-
-    start: int
-    end: int
-    type: str
-    text: str
-    score: float
-    reason: str      # "sot": chưa có thực thể nào phủ; "che_mot_phan": thực thể hiện có chỉ phủ một phần
-    covered: float   # tỉ lệ ký tự đã nằm trong thực thể hiện có (0 đến dưới 1)
-    source_labels: tuple[str, ...] = ()   # nhãn gốc của mô hình, để giải thích cho người duyệt
 
 
 # --- Giải mã dự đoán theo từ thành cụm ---
@@ -234,8 +220,6 @@ _ADDR_WORD = re.compile(
     r"phuong|\bxa\b|quan\b|huyen|thi\s+xa|thi\s+tran|thanh\s+pho|\btp\b|tinh\b|duong|\bpho\b|\bngo\b|ngach|\bhem\b"
     r"|\bthon\b|\bxom\b|\bap\b|\bkhu\b|\bto\s+\d|\bso\b|street|road|district|ward|city|province|viet\s+nam|vietnam"
     r"|\bst\b|\bave")
-_EMAIL_FULL = re.compile(r"[^@\s]+@[^@\s]+\.[A-Za-z]{2,}")
-_DATE_PARTS = re.compile(r"(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})")
 
 
 def _same_line_before(text: str, start: int, width: int = 40) -> str:
@@ -248,35 +232,9 @@ def _norm_value(value: str) -> str:
     return re.sub(r"[\W_]+", "", value, flags=re.UNICODE).casefold()
 
 
-def _valid_date(value: str) -> bool:
-    from datetime import date
-    m = _DATE_PARTS.search(value)
-    if not m:
-        return False
-    d, mo, y = (int(x) for x in m.groups())
-    try:
-        born = date(y, mo, d)
-    except ValueError:
-        return False
-    return 1900 <= y and born <= date.today()
-
-
 def _form_ok(s: Suspect) -> bool:
     from . import validators as v
-    if s.type == "SDT":
-        return v.is_phone_number(s.text)
-    if s.type == "STK":
-        return v.is_valid_bank_account(s.text)
-    if s.type == "SO_THE":
-        return v.is_valid_luhn(s.text)
-    if s.type == "DINH_DANH":
-        digits = v.only_digits(s.text)
-        return len(digits) in (9, 12) and not v.is_dummy_number(digits)
-    if s.type == "NGAY_SINH":
-        return _valid_date(s.text)
-    if s.type == "EMAIL":
-        return _EMAIL_FULL.fullmatch(s.text.strip()) is not None
-    return True
+    return v.form_ok(s.type, s.text)
 
 
 def _context_ok(text: str, s: Suspect) -> bool:
@@ -296,7 +254,9 @@ def _context_ok(text: str, s: Suspect) -> bool:
 
 def filter_suspects(text: str, suspects: list[Suspect], entities: list[Entity],
                     rules: Iterable[str] = SUSPECT_RULES) -> tuple[list[Suspect], list[tuple[Suspect, str]]]:
-    """Lọc gợi ý bằng luật. Trả (giữ lại, bị loại kèm tên luật). `text` đã chuẩn hóa NFC, cùng hệ vị trí với gợi ý."""
+    """Luồng cũ (lớp 2): từ CK07f chỉ dùng để đo so sánh; sản phẩm dùng `detect_hybrid`.
+
+    Lọc gợi ý bằng luật. Trả (giữ lại, bị loại kèm tên luật). `text` đã chuẩn hóa NFC, cùng hệ vị trí với gợi ý."""
     active = set(rules)
     unknown = active - set(SUSPECT_RULES)
     if unknown:
@@ -316,27 +276,17 @@ def filter_suspects(text: str, suspects: list[Suspect], entities: list[Entity],
     return kept, dropped
 
 
-def find_suspects(
+def _decode_candidates(
     text: str,
-    entities: list[Entity],
     model: WordModel,
-    *,
-    min_score: float = DEFAULT_MIN_SCORE,
-    label_map: Mapping[str, str] | None = None,
-    exclude: list[str] | None = None,
-    rules: Iterable[str] | None = None,
-) -> list[Suspect]:
-    """Trả các chỗ bộ dò thứ hai thấy mà `entities` (kết quả detect) chưa che đủ, sắp theo vị trí.
+    mapping: Mapping[str, str],
+    min_score: float,
+    source: EntitySource,
+) -> list[tuple[Entity, tuple[str, ...]]]:
+    """Lõi chung của find_suspects và openmed_candidates: dự đoán theo từ -> cụm đã làm sạch, cắt lõi số, nối địa chỉ.
 
-    text: văn bản bất kỳ, được chuẩn hóa NFC; `entities` phải tính trên chính normalize(text), như detect().
-    exclude: danh sách loại trừ của quản trị viên (tên công ty mình, sản phẩm công khai), cùng ý nghĩa với detect().
-    rules: tên các nhóm luật lọc gợi ý (xem SUSPECT_RULES); None (mặc định) = không lọc, giữ hành vi cũ.
-    Không sửa `entities`, không gọi mạng, không ghi gì ra đĩa.
+    `text` đã chuẩn hóa NFC. Trả (thực thể, nhãn gốc của mô hình) cho cụm hợp lý; chưa đối chiếu với thực thể nào có sẵn.
     """
-    text = normalize(text)
-    if not text.strip():
-        return []
-    mapping = DEFAULT_LABEL_MAP if label_map is None else label_map
     runs = decode_runs(text, model.predict_words(text), model.inside_types, mapping, min_score)
 
     # Cụm địa chỉ do mô hình cắt vụn: nối và mở rộng sang phường/quận/thành phố như với GLiNER (ner._extend_addresses)
@@ -358,7 +308,7 @@ def find_suspects(
         if r.vtype != "DIA_CHI" and not _plausible(r.vtype, text[start:end]):
             continue
         score = sum(r.scores) / len(r.scores)
-        pieces.append((Entity(start, end, r.vtype, text[start:end], score, EntitySource.NER), tuple(sorted(set(r.labels)))))
+        pieces.append((Entity(start, end, r.vtype, text[start:end], score, source), tuple(sorted(set(r.labels)))))
 
     merged = _extend_addresses(text, [e for e, _ in pieces])
     candidates: list[tuple[Entity, tuple[str, ...]]] = []
@@ -368,6 +318,33 @@ def find_suspects(
                            for x in labels}))
         if _plausible(e.type, e.text):
             candidates.append((e, lb))
+    return candidates
+
+
+def find_suspects(
+    text: str,
+    entities: list[Entity],
+    model: WordModel,
+    *,
+    min_score: float = DEFAULT_MIN_SCORE,
+    label_map: Mapping[str, str] | None = None,
+    exclude: list[str] | None = None,
+    rules: Iterable[str] | None = None,
+) -> list[Suspect]:
+    """Luồng cũ (lớp 2): từ CK07f chỉ dùng để đo so sánh; sản phẩm dùng `detect_hybrid`.
+
+    Trả các chỗ bộ dò thứ hai thấy mà `entities` (kết quả detect) chưa che đủ, sắp theo vị trí.
+
+    text: văn bản bất kỳ, được chuẩn hóa NFC; `entities` phải tính trên chính normalize(text), như detect().
+    exclude: danh sách loại trừ của quản trị viên (tên công ty mình, sản phẩm công khai), cùng ý nghĩa với detect().
+    rules: tên các nhóm luật lọc gợi ý (xem SUSPECT_RULES); None (mặc định) = không lọc, giữ hành vi cũ.
+    Không sửa `entities`, không gọi mạng, không ghi gì ra đĩa.
+    """
+    text = normalize(text)
+    if not text.strip():
+        return []
+    mapping = DEFAULT_LABEL_MAP if label_map is None else label_map
+    candidates = _decode_candidates(text, model, mapping, min_score, EntitySource.NER)
 
     suspects: list[Suspect] = []
     for e, lb in candidates:
@@ -387,10 +364,41 @@ def find_suspects(
     return sorted(kept, key=lambda x: x.start)
 
 
+def openmed_candidates(
+    text: str,
+    model: WordModel,
+    *,
+    min_score: float = DEFAULT_MIN_SCORE,
+    label_map: Mapping[str, str] | None = None,
+    exclude: list[str] | None = None,
+) -> list[Entity]:
+    """Nguồn OpenMed của kiến trúc lai (Q17): mọi dự đoán đã ánh xạ sang mã ViGuard, sắp theo vị trí.
+
+    Dùng cùng phần giải mã với find_suspects (chuẩn hóa, gom từ thành cụm, làm sạch, cắt lõi số, nối địa chỉ) nhưng
+    KHÔNG đối chiếu với thực thể lớp 1 và KHÔNG lọc luật: khoảng đã được che vẫn được trả, để Fusion thấy đồng thuận.
+    Chỉ chọn không chồng lấn trong nội bộ OpenMed (điểm cao hơn, rồi khoảng dài hơn). Trả cả NGAY_SINH và DINH_DANH:
+    việc chúng không tự che do định tuyến quyết định (Q5), không phải do nguồn này.
+    Điểm là trung bình điểm các từ trong cụm; chỉ so sánh được trong cùng mô hình. Không gọi mạng, không ghi đĩa.
+    """
+    text = normalize(text)
+    if not text.strip():
+        return []
+    mapping = DEFAULT_LABEL_MAP if label_map is None else label_map
+    found = [e for e, _ in _decode_candidates(text, model, mapping, min_score, EntitySource.OPENMED)]
+    found = _drop_excluded(found, exclude or [])
+    kept: list[Entity] = []
+    for e in sorted(found, key=lambda x: (-x.score, -(x.end - x.start))):
+        if all(e.end <= k.start or e.start >= k.end for k in kept):
+            kept.append(e)
+    return sorted(kept, key=lambda x: (x.start, x.end))
+
+
 # --- Mô hình thật ---
 
 def accept_suspects(entities: list[Entity], suspects: list[Suspect]) -> list[Entity]:
-    """Kết quả khi người duyệt chấp nhận các nghi ngờ `suspects`.
+    """Luồng cũ (lớp 2): từ CK07f chỉ dùng để đo so sánh; sản phẩm dùng `detect_hybrid`.
+
+    Kết quả khi người duyệt chấp nhận các nghi ngờ `suspects`.
 
     Thực thể hiện có bị một nghi ngờ phủ lên (chồng lấn) thì được thay bằng nghi ngờ; phần còn lại giữ nguyên.
     Dùng để đo cận "chấp nhận hết"; không phải đường tự che của ViGuard.

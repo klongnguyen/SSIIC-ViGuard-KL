@@ -6,7 +6,7 @@ import { Workspace } from "./components/Workspace";
 
 type Page = "work" | "policy";
 
-const ROLE: Record<string, string> = { Staff: "Nhân viên", PolicyAdmin: "Quản trị chính sách", SysAdmin: "Quản trị hệ thống" };
+const ROLE: Record<string, string> = { Staff: "Nhân viên", PolicyAdmin: "Quản trị", SysAdmin: "Quản trị hệ thống" };
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);

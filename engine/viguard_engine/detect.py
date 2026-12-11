@@ -10,6 +10,7 @@ Việc còn lại:
 
 from __future__ import annotations
 
+import dataclasses
 import re
 import unicodedata
 from dataclasses import dataclass
@@ -22,7 +23,7 @@ from .coref import link_short_names
 from .custom import detect_keywords, detect_regex_rules
 from .names_unaccented import detect_unaccented_names
 from .propagate import propagate_values
-from .entities import Entity, EntitySource
+from .entities import Entity, EntitySource, Suspect
 from . import validators as v
 
 # Không dính vào một dãy số dài hơn ở phía trước / phía sau (kể cả dãy viết cách bằng dấu cách, chấm, gạch)
@@ -239,7 +240,7 @@ def _carve_identifiers(text: str, entities: list[Entity]) -> list[Entity]:
             piece = text[lo:hi]
             if (sum(ch.isalpha() for ch in piece) >= 2
                     and " ".join(piece.casefold().strip(".").split()) not in _FIELD_WORDS):
-                out.append(Entity(lo, hi, e.type, piece, e.score, e.source))
+                out.append(Entity(lo, hi, e.type, piece, e.score, e.source, e.flags))
             pos = max(pos, b)
     return out
 
@@ -276,6 +277,33 @@ def _drop_excluded(entities: list[Entity], exclude: list[str]) -> list[Entity]:
     return [e for e in entities if " ".join(e.text.split()).casefold() not in banned]
 
 
+def _rule_entities(text: str, policy: dict[str, Any]) -> list[Entity]:
+    """Nguồn luật: mọi bước nhận diện không cần mô hình. `text` đã chuẩn hóa NFC."""
+    # Địa chỉ sau nhãn ("Địa chỉ:", "Address:") và tên doanh nghiệp có loại hình pháp lý: bắt bằng quy tắc,
+    # thắng các mảnh mô hình bắt được và không phụ thuộc điểm của mô hình
+    entities = (_detect_regex(text, bool(policy.get("landline_numbers", False))) + detect_labeled_ids(text) + detect_labeled_addresses(text)
+                + detect_company_names(text))
+    if policy.get("unaccented_names", True):
+        # W2: "Nguyen Van An", "TRAN THI HOA" (họ tên bỏ dấu). Tắt bằng policy {"unaccented_names": False} để đối chứng.
+        entities += detect_unaccented_names(text)
+    if policy.get("regex"):
+        entities += detect_regex_rules(text, policy["regex"])
+    if policy.get("keywords"):
+        entities += detect_keywords(text, policy["keywords"])
+    return entities
+
+
+def _link_and_propagate(text: str, resolved: list[Entity], policy: dict[str, Any], exclude: list[str]) -> list[Entity]:
+    if policy.get("link_names", True):
+        # W1: "anh Khoa" sau khi tài liệu đã có "Trần Minh Khoa". Tắt bằng policy {"link_names": False} khi cần đo đối chứng.
+        resolved = sorted(resolved + _drop_excluded(link_short_names(text, resolved), exclude), key=lambda e: e.start)
+    if policy.get("propagate_values", True):
+        # Lan che: mọi lần xuất hiện khác của giá trị đã nhận (họ tên IN HOA ở khối ký, số viết lại không từ khóa).
+        # Tắt bằng policy {"propagate_values": False} khi cần đo đối chứng.
+        resolved = sorted(resolved + _drop_excluded(propagate_values(text, resolved), exclude), key=lambda e: e.start)
+    return resolved
+
+
 def detect(text: str, policy: dict[str, Any] | None = None, model: Any | None = None) -> list[Entity]:
     r"""Trả danh sách thực thể nhạy cảm trong văn bản, sắp theo vị trí.
 
@@ -296,28 +324,105 @@ def detect(text: str, policy: dict[str, Any] | None = None, model: Any | None = 
     """
     text = normalize(text)
     policy = policy or {}
-    # Địa chỉ sau nhãn ("Địa chỉ:", "Address:") và tên doanh nghiệp có loại hình pháp lý: bắt bằng quy tắc,
-    # thắng các mảnh mô hình bắt được và không phụ thuộc điểm của mô hình
-    entities = (_detect_regex(text, bool(policy.get("landline_numbers", False))) + detect_labeled_ids(text) + detect_labeled_addresses(text)
-                + detect_company_names(text))
-    if policy.get("unaccented_names", True):
-        # W2: "Nguyen Van An", "TRAN THI HOA" (họ tên bỏ dấu). Tắt bằng policy {"unaccented_names": False} để đối chứng.
-        entities += detect_unaccented_names(text)
-    if policy.get("regex"):
-        entities += detect_regex_rules(text, policy["regex"])
-    if policy.get("keywords"):
-        entities += detect_keywords(text, policy["keywords"])
+    entities = _rule_entities(text, policy)
     if model is not None:
         from .ner import detect_with_model, labels_from_policy
 
         entities += detect_with_model(text, model, labels_from_policy(policy))
     exclude = policy.get("exclude") or []
     resolved = _resolve_overlaps(text, _drop_excluded(entities, exclude))
-    if policy.get("link_names", True):
-        # W1: "anh Khoa" sau khi tài liệu đã có "Trần Minh Khoa". Tắt bằng policy {"link_names": False} khi cần đo đối chứng.
-        resolved = sorted(resolved + _drop_excluded(link_short_names(text, resolved), exclude), key=lambda e: e.start)
-    if policy.get("propagate_values", True):
-        # Lan che: mọi lần xuất hiện khác của giá trị đã nhận (họ tên IN HOA ở khối ký, số viết lại không từ khóa).
-        # Tắt bằng policy {"propagate_values": False} khi cần đo đối chứng.
-        resolved = sorted(resolved + _drop_excluded(propagate_values(text, resolved), exclude), key=lambda e: e.start)
-    return resolved
+    return _link_and_propagate(text, resolved, policy, exclude)
+
+
+@dataclass(frozen=True)
+class HybridResult:
+    entities: list[Entity]   # tự che (kể cả tự che có cờ dong_thuan, xung_dot)
+    suspects: list[Suspect]  # cần duyệt, chưa che
+
+
+def detect_hybrid(
+    text: str,
+    policy: dict[str, Any] | None = None,
+    model: Any | None = None,
+    second: Any | None = None,
+    *,
+    candidate_floor: float = 0.30,
+    second_min_score: float | None = None,
+) -> HybridResult:
+    """Kiến trúc nhận diện lai (Q17): ba nguồn -> Fusion -> bộ luật chọn -> định tuyến.
+
+    Nguồn 1 là luật (như detect), nguồn 2 là GLiNER (`model`, gồm ứng viên dưới ngưỡng từ `candidate_floor`),
+    nguồn 3 là OpenMed (`second`, giao diện second_detector.WordModel, ngưỡng `second_min_score`, mặc định DEFAULT_MIN_SCORE).
+    Phần tự che luôn CHỨA phần tự che của detect() cùng chính sách và mô hình (xét theo ký tự): hàm này chỉ thêm.
+    detect() giữ nguyên, hàm này không thay nó.
+    """
+    from .chon_ket_qua import chon
+    from .dinh_tuyen import bao_dam_chua_cu, dinh_tuyen
+    from .fusion import gom_cum
+    from .ner import gliner_candidates, labels_from_policy
+    from .second_detector import DEFAULT_MIN_SCORE, _coverage, openmed_candidates
+
+    text = normalize(text)
+    policy = policy or {}
+    exclude = policy.get("exclude") or []
+    rules = _drop_excluded(_rule_entities(text, policy), exclude)
+    gliner: list[Entity] = []
+    if model is not None:
+        gliner = _drop_excluded(
+            gliner_candidates(text, model, labels_from_policy(policy), floor=candidate_floor), exclude)
+    openmed: list[Entity] = []
+    if second is not None:
+        min_score = DEFAULT_MIN_SCORE if second_min_score is None else second_min_score
+        openmed = _drop_excluded(openmed_candidates(text, second, min_score=min_score), exclude)
+
+    # Phần tự che của luồng cũ: nguồn luật + GLiNER đạt ngưỡng (đúng bằng đầu vào của detect() trước W1 và lan che)
+    cu = _resolve_overlaps(text, rules + [e for e in gliner if not e.flags])
+
+    # Tách số định danh khỏi thực thể chữ rồi gom, chọn, định tuyến
+    candidates = _carve_identifiers(text, rules + gliner + openmed)
+    ket_qua = [k for cum in gom_cum(candidates) for k in chon(text, cum)]
+    auto, suspects = dinh_tuyen(text, ket_qua)
+
+    resolved = bao_dam_chua_cu(text, cu, auto)
+    final = _link_and_propagate(text, resolved, policy, exclude)
+    # W1 và lan che chạy trên tập mới có thể không sinh lại đúng những gì chúng sinh trên tập cũ: bảo đảm lần nữa
+    reference = _link_and_propagate(text, cu, policy, exclude)
+    final = bao_dam_chua_cu(text, reference, final)
+
+    kept: list[Suspect] = []
+    for s in suspects:
+        ratio, uncovered = _coverage(text, s.start, s.end, final)
+        if len(re.sub(r"[\W_]+", "", uncovered)) < 2:
+            continue   # đã được che gần hết, phần dư chỉ là dấu câu hoặc lệch biên
+        kept.append(s)
+    merged = _merge_suspects(text, kept)
+    result: list[Suspect] = []
+    for s in merged:
+        ratio, _ = _coverage(text, s.start, s.end, final)
+        result.append(dataclasses.replace(s, reason="sot" if ratio == 0 else "che_mot_phan", covered=round(ratio, 4)))
+    return HybridResult(final, result)
+
+
+def _merge_suspects(text: str, suspects: list[Suspect]) -> list[Suspect]:
+    """Gộp các Suspect chồng lấn (theo thành phần liên thông) thành một: khoảng là hợp, type và source của Suspect dài nhất
+    (hòa thì điểm cao hơn), score cao nhất, source_labels là hợp. reason và covered do người gọi tính lại."""
+    comps: list[list[Suspect]] = []
+    end = -1
+    for s in sorted(suspects, key=lambda x: (x.start, x.end)):
+        if comps and s.start < end:
+            comps[-1].append(s)
+            end = max(end, s.end)
+        else:
+            comps.append([s])
+            end = s.end
+    out: list[Suspect] = []
+    for comp in comps:
+        if len(comp) == 1:
+            out.append(comp[0])
+            continue
+        lo, hi = min(s.start for s in comp), max(s.end for s in comp)
+        lead = max(comp, key=lambda s: (s.end - s.start, s.score))
+        labels = tuple(sorted({x for s in comp for x in s.source_labels}))
+        out.append(dataclasses.replace(lead, start=lo, end=hi, text=text[lo:hi], score=max(s.score for s in comp),
+                                       source_labels=labels))
+    return out

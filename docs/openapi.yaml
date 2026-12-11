@@ -19,6 +19,25 @@ security:
   - bearerAuth: []
 
 paths:
+  /health:
+    get:
+      summary: Tình trạng dịch vụ (không cần vé)
+      security: []
+      responses:
+        "200":
+          description: Tình trạng
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, examples: [ok] }
+                  model: { type: string, description: "Tên mô hình GLiNER đã nạp, hoặc off" }
+                  db: { type: string, enum: [ok, off, error] }
+                  hybrid:
+                    type: boolean
+                    description: "true: đang chạy kiến trúc nhận diện lai (mặc định); false: đường dự phòng VIGUARD_HYBRID=0"
+
   /api/scan:
     post:
       summary: Quét văn bản, trả danh sách thực thể để tô sáng
@@ -561,7 +580,16 @@ components:
         type: { type: string, examples: [HO_TEN, CCCD, CMND, SDT, EMAIL, MST, STK, SO_THE, HO_CHIEU, BHXH, BHYT, DIA_CHI, TO_CHUC] }
         text: { type: string }
         score: { type: number, default: 1.0 }
-        source: { type: string, enum: [regex, gliner, ner, dictionary, user], default: regex }
+        source: { type: string, enum: [regex, gliner, ner, dictionary, user, openmed], default: regex, description: "openmed: mô hình OpenMed PII (kiến trúc lai, VIGUARD_HYBRID)" }
+        flags:
+          type: array
+          items: { type: string, enum: [dong_thuan, xung_dot] }
+          maxItems: 4
+          default: []
+          description: |
+            Chỉ để hiển thị, có khi bật kiến trúc lai (VIGUARD_HYBRID). `dong_thuan`: hai mô hình cùng thấy chỗ này;
+            `xung_dot`: hai nguồn không thống nhất về loại hoặc ranh giới, đã che nhưng nên xem lại.
+            Gửi lại cùng thực thể cho /api/anonymize hoặc /api/files thì cờ được nhận và bỏ qua, không đổi kết quả che; giá trị khác hai cờ trên hoặc quá 4 phần tử thì 422.
 
     ScanRequest:
       type: object
@@ -586,9 +614,10 @@ components:
         suspects:
           type: array
           description: |
-            Lớp 2 (tùy chọn, mặc định tắt; bật bằng VIGUARD_SECOND_DETECTOR_PATH): chỗ nghi ngờ còn sót hoặc mới che
-            một phần. Chưa che. Giao diện cho người duyệt chấp nhận hoặc bỏ qua từng chỗ; chấp nhận thì thêm vào
-            `entities` gửi cho /api/anonymize hoặc /api/files như một chỗ người dùng tự đánh dấu. Rỗng khi lớp 2 tắt.
+            Chỗ cần bạn xem lại, chưa che: còn sót hoặc mới che một phần. Có khi kiến trúc nhận diện lai bật
+            (mặc định; /health trả hybrid=true); rỗng khi đặt VIGUARD_HYBRID=0 (đường dự phòng, chỉ luật và GLiNER).
+            Giao diện cho người duyệt chấp nhận hoặc bỏ qua từng chỗ; chấp nhận thì thêm vào `entities` gửi cho
+            /api/anonymize hoặc /api/files như một chỗ người dùng tự đánh dấu.
           items: { $ref: "#/components/schemas/Suspect" }
 
     Suspect:
@@ -607,6 +636,11 @@ components:
         covered:
           type: number
           description: Tỉ lệ ký tự đã nằm trong thực thể hiện có
+        source:
+          type: string
+          enum: [gliner, openmed]
+          default: openmed
+          description: Mô hình đề xuất chỗ này (gliner chỉ có khi bật kiến trúc lai)
 
     AnonymizeRequest:
       type: object

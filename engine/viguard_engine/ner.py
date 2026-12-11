@@ -211,7 +211,7 @@ def _extend_addresses(text: str, entities: list[Entity]) -> list[Entity]:
         gap = text[merged[-1].end:e.start] if merged else None
         if gap is not None and (re.fullmatch(r"[\s,]{0,3}", gap) or _UNIT_GAP.fullmatch(gap)):
             prev = merged.pop()
-            e = Entity(prev.start, max(prev.end, e.end), "DIA_CHI", "", min(prev.score, e.score), prev.source)
+            e = Entity(prev.start, max(prev.end, e.end), "DIA_CHI", "", min(prev.score, e.score), prev.source, prev.flags)
         merged.append(e)
     result = []
     for e in merged:
@@ -220,7 +220,7 @@ def _extend_addresses(text: str, entities: list[Entity]) -> list[Entity]:
             end = name_end
         if m := _COUNTRY.match(text, end):
             end = m.end()
-        result.append(Entity(e.start, end, e.type, text[e.start:end], e.score, e.source))
+        result.append(Entity(e.start, end, e.type, text[e.start:end], e.score, e.source, e.flags))
     return others + result
 
 
@@ -291,27 +291,42 @@ def _clean(text: str, start: int, end: int, code: str) -> tuple[int, int] | None
 
 # --- Ghép lại ---
 
-def detect_with_model(
+BELOW_THRESHOLD_FLAG = "duoi_nguong"   # cờ trên ứng viên GLiNER có điểm dưới ngưỡng của nhãn (kiến trúc lai, Q17)
+CANDIDATE_FLOOR = 0.30                 # sàn điểm mặc định của ứng viên GLiNER (chốt ở CK07f, khóa bằng eval/khoa_cau_hinh_lai.py)
+
+
+def _model_entities(
     text: str,
     model: NerModel,
     labels: list[Label],
-    words: int = CHUNK_WORDS,
-    overlap: int = OVERLAP_WORDS,
+    words: int,
+    overlap: int,
+    floor: float | None,
 ) -> list[Entity]:
-    """Chạy mô hình trên văn bản đã chuẩn hóa NFC, trả thực thể với vị trí trên chính văn bản đó."""
+    """Lõi chung của detect_with_model và gliner_candidates.
+
+    floor None: chỉ giữ dự đoán đạt ngưỡng của nhãn, gọi mô hình với ngưỡng thấp nhất của các nhãn (luồng cũ).
+    floor số: giữ dự đoán có điểm >= min(floor, ngưỡng nhãn) và gọi mô hình với min(floor, ngưỡng thấp nhất);
+    dự đoán dưới ngưỡng nhãn mang cờ BELOW_THRESHOLD_FLAG.
+    """
     if not labels or not text.strip():
         return []
     expanded, start_map, end_map = expand_abbreviations(text)
     spans = chunk_spans(expanded, words, overlap)
     by_prompt = {lb.prompt: lb for lb in labels}
-    min_threshold = min(lb.threshold for lb in labels)
-    predictions = model.predict([expanded[a:b] for a, b in spans], list(by_prompt), min_threshold)
+    call_threshold = min(lb.threshold for lb in labels)
+    if floor is not None:
+        call_threshold = min(floor, call_threshold)
+    predictions = model.predict([expanded[a:b] for a, b in spans], list(by_prompt), call_threshold)
 
     best: dict[tuple[int, int, str], Entity] = {}
     for (offset, _), preds in zip(spans, predictions):
         for p in preds:
             label = by_prompt.get(p["label"])
-            if label is None or p["score"] < label.threshold:
+            if label is None:
+                continue
+            keep_from = label.threshold if floor is None else min(floor, label.threshold)
+            if p["score"] < keep_from:
                 continue
             start = start_map[offset + p["start"]]
             end = end_map[offset + p["end"]]
@@ -325,5 +340,39 @@ def detect_with_model(
             start, end = span
             key = (start, end, label.code)
             if key not in best or p["score"] > best[key].score:  # trùng ở vùng gối đầu: giữ điểm cao hơn
-                best[key] = Entity(start, end, label.code, text[start:end], float(p["score"]), EntitySource.GLINER)
-    return _extend_addresses(text, list(best.values()))
+                flags = (BELOW_THRESHOLD_FLAG,) if p["score"] < label.threshold else ()
+                best[key] = Entity(start, end, label.code, text[start:end], float(p["score"]), EntitySource.GLINER, flags)
+    # Nối/mở rộng địa chỉ riêng từng nhóm: mảnh dưới ngưỡng không được nối vào mảnh đạt ngưỡng, để nhóm đạt ngưỡng
+    # đúng bằng kết quả của luồng cũ (floor None: nhóm dưới ngưỡng rỗng, giống hệt trước đây).
+    passing = [e for e in best.values() if not e.flags]
+    below = [e for e in best.values() if e.flags]
+    return _extend_addresses(text, passing) + (_extend_addresses(text, below) if below else [])
+
+
+def detect_with_model(
+    text: str,
+    model: NerModel,
+    labels: list[Label],
+    words: int = CHUNK_WORDS,
+    overlap: int = OVERLAP_WORDS,
+) -> list[Entity]:
+    """Chạy mô hình trên văn bản đã chuẩn hóa NFC, trả thực thể với vị trí trên chính văn bản đó."""
+    return _model_entities(text, model, labels, words, overlap, None)
+
+
+def gliner_candidates(
+    text: str,
+    model: NerModel,
+    labels: list[Label] | None = None,
+    *,
+    floor: float = CANDIDATE_FLOOR,
+    words: int = CHUNK_WORDS,
+    overlap: int = OVERLAP_WORDS,
+) -> list[Entity]:
+    """Ứng viên của nguồn GLiNER cho kiến trúc lai: gồm cả dự đoán dưới ngưỡng của nhãn nhưng có điểm >= `floor`.
+
+    Xử lý như detect_with_model (chia đoạn, làm sạch, gộp, nối địa chỉ); ứng viên dưới ngưỡng nhãn mang
+    flags=("duoi_nguong",). Phần đạt ngưỡng trùng với kết quả của detect_with_model. labels None: DEFAULT_LABELS.
+    Không tự che gì: người gọi quyết định số phận ứng viên dưới ngưỡng.
+    """
+    return _model_entities(text, model, list(DEFAULT_LABELS) if labels is None else labels, words, overlap, floor)

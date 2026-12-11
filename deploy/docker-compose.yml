@@ -1,6 +1,7 @@
 # ViGuard chạy trên một máy, không cần mạng (VL18; Q15 = c, g1: máy trạm và máy chủ quản trị cùng một máy).
 #
 # Lần đầu (cần mạng để tải image và thư viện):
+#   python scripts/tai_mo_hinh.py --dest ../ViGuard-tai-nguyen/mo-hinh   # từ thư mục gốc repo: tải cả GLiNER và OpenMed (lai cần cả hai)
 #   cd deploy
 #   python tao_bi_mat.py          # tạo deploy/.env và deploy/secrets/viguard_kek, không ghi đè nếu đã có
 #   docker compose build
@@ -8,6 +9,8 @@
 #   docker compose up -d
 #   docker compose exec api python -m app.cli tao-tai-khoan --ten <ten> --vai-tro PolicyAdmin --phong-ban "<phong>" --sinh-mat-khau
 # Mở giao diện: http://127.0.0.1:8080 (tài liệu API: http://127.0.0.1:8000/docs).
+# Kiến trúc nhận diện lai (Q17) bật mặc định. Dự phòng demo: đặt VIGUARD_HYBRID=0 trong deploy/.env
+# (chỉ luật và GLiNER, không có chỗ cần duyệt; không nạp OpenMed).
 #
 # TODO(CK17, Beta): tách máy chủ quản trị; Caddy TLS khi máy khác trong LAN kết nối.
 
@@ -45,6 +48,13 @@ services:
       JWT_SECRET: ${JWT_SECRET:?Cần đặt JWT_SECRET (ít nhất 32 byte) trong deploy/.env (chạy tao_bi_mat.py)}
       # Hướng A (Q14, H2): không khôi phục, không giữ giá trị gốc sau khi che
       VIGUARD_ENABLE_RESTORE: "false"
+      # Kiến trúc nhận diện lai (Q17, CK07f): luật + GLiNER + OpenMed -> gom -> chọn -> định tuyến. Đặt 0 để chạy dự phòng.
+      VIGUARD_HYBRID: ${VIGUARD_HYBRID:-1}
+      # OpenMed là nguồn thứ ba, bắt buộc khi lai bật (thiếu thì api dừng khởi động)
+      VIGUARD_SECOND_DETECTOR_PATH: /models/openmed-pii-vi
+      # Sàn điểm ứng viên GLiNER (kể cả dưới ngưỡng nhãn), chốt 0,30 ở CK07f; ngưỡng điểm của OpenMed 0,5
+      VIGUARD_CANDIDATE_FLOOR: ${VIGUARD_CANDIDATE_FLOOR:-0.30}
+      VIGUARD_SECOND_MIN_SCORE: ${VIGUARD_SECOND_MIN_SCORE:-0.5}
       # Mô hình gắn chỉ đọc, chạy hoàn toàn không mạng (Q10)
       VIGUARD_GLINER_PATH: /models/gliner_multi-v2.1
       HF_HUB_CACHE: /models/hf-cache

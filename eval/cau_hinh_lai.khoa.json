@@ -1,0 +1,103 @@
+{
+ "khoa": {
+  "tham_so": {
+   "san_ung_vien_gliner": 0.3,
+   "nguong_openmed": 0.5,
+   "che_do_gop_token_openmed": "first",
+   "bang_nhan_openmed": {
+    "BANKACCOUNT": "STK",
+    "BUILDINGNUMBER": "DIA_CHI",
+    "CITY": "DIA_CHI",
+    "COUNTY": "DIA_CHI",
+    "CREDITCARD": "SO_THE",
+    "DATEOFBIRTH": "NGAY_SINH",
+    "EMAIL": "EMAIL",
+    "FIRSTNAME": "HO_TEN",
+    "IBAN": "STK",
+    "LASTNAME": "HO_TEN",
+    "MIDDLENAME": "HO_TEN",
+    "ORGANIZATION": "TO_CHUC",
+    "PHONE": "SDT",
+    "SECONDARYADDRESS": "DIA_CHI",
+    "SSN": "DINH_DANH",
+    "STATE": "DIA_CHI",
+    "STREET": "DIA_CHI",
+    "ZIPCODE": "DIA_CHI"
+   },
+   "nhan_gliner_mac_dinh": [
+    [
+     "HO_TEN",
+     "person name",
+     0.5
+    ],
+    [
+     "TO_CHUC",
+     "organization",
+     0.5
+    ],
+    [
+     "DIA_CHI",
+     "address",
+     0.45
+    ]
+   ],
+   "cat_doan_gliner": {
+    "tu_moi_doan": 250,
+    "gac_dau": 50
+   }
+  },
+  "mo_hinh": {
+   "nguon": "scripts/mo_hinh.sha256 (băm từng tệp); scripts/tai_mo_hinh.py (revision ghim)",
+   "tep": {
+    "gliner_multi-v2.1/README.md": "820125f2ea897716cc38645d94f73f390ec9dfd392980c436be1d25c2e106b55",
+    "gliner_multi-v2.1/gliner_config.json": "e25f61d91620df84aae8076811ee592e926e94d341b82e7bc1be359718f83017",
+    "gliner_multi-v2.1/model.safetensors": "2100142f31627531497850659dcb3821c99d5e71c08a8e01a98e4b11ef32a199",
+    "openmed-pii-vi/README.md": "708f6f54104ab3d36545b263ad2306c2150bb548ca4eb5800cedef00b0843f29",
+    "openmed-pii-vi/all_results.json": "3d96a0dcb0eabe3b3864833e5a55b816b1f022aac1febe52ef0487cd4020608f",
+    "openmed-pii-vi/classification_report.txt": "38201e8969b9e0cc76979fdff1009cf50d7dc66dee349122990ae24d50811346",
+    "openmed-pii-vi/config.json": "1a3ec398bb982ad98632e5c6ea3c398ee47f10e44161d3147c6cc688804ded36",
+    "openmed-pii-vi/eval_results.json": "07e9be10d8dda959969b25dfc4fdb3504a5d1fd7bba4a2b5d1f1430cdd10b38a",
+    "openmed-pii-vi/model.safetensors": "145ef034bb8ccb4073717198dfe9d4947ddd6818e8f12ed2d31eec648b016c73",
+    "openmed-pii-vi/test_results.json": "333bbe6cc09f7ad4f8ca65233f2cba4eec4fb1f336b11d6cc648dd30700923a8",
+    "openmed-pii-vi/tokenizer.json": "a29e21faec7433ee508590c7bee5dc869fddb335aacf11d53be766cf0fd81294",
+    "openmed-pii-vi/tokenizer_config.json": "0dbe41323167ba5f2e1e876ccd05068318dd2378b922bdfd924a389dba3bcc7a",
+    "openmed-pii-vi/train_results.json": "0ca7fdaf6de343b8fddd2c9333de3892f5ac3e34b1685cb05fa4f992fe8f1a88"
+   },
+   "revision": {
+    "gliner_multi-v2.1": "443d26d654e0324125a96bebd8e796c14ff2efe6",
+    "openmed-pii-vi": "7960bf5842c314e7258b5873a02e7708443ed061"
+   }
+  },
+  "ma_nguon": {
+   "engine/viguard_engine/__init__.py": "f53ca40fbe89484a1236c6a31fa5134d126cde0a8b7a576e4890b4ca4814c24d",
+   "engine/viguard_engine/address.py": "297c4a1391c442eb556b008ce7080ef19133e9743a38dc0073303b6491f8f1d9",
+   "engine/viguard_engine/anonymize.py": "1718f3d000d4a3db60e75d01cd5f37277a4bf8bd45ef0c1df186664aeb541134",
+   "engine/viguard_engine/chon_ket_qua.py": "d06b3b3208d461b8dd11dc78fd126228ee3b43a8b5300ba0930ac0ea0852eb23",
+   "engine/viguard_engine/coref.py": "73066a9e14ef18e35c730f472c9adf44b1d1e4fb3777b6690d71a4bc614df3f9",
+   "engine/viguard_engine/custom.py": "cbf5e2475e60f64177203cbfbfabe1ddcae8b149d351ccd485591db27863a3bc",
+   "engine/viguard_engine/detect.py": "b87d772945cb031c2e220393329a844f9b81640f2e89261917b349d8d6c68f93",
+   "engine/viguard_engine/dinh_tuyen.py": "83649693f54f822dde56d539d2e2a04240478b3b5c1451bc0b66b8cad67d116f",
+   "engine/viguard_engine/document.py": "dc8bd87dbd780a830809b462c54460d2051080b8fbdd3713d9bb122a58014f91",
+   "engine/viguard_engine/docx_mask.py": "0681c444c97186db8e4c21df5179b201bdda1ae5f7b056577ffd22c25f591bbe",
+   "engine/viguard_engine/entities.py": "dec02fbb497a26d56787f41e580930100feb858cbb84437c667198e0b34cb416",
+   "engine/viguard_engine/fusion.py": "bc628d66f68f30d9cb95e0d5a40d86cf8270fe0a13c28ddab5031876fcfae5ba",
+   "engine/viguard_engine/label_tuning.py": "461b789e13493ccd1bf9057cf2f168af3af2da6aa3f1e6d4405911b7a485eba4",
+   "engine/viguard_engine/labeled_ids.py": "9da62d8dc02572e1541265229ed6a414f9841c9dcc974bc93ed88bb11d961a99",
+   "engine/viguard_engine/names_unaccented.py": "1300c12fb97525d7e55420a1d2dd72fc832900e75c5072c1e0b0a32d03e6052c",
+   "engine/viguard_engine/ner.py": "95ee85dc1bf95a2cded9dd4551c01aeadd6bbd8ea2a8425462bf8974cf276339",
+   "engine/viguard_engine/ocr_worker.py": "5c6f8fd17400b2c6334e37c7a4c258a5db17bfdbd67651b05cd5699adb77b963",
+   "engine/viguard_engine/org.py": "17fcdfe3306c7235570cb20543b41197f0b72547d9ea3d915b0a3dda3fd2299f",
+   "engine/viguard_engine/pattern_induction.py": "8b15ddd18ea5c0d4d5d097ea0a7948b51f84020e8fa34fac604239be0f54cabb",
+   "engine/viguard_engine/propagate.py": "defe75d72184f13820bcd602cf07e70cafba46d6bac1bb3821b08ebda5f33152",
+   "engine/viguard_engine/second_detector.py": "d4917651bdf6272d7db5de79ae19876f0c234ec2f5530428d9c1acadac91d8b1",
+   "engine/viguard_engine/signature.py": "ed429a42d95a8696c13e2603991acacdfc9827dfd5b555c63bf9f2fce800cba7",
+   "engine/viguard_engine/signature_anchors.py": "2907ca3e50b9a3537f956740f091b12ea3ce8494c2618c70961a6ce409b8c8ff",
+   "engine/viguard_engine/validators.py": "f7f1b49fce2cfc6e50d441513a4bb9edf55f1fb3bed1a158bb21fbc17c8c1282",
+   "engine/viguard_engine/xlsx_scan.py": "945ed39961b8639d4786d854ccc83838256cf088b8ef1ee90969fe3b77228ad8",
+   "constraints.txt": "1b1d3d89497ba5c4a52ba8fd59795f813b7fe208229ae1d0469b199c9cfbb0dd"
+  },
+  "tong": "abf79033fa52c07944ed475383010af95f82feb037a3e99715a29b7a2a990c6b"
+ },
+ "ngay_khoa": "11/12/2026",
+ "ghi_chu": "Khóa trước CK07g; sửa engine sau khi khóa thì phải khóa lại và ghi nhật ký."
+}

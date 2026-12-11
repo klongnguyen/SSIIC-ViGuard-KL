@@ -5,6 +5,143 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 12/12/2026 — Thực nghiệm benchmark 8 bảng: khung notebook và notebook chạy thử B1-R
+
+- Trưởng nhóm muốn mỗi thực nghiệm trong prompt v3 (8 bảng, cấu hình R và A–I) nằm trong thư mục riêng, tên theo mã. Cây thư mục nằm
+  ngoài repo, `ViGuard-thuc-nghiem/` (`Bảng <n> - <tên>/B<n>-<mã> - <mô tả>/ket-qua/`, 62 thư mục mã; `Hp` thay H′), vì kết quả đo trên
+  tài liệu thật.
+- Mới `eval/thuc_nghiem.py`: tên thư mục và tên tệp theo mã (một nguồn duy nhất, NFC), cấu hình **R = `detect()` không mô hình** (bộ luật
+  ViGuard đầy đủ, cùng phiên bản luật với E và Hp; khác "Regex" cũ 0,459), các mã khác chưa triển khai thì báo rõ. Bước `du-doan` (một lần
+  mỗi phiên, chạy tiếp được khi dở dang), `bang1` (TP/FP/FN/P/R/F1/F2 khớp chặt micro, KTC 95% bootstrap phân tầng nguồn theo họ mẫu như
+  kiểm định), `luu_drive` (cùng đường dẫn trên Drive, kiểm MD5). Dùng lại nguyên bước `corpus`, `gold`, `lock` của `kiem_dinh_b.py`, không sửa nó.
+- Mới `scripts/tao_notebook_thuc_nghiem.py` (`--bang 1 --ma R`): sinh notebook có mã nhúng, từ chối khi thư mục đích không có, mã chưa
+  triển khai hoặc khóa engine không khớp; ghi `tong` khóa engine vào notebook. Đã sinh `B1-R.ipynb` (22 ô; không tải mô hình; có ô kiểm GPU).
+- Test mới `eval/test_thuc_nghiem.py` (16), thêm vào `scripts/kiem_thu.sh`. Chạy thử đầu-cuối trên Word giả (25 tài liệu, 144 thực thể):
+  corpus → gold → lock → du-doan R → bang1 qua; chạy lại bị chặn đúng. Kiểm thử chạy lại: engine 435, eval 121, backend 147, web 8 qua;
+  khóa engine khớp. Chưa chạy trên Colab và Drive thật (xác thực Drive qua VS Code và tải lên Drive mới thử bằng bản giả). Chưa commit.
+- Dữ liệu Drive là bộ đã dùng ở đợt kiểm định 10/12, nên số đo ở đây là thăm dò, không thay CK07g.
+
+## 11/12/2026 — Web: nút con mắt xem trước sau khi che; vai trò hiển thị "Quản trị"
+
+- `Highlighted.tsx`: thêm nút con mắt ("Xem sau khi che"). Bấm thì các chỗ sẽ che hiện thành khối tối kèm mã (`[HO_TEN_1]`, cùng giá trị
+  cùng mã, hoặc `[DA_CHE]` khi chọn che kín hay xuất PDF); chỗ đã bỏ chọn giữ nguyên chữ; bấm lại để về chế độ tô sáng. Ở chế độ xem
+  trước, khung "bôi đen để che thêm" tạm ẩn; bấm khối tối vẫn bỏ chọn được. Chỉ để hiển thị, mã thực tế do máy chủ đánh số có thể khác.
+  Không có nút ở ô "Bản gốc" của bước 3 (`showEye={false}`).
+- `entities.ts`: hàm `previewLabels`; `entities.test.ts` +1 test. `App.tsx`: vai trò `PolicyAdmin` hiển thị "Quản trị" thay vì
+  "Quản trị chính sách". Không đổi API.
+- Kiểm thử: web 8 qua, TypeScript và build qua. Đã build lại image `viguard-web:vl18` và tạo lại riêng container web. Chưa commit.
+
+## 11/12/2026 — CK07f: chốt và khóa cấu hình, kiến trúc lai thành đường chạy mặc định, gỡ lớp 2 cũ khỏi sản phẩm
+
+- Chốt sàn ứng viên GLiNER **0,30** (VL03 giả: lộ hoàn toàn 3,4% so với E 3,9%; sàn 0,40/0,50 đều 3,9%, không hơn E), ngưỡng OpenMed
+  0,5, thứ tự 6 tiêu chí giữ nguyên. Kiến trúc lai không tăng lộ so với E nên dự phòng của kế hoạch không kích hoạt.
+- `backend/app/main.py`: `VIGUARD_HYBRID` **bỏ trống là bật**; `0/false/no/off` là đường dự phòng (chỉ `detect()`, không có chỗ cần
+  duyệt, không nạp OpenMed). Bật mà thiếu `VIGUARD_SECOND_DETECTOR_PATH` thì dừng khởi động, thông điệp chỉ cách đặt `VIGUARD_HYBRID=0`.
+  Gỡ luồng lớp 2 cũ (`_suspects`, lời gọi `find_suspects`). `/health` thêm `hybrid` (openapi thêm cả đường `/health`).
+  Engine chỉ sửa docstring `find_suspects`/`accept_suspects`/`filter_suspects` (giữ lại để công cụ đo tái lập số cũ) và một chú thích
+  ở `ner.py`; không đổi hành vi.
+- Deploy: `docker-compose.yml` đặt `VIGUARD_HYBRID=${VIGUARD_HYBRID:-1}`, đường dẫn OpenMed, sàn 0,30, ngưỡng 0,5 (đổi được trong
+  `deploy/.env`); xóa `docker-compose.lop2.yml` và `docker-compose.lai.yml`. Sau khi cập nhật mã phải `docker compose build api` rồi
+  `up -d` một lần (launcher không build, không tạo lại container). Đã build lại image `viguard-api:vl18`, `viguard-web:vl18` (cơ sở + OCR,
+  build qua); đã tạo lại container api và web theo yêu cầu trưởng nhóm (cơ sở + OCR, giữ db/volume/tài khoản); `/health` trả `model gliner_multi-v2.1`, `db ok`, `hybrid true`.
+- Khóa cấu hình: mới `eval/khoa_cau_hinh_lai.py` (`--ghi`/`--kiem`) và `eval/cau_hinh_lai.khoa.json`; băm tham số đọc từ hằng engine,
+  băm hai mô hình (theo `scripts/mo_hinh.sha256` + revision ghim), 26 tệp (mã engine + `constraints.txt`, đổi CRLF thành LF trước
+  khi băm). `tong = abf79033…0c6b`. `do_lai.py` ghi trạng thái khóa vào kết quả. Lần duyệt thấy `--kiem` trên console Windows
+  (cp1258) đổ lỗi khi in chữ có dấu và thoát 1 dù khóa khớp; đã sửa (đặt stdout UTF-8), tệp này không nằm trong phần băm.
+- Đo lại `do_lai.py` sau khi khóa: mọi số giống hệt lượt trước, trừ thời gian (E 1,98, H 3,31 giây/tài liệu; lượt trước 1,77 và 3,61).
+- Tài liệu: README (kiến trúc lai là đường mặc định, bảng số thăm dò E/H tách khỏi số chính thức, ghi chú chạy backend khi phát triển),
+  `deploy/README.md`, `docs/phuong-an-lai-openmed-gliner.md` (CK07a–f xong, sàn đã chốt), `ke-hoach-trien-khai.md`, `tien-do.md`,
+  `tai-nguyen.md`, `thuat-toan-va-cong-nghe.md`.
+- Test: backend chung chạy với `VIGUARD_HYBRID=0` tường minh (`conftest.py`); test lớp 2 cũ đổi thành "lai tắt thì không có chỗ cần
+  duyệt"; test mặc định bật/thiếu OpenMed/`/health`; mới `test_hybrid_mo_hinh_that.py` (bỏ qua khi thiếu đường dẫn mô hình),
+  `eval/test_khoa_cau_hinh_lai.py`. Kiểm thử chạy lại: `scripts/kiem_thu.sh` toàn bộ qua (engine 435/3 bỏ qua, eval 105/4, backend
+  147/8, web 7); backend với GLiNER + OpenMed thật, app khởi động thật, không đặt `VIGUARD_HYBRID`: 5 qua. `--kiem` khớp. Chưa commit.
+
+## 11/12/2026 — CK07a + đo kiến trúc lai trên bộ giả VL03 (`eval/do_lai.py`)
+
+- Mới `eval/do_lai.py` + `eval/test_do_lai.py` (9 test; kiểm đầu ra không chứa văn bản tài liệu). Cùng dữ liệu, cùng bộ nhớ đệm mô hình,
+  so R, A (OpenMed một mình), E (`detect()` hiện tại), E + lớp 2 cũ chấp nhận hết, H (`detect_hybrid`) ở sàn ứng viên GLiNER 0,30/0,40/0,50
+  kèm hai cận người duyệt (chấp nhận hết, lý tưởng). Thêm bảng bổ trợ (CK07a), kiểm "tự che của H chứa tự che của E" theo ký tự, thời
+  gian đầu-cuối và RAM. `scripts/kiem_thu.sh` thêm `test_do_lai.py`.
+- Kết quả (12 tài liệu giả, 204 thực thể; **thăm dò, không phải kiểm chứng độc lập, không thay số chính thức**; ở `eval/runs/lai/`,
+  không commit):
+
+  | Cấu hình (có dấu) | F2 chặt | Lộ hoàn toàn | Che kín | Cần duyệt/tài liệu | Độ chính xác chỗ cần duyệt |
+  |---|---|---|---|---|---|
+  | E | 0,914 | 3,9% (8) | 93,1% | - | - |
+  | E + lớp 2 cũ, chấp nhận hết | 0,913 | 0,5% (1) | 97,1% | 3,9 | 29,8% |
+  | H sàn 0,30 (tự che) | 0,916 | 3,4% (7) | 93,6% | 3,8 | 28,3% |
+  | H sàn 0,30, chấp nhận hết | 0,914 | 0,5% (1) | 97,5% | - | - |
+  | H sàn 0,40 / 0,50 (tự che) | 0,912 / 0,913 | 3,9% (8) | 93,1% | 3,8 / 3,7 | 28,9% / 27,3% |
+
+  Không dấu: E lộ 9,8%, H sàn 0,30 lộ 7,8% (chấp nhận hết 2,0%, lớp 2 cũ 2,5%). Tự che của H chứa tự che của E ở 12/12 tài liệu, cả ba
+  sàn, cả hai biến thể. Phần tự che của H sàn 0,30: 118 khoảng đồng thuận, 2 xung đột.
+- Bảng bổ trợ (có dấu, sàn 0,30): đồng thuận dưới ngưỡng chỉ 1 đáp án (0,5%, nhỏ); chỉ GLiNER dưới ngưỡng 1; chỉ OpenMed 74, trong đó
+  luật không bắt 11 (5,4%, không nhỏ). Không dấu: đồng thuận dưới ngưỡng 11 (5,4%). Đúng dự phòng của kế hoạch: khoảng bổ trợ nhỏ thì
+  phần thêm đi vào "cần duyệt", không phải tự che.
+- Nhận xét: phần tự che của H hơn E rất ít (F2 +0,002, lộ 8 → 7). Lợi ích chính vẫn ở khâu người duyệt, ngang lớp 2 cũ (cùng 0,5% khi
+  chấp nhận hết, số chỗ và độ chính xác chỗ cần duyệt gần bằng). Kiến trúc lai không làm tăng mức lộ so với E.
+- Thời gian và RAM (CPU AMD 16 luồng, không GPU, trung bình 283 từ/tài liệu): E 1,77 giây/tài liệu, H 3,61; RSS sau nạp hai mô hình
+  3231 MB, đỉnh tiến trình 3503 MB.
+- Kiểm thử chạy lại: `eval/test_do_lai.py` 9 qua. Chưa commit.
+
+## 11/12/2026 — CK07e: backend, web, openapi, deploy cho kiến trúc lai (sau cờ `VIGUARD_HYBRID`)
+
+- `backend/app/main.py`: `VIGUARD_HYBRID` (mặc định tắt; bật mà thiếu `VIGUARD_SECOND_DETECTOR_PATH` hoặc giá trị lạ thì dừng khởi động
+  trước khi nạp mô hình), `VIGUARD_CANDIDATE_FLOOR` (mặc định 0,30). Bật thì `/api/scan`, `/api/files/scan` gọi `detect_hybrid` một lần
+  và trả `suspects` từ định tuyến; mọi đường tự che (`/api/anonymize` và `/api/files` khi không gửi thực thể) cũng dùng kết quả lai
+  (lần duyệt đầu thấy hai đường này vẫn dùng `detect()`; đã sửa). API chỉ thêm trường: `Entity.source` thêm `openmed`, `Entity.flags`
+  (`dong_thuan`/`xung_dot`, tối đa 4, giá trị lạ trả 422; lần duyệt đầu thấy chưa kiểm cờ người dùng gửi; đã sửa), `Suspect.source`.
+- `docs/openapi.yaml` cập nhật theo. Web: khung "Cần bạn xem lại" ghi nguồn GLiNER/OpenMed, viền đứt cho khoảng có cờ xung đột, dòng
+  "n chỗ đã che nhưng nên xem lại"; bỏ chữ "Lớp 2".
+- `deploy/docker-compose.lai.yml` (mới) bật kiến trúc lai, dùng thay `docker-compose.lop2.yml`; `deploy/README.md` cập nhật.
+- Test mới `backend/tests/test_hybrid.py` (mô hình giả), `web/src/entities.test.ts` +1. Kiểm thử chạy lại: backend 142 qua/3 bỏ qua;
+  toàn bộ `scripts/kiem_thu.sh` qua (engine 435, eval 89, web 7). Chưa chạy backend với mô hình thật, chưa build Docker. Chưa commit.
+
+## 11/12/2026 — CK07c + CK07d: Fusion, bộ luật chọn, định tuyến, hàm vào `detect_hybrid`
+
+- Mới `engine/viguard_engine/fusion.py`: bỏ trùng y hệt, gom cụm chồng lấn (chung ≥ 1 ký tự), ghi nguồn. Không chọn, không loại.
+- Mới `chon_ket_qua.py`: chọn ranh giới theo tiêu chí 1 (nguồn luật hoặc OpenMed loại số qua kiểm hình thức), 2 (hai mô hình cùng
+  ranh giới), 3 (ranh giới sạch), 5 (ưu tiên nguồn theo loại), 6 (hợp các khoảng + cờ `xung_dot`); chọn loại theo tiêu chí 4 (nhãn
+  trường đứng trước, có dấu và không dấu), 5, 6. Cụm chỉ có một khoảng thì chọn luôn. Cờ `dong_thuan` tính cho từng khoảng đã chọn:
+  một ứng viên GLiNER và một ứng viên OpenMed chồng trực tiếp ≥ 50% khoảng ngắn hơn (lần duyệt đầu tính theo cả cụm nên một tên chạm
+  rìa một địa chỉ cũng thành đồng thuận; đã sửa). Ứng viên mô hình bị loại vì chồng lên khoảng đã chọn mà còn phần nằm ngoài thì thành
+  "cần duyệt" (lần duyệt đầu thấy phần này bị bỏ hẳn; đã sửa).
+- Mới `dinh_tuyen.py`: tự che (tiêu chí 1, có GLiNER đạt ngưỡng, đồng thuận, xung đột) hoặc cần duyệt (một mô hình loại chữ, OpenMed
+  loại số không qua kiểm, GLiNER dưới ngưỡng đứng một mình, `NGAY_SINH`/`DINH_DANH`, phần thừa). `bao_dam_chua_cu`: tập tự che cuối
+  luôn chứa tập tự che của luồng cũ (theo ký tự).
+- `detect.py`: tách `_rule_entities`, `_link_and_propagate` (`detect()` không đổi kết quả); thêm `HybridResult`, `detect_hybrid`
+  (ba nguồn → loại trừ → tách số định danh → Fusion → chọn → định tuyến → bảo đảm chứa phần cũ → W1 → lan che → chỗ cần duyệt không
+  chồng nhau, tính lại `che_mot_phan`). `_carve_identifiers` giữ nguồn và cờ. `Suspect` chuyển sang `entities.py`, thêm `source`.
+  `validators.py` thêm `form_ok`, `is_valid_date` (chuyển từ `second_detector`).
+- Test mới `engine/tests/test_lai.py` (37 test, mô hình giả): bốn trường hợp của kế hoạch, thứ tự tiêu chí, từng hàng định tuyến, và trên
+  240 câu giả có hạt giống: chứa phần cũ, không chồng lấn, không mất ứng viên mô hình, chỗ cần duyệt không chồng nhau.
+- Kiểm thử chạy lại: engine 435 qua/3 bỏ qua; `scripts/kiem_thu.sh` toàn bộ qua. Chưa chạy mô hình thật. Chưa commit.
+
+## 11/12/2026 — CK07b: ba nguồn của kiến trúc lai (ứng viên GLiNER dưới ngưỡng, nguồn OpenMed)
+
+- `entities.py`: thêm `EntitySource.OPENMED`, trường `Entity.flags` (tuple, mặc định rỗng; luồng cũ không gắn cờ nên kết quả không đổi).
+- `ner.py`: tách lõi `_model_entities`; `detect_with_model` giữ nguyên đầu ra. Hàm mới `gliner_candidates(..., floor=0.30)` trả thêm
+  ứng viên có điểm từ sàn tới dưới ngưỡng nhãn, mang cờ `duoi_nguong`. Nhóm đạt ngưỡng và nhóm dưới ngưỡng nối địa chỉ riêng, để tập
+  đạt ngưỡng đúng bằng `detect_with_model` (lần duyệt đầu phát hiện việc nối chung làm địa chỉ đạt ngưỡng dài ra; đã sửa, có test).
+  Đã đọc mã GLiNER 0.2.30 (`decoding/decoder.py`, `greedy_search` theo điểm giảm dần, `flat_ner=True`): hạ ngưỡng gọi mô hình không
+  làm mất khoảng đạt ngưỡng.
+- `second_detector.py`: tách lõi giải mã `_decode_candidates`; `find_suspects` giữ hành vi. Hàm mới `openmed_candidates` (Nguồn 3):
+  mọi dự đoán đã ánh xạ, không lọc theo lớp 1, không lọc luật, có loại trừ, trả cả `NGAY_SINH`, `DINH_DANH` (định tuyến quyết).
+- Test mới `engine/tests/test_nguon_lai.py` (mô hình giả). Kiểm thử chạy lại: engine 398 qua/3 bỏ qua; toàn bộ `scripts/kiem_thu.sh`
+  (eval 89, backend 112, web 6) qua. Chưa chạy mô hình thật. Chưa commit.
+
+## 11/12/2026 — Bắt đầu viết mã kiến trúc lai (CK07): nhánh mới, chốt quyết định kỹ thuật
+
+- Trưởng nhóm giao xây dựng lại hệ thống theo kiến trúc lai Q17. Nhánh mới `feat/CK07-nhan-dien-lai` tách từ `8832512`
+  (đã nằm trong `main` qua PR #24, `7f57e9a`).
+- Đối chiếu kế hoạch với mã thấy 20 chỗ chưa định nghĩa hoặc chưa khớp (ví dụ OpenMed không có nhãn MST/CCCD; ViGuard không có loại
+  ngày sinh; chưa định nghĩa "chồng lấn"; chưa có tên cờ; `find_suspects` lọc theo lớp 1). Đã chốt 18 quyết định kỹ thuật, ghi ở mục
+  "Quyết định kỹ thuật khi viết mã" của `docs/phuong-an-lai-openmed-gliner.md`: cờ toàn hệ thống `VIGUARD_HYBRID` (mặc định tắt tới
+  CK07f), hàm vào riêng `detect_hybrid` (giữ `detect()`), thứ tự ba nguồn → tách số định danh → Fusion → chọn → định tuyến → bảo đảm
+  chứa phần tự che cũ → W1 → lan che; hợp đồng API chỉ thêm trường. Việc trưởng nhóm cần chốt vẫn ở mục 11.
+- Chỉ đổi tài liệu, chưa đổi mã.
+
 ## 11/12/2026 — README thêm luồng xử lý một tài liệu (kiến trúc lai); gộp vào `main`
 
 - Trưởng nhóm xem trang GitHub và thấy README vẫn là kiến trúc cũ. Lý do: commit `45b0ae3` mới ở nhánh `fix/docx-hop-chu-trung`, còn

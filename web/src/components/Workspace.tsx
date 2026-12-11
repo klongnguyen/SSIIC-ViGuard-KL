@@ -37,7 +37,7 @@ export function Workspace() {
   const [reviewedPages, setReviewedPages] = useState<Set<number>>(new Set());
   const [text, setText] = useState<string | null>(null); // chữ đã chuẩn hóa từ máy chủ; vị trí tính trên chuỗi này
   const [entities, setEntities] = useState<Entity[]>([]);
-  const [suspects, setSuspects] = useState<Suspect[]>([]); // lớp 2: chỗ nghi ngờ, chưa che
+  const [suspects, setSuspects] = useState<Suspect[]>([]); // chỗ cần xem lại, chưa che
   const [warnings, setWarnings] = useState<string[]>([]);
   const [excluded, setExcluded] = useState<Set<string>>(new Set());
   const [mode, setMode] = useState<Mode>("reversible");
@@ -103,6 +103,7 @@ export function Workspace() {
   }
 
   const chosen = entities.filter((e) => !excluded.has(keyOf(e)));
+  const conflicts = chosen.filter((e) => e.flags?.includes("xung_dot")).length; // kiến trúc lai: đã che, nên xem lại
 
   async function mask() {
     if (text === null) return;
@@ -223,6 +224,11 @@ export function Workspace() {
             {fileScan?.file_type === "xlsx" ? "Xem vị trí thông tin nhạy cảm theo sheet/ô. Có thể lọc danh sách; thao tác này không sửa tệp Excel."
               : "Bấm vào chỗ tô màu để bỏ chọn nếu hệ thống bắt nhầm. Bôi đen để tự đánh dấu chỗ bị bỏ sót."}
           </p>
+          {conflicts > 0 && (
+            <p className="mb-2 rounded bg-rose-50 p-2 text-sm text-rose-900">
+              {conflicts} chỗ đã che nhưng nên xem lại (hai nguồn không thống nhất); viền đứt đỏ trong văn bản. Không chặn việc xuất.
+            </p>
+          )}
           {warnings.map((w) => (
             <p key={w} className="mb-2 rounded bg-amber-50 p-2 text-sm text-amber-900">
               ⚠ {w}
@@ -240,6 +246,7 @@ export function Workspace() {
             <Highlighted
               text={text}
               entities={entities}
+              redact={mode === "redact" || !!fileScan?.pages.length}
               suspects={suspects}
               excluded={excluded}
               onToggle={toggle}
@@ -289,7 +296,7 @@ export function Workspace() {
               <div className="grid gap-4 lg:grid-cols-2">
                 <div>
                   <h3 className="mb-1 text-sm font-medium text-slate-600">Bản gốc (chỉ hiện trên máy bạn)</h3>
-                  <Highlighted text={text} entities={chosen} maxHeight="max-h-[50vh]" />
+                  <Highlighted text={text} entities={chosen} maxHeight="max-h-[50vh]" showEye={false} />
                 </div>
                 <div>
                   <h3 className="mb-1 text-sm font-medium text-slate-600">Bản đã che (mang đi được)</h3>

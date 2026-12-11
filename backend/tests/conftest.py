@@ -16,6 +16,11 @@ import pytest
 
 # Test chạy với cấu hình mặc định (khôi phục tắt, H2) dù máy đang đặt biến này; test nào cần thì dùng restore_on
 os.environ.pop("VIGUARD_ENABLE_RESTORE", None)
+# Từ CK07f kiến trúc lai bật mặc định (cần OpenMed). Test chung chạy với lai tắt tường minh; test_hybrid.py tự bật
+# Đường dẫn OpenMed/GLiNER thật (nếu máy có đặt) giữ lại cho test_hybrid_mo_hinh_that.py
+REAL_MODEL_ENV = {k: os.environ.get(k) for k in ("VIGUARD_GLINER_PATH", "VIGUARD_SECOND_DETECTOR_PATH")}
+os.environ["VIGUARD_HYBRID"] = "0"
+os.environ.pop("VIGUARD_SECOND_DETECTOR_PATH", None)
 
 from app import auth, main
 from app.audit import AuditRecord, get_audit_sink
