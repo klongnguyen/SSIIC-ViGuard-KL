@@ -10,43 +10,83 @@
  },
  "pages": [],
  "boards": {
-  "Main.dc.html": {
+  "LaiMain.dc.html": {
    "x": 0,
    "y": 0,
    "w": 2012,
-   "h": 1620,
-   "title": "Kiến trúc hệ thống"
+   "h": 1230,
+   "title": "Lai (Q17) · Kiến trúc hệ thống"
   },
-  "Pipeline.dc.html": {
+  "LaiPipeline.dc.html": {
    "x": 2092,
    "y": 0,
-   "w": 1700,
-   "h": 1110,
-   "title": "Luồng xử lý một tài liệu"
+   "w": 1840,
+   "h": 1140,
+   "title": "Lai (Q17) · Luồng xử lý một tài liệu"
   },
-  "Simple.dc.html": {
-   "x": 3872,
+  "LaiSimple.dc.html": {
+   "x": 4012,
    "y": 0,
-   "w": 1500,
+   "w": 1900,
    "h": 760,
-   "title": "Kiến trúc tổng quan (gọn)"
+   "title": "Lai (Q17) · Tổng quan gọn"
   },
-  "UserFlow.dc.html": {
+  "LaiUserFlow.dc.html": {
    "x": 0,
    "y": 1740,
    "w": 1700,
    "h": 1440,
-   "title": "Luồng người dùng · Nhân viên"
+   "title": "Lai (Q17) · Luồng nhân viên"
+  },
+  "LaiFusion.dc.html": {
+   "x": 1780,
+   "y": 1740,
+   "w": 1840,
+   "h": 1210,
+   "title": "Lai (Q17) · Fusion và bộ luật"
+  },
+  "Main.dc.html": {
+   "x": 0,
+   "y": 3300,
+   "w": 2012,
+   "h": 1620,
+   "title": "Hiện trạng · Kiến trúc hệ thống"
+  },
+  "Pipeline.dc.html": {
+   "x": 2092,
+   "y": 3300,
+   "w": 1700,
+   "h": 1110,
+   "title": "Hiện trạng · Luồng xử lý một tài liệu"
+  },
+  "Simple.dc.html": {
+   "x": 3872,
+   "y": 3300,
+   "w": 1500,
+   "h": 760,
+   "title": "Hiện trạng · Tổng quan gọn"
+  },
+  "UserFlow.dc.html": {
+   "x": 0,
+   "y": 5040,
+   "w": 1700,
+   "h": 1440,
+   "title": "Hiện trạng · Luồng nhân viên"
   },
   "AdminFlow.dc.html": {
    "x": 1780,
-   "y": 1740,
+   "y": 5040,
    "w": 1700,
    "h": 880,
-   "title": "Luồng người dùng · Quản trị chính sách"
+   "title": "Luồng quản trị chính sách (không đổi)"
   }
  },
  "order": [
+  "LaiMain.dc.html",
+  "LaiPipeline.dc.html",
+  "LaiFusion.dc.html",
+  "LaiUserFlow.dc.html",
+  "LaiSimple.dc.html",
   "Main.dc.html",
   "Pipeline.dc.html",
   "Simple.dc.html",

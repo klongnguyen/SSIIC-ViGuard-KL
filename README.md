@@ -17,23 +17,17 @@ ViGuard theo **kiến trúc lai**: tài liệu được xử lý ngay trên máy
 4. **Người dùng duyệt.** Bỏ chỗ bắt nhầm, thêm chỗ bị sót. Với PDF và ảnh thì xem từng trang, vẽ thêm vùng che, giữ hoặc bỏ vùng chữ ký được đề xuất. Nếu bật lớp 2 (tùy chọn, mặc định tắt), một mô hình thứ hai (OpenMed) chỉ đánh dấu các chỗ **nghi ngờ** lớp 1 đã bỏ sót; những chỗ này chưa được che cho tới khi người dùng bấm Che.
 5. **Che và xuất.** Word: thay giá trị bằng mã giữ chỗ như `[HO_TEN_1]`, giữ bố cục. PDF và ảnh: tô kín vùng trên ảnh trang rồi dựng PDF mới. Excel: chỉ quét và cảnh báo, không xuất.
 
-### Sơ đồ chi tiết
+### Kiến trúc nhận diện lai (Q17): kiến trúc chính thức, đang triển khai
 
-Dựng từ mã nguồn hiện tại, xem [`docs/so-do/`](docs/so-do/README.md) (bản tương tác: [canvas claude.ai](https://claude.ai/artifact/DLa6j3P5zZDu6kDDVWXsLm)).
+Ngày 11/12/2026 nhóm chốt và quyết định **triển khai hoàn toàn** kiến trúc nhận diện lai. Kiến trúc này thay bước 2–4 ở trên (lớp 1 tự che + lớp 2 gợi ý). Ba nguồn nhận diện (luật, GLiNER, OpenMed) đưa kết quả vào **Fusion** để gom cụm và ghi nguồn. **Bộ luật ViGuard** chấm và chọn kết quả tốt hơn khi hai mô hình cùng thấy một chỗ, rồi quét bổ sung chỗ cả hai sót. **Định tuyến** quyết định chỗ nào tự che (luật, kiểm tra hợp lệ, hai mô hình đồng thuận, GLiNER đạt ngưỡng) và chỗ nào cần người duyệt (chỉ một mô hình thấy). Phần tự che hiện tại giữ nguyên, chỉ thêm.
 
-**Kiến trúc hệ thống** (máy người dùng, nginx, FastAPI, engine, mô hình, PostgreSQL, bí mật, hướng phát triển):
+Lịch: CK07a–CK07g, từ 13/12 đến 31/12/2026. Trong lúc phát triển, kiến trúc lai nằm sau cờ cấu hình. Tới CK07f nó thành mặc định và thay lớp 2. **Mã hiện tại vẫn chạy luồng 5 bước ở trên**, và các số ở mục "Kết quả đo" là của luồng đó. Đặc tả, danh sách tệp sẽ sửa và kế hoạch: [`docs/phuong-an-lai-openmed-gliner.md`](docs/phuong-an-lai-openmed-gliner.md).
 
-![Kiến trúc hệ thống ViGuard](docs/so-do/kien-truc.png)
+![Kiến trúc hệ thống ViGuard · nhận diện lai](docs/so-do/lai-kien-truc.png)
 
-**Luồng xử lý một tài liệu** (8 bước, 5b là lớp 2):
+Sơ đồ khác ([`docs/so-do/`](docs/so-do/README.md), bản tương tác trên [canvas claude.ai](https://claude.ai/artifact/DLa6j3P5zZDu6kDDVWXsLm)): [tổng quan gọn](docs/so-do/lai-tong-quan-gon.png), [luồng xử lý một tài liệu](docs/so-do/lai-luong-tai-lieu.png), [Fusion và bộ luật](docs/so-do/lai-fusion-bo-luat.png), [luồng nhân viên](docs/so-do/lai-luong-nhan-vien.png), [luồng quản trị chính sách](docs/so-do/luong-quan-tri.png) (không đổi theo Q17).
 
-![Luồng xử lý một tài liệu](docs/so-do/luong-tai-lieu.png)
-
-**Luồng người dùng.** Nhân viên quét, duyệt, che, tải tài liệu; quản trị viên soạn nháp, quét thử, áp dụng chính sách:
-
-![Luồng người dùng: nhân viên](docs/so-do/luong-nhan-vien.png)
-
-![Luồng người dùng: quản trị chính sách](docs/so-do/luong-quan-tri.png)
+Sơ đồ của luồng hiện tại (trước Q17, sẽ được thay) nằm ở [`docs/so-do/truoc-q17/`](docs/so-do/truoc-q17/): [kiến trúc hệ thống](docs/so-do/truoc-q17/kien-truc.png), [luồng xử lý một tài liệu](docs/so-do/truoc-q17/luong-tai-lieu.png), [luồng nhân viên](docs/so-do/truoc-q17/luong-nhan-vien.png), [tổng quan gọn](docs/so-do/truoc-q17/tong-quan-gon.png).
 
 ## Trạng thái hiện tại
 
@@ -44,7 +38,7 @@ Dựng từ mã nguồn hiện tại, xem [`docs/so-do/`](docs/so-do/README.md) 
 | Excel (.xlsx) | Chỉ quét và cảnh báo, chưa xuất bản che |
 | Chữ ký | Word: ảnh trong khối chữ ký được thay bằng khối đặc (S1). PDF, ảnh: đề xuất vùng chữ ký để người duyệt giữ hoặc bỏ (S2). Chưa đo trên chữ ký thật; con dấu (S3) chưa làm |
 | Chính sách phòng ban | Từ khóa, regex (RE2), nhãn riêng; quản trị viên đưa ví dụ để hệ thống gợi ý mẫu và tên nhãn, duyệt rồi mới áp dụng |
-| Lớp 2 · bộ dò thứ hai (OpenMed) | Tùy chọn, mặc định tắt (`VIGUARD_SECOND_DETECTOR_PATH`, bật bằng `deploy/docker-compose.lop2.yml`). Chỉ gợi ý chỗ nghi ngờ, không tự che. Đo thăm dò: lộ hoàn toàn 6,3% → 0,5% nhưng F2 giảm 0,706 → 0,655 và 83% gợi ý là báo nhầm; chưa cứu được MST/CMND |
+| Lớp 2 · bộ dò thứ hai (OpenMed) | Tùy chọn, mặc định tắt (`VIGUARD_SECOND_DETECTOR_PATH`, bật bằng `deploy/docker-compose.lop2.yml`). Chỉ gợi ý chỗ nghi ngờ, không tự che. Đo thăm dò: lộ hoàn toàn 6,3% → 0,5% nhưng F2 giảm 0,706 → 0,655 và 83% gợi ý là báo nhầm; chưa cứu được MST/CMND. Theo Q17 sẽ được thay bằng Nguồn 3 + định tuyến của kiến trúc lai (đang triển khai, CK07) |
 | Khôi phục giá trị gốc, tiện ích Chrome | Chưa làm, thuộc Vòng Chung kết (Q14). Mặc định tắt |
 | Ứng dụng máy trạm độc lập (Tauri) | Chưa làm. Hiện chạy bằng Docker, giao diện mở trong trình duyệt |
 

@@ -5,6 +5,59 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 11/12/2026 — Q17 triển khai hoàn toàn: cập nhật tài liệu, thư mục sơ đồ, sơ đồ kiến trúc chỉ ghi tiêu đề
+
+Trưởng nhóm quyết định **triển khai hoàn toàn** kiến trúc lai: kiến trúc lai thay lớp 1 tự che + lớp 2 gợi ý và thành đường chạy
+chính của sản phẩm. Lượt này chỉ đổi tài liệu, sơ đồ và thư mục; **chưa viết mã, chưa đo**, số đã báo cáo (của kiến trúc cũ) không đổi.
+Chưa commit.
+- **Phương án Q17** (`docs/phuong-an-lai-openmed-gliner.md`): trạng thái "triển khai hoàn toàn". Trong lúc phát triển (CK07b–CK07e)
+  kiến trúc lai nằm sau cờ; tới CK07f bật mặc định, gỡ lớp 2 cũ và `docker-compose.lop2.yml`. CK07a đổi từ "cổng dừng" thành **đo
+  nền**: nếu khoảng bổ trợ nhỏ thì phần thêm đi vào "cần duyệt" thay vì tự che. Dự phòng: nếu tới CK07f kiến trúc lai làm tăng lộ so
+  với bản cũ thì bản cũ vẫn dùng cho demo. Thêm bảng **tệp và thư mục sẽ thêm hoặc sửa**: engine (`entities.py`, `ner.py`,
+  `second_detector.py`, mới `fusion.py`, `chon_ket_qua.py`, `dinh_tuyen.py`), backend/openapi, web, deploy, eval. Tên tệp mới là đề xuất.
+- **Kế hoạch, tiến độ, README, thuật toán, tài nguyên**: sửa theo quyết định trên. README đặt kiến trúc lai làm mục kiến trúc chính
+  thức (ảnh `lai-kien-truc.png`), ghi rõ mã hiện tại vẫn chạy luồng 5 bước cũ.
+- **Thư mục sơ đồ:** 4 ảnh của luồng cũ (`kien-truc`, `luong-tai-lieu`, `luong-nhan-vien`, `tong-quan-gon`) chuyển vào
+  `docs/so-do/truoc-q17/` (git mv). `luong-quan-tri.png` giữ chỗ cũ vì không đổi theo Q17. Sửa mọi liên kết.
+- **Sơ đồ kiến trúc lai** (`LaiMain`, theo yêu cầu): mỗi thẻ chỉ ghi tiêu đề, bỏ chú thích chữ nhỏ và tên tệp `.py`; bố cục thu gọn
+  (2012×1230). Script thêm `Board.tcard()` (thẻ chỉ tiêu đề) và bỏ dòng mô tả khi để trống.
+- **Giữ chỉnh tay của trưởng nhóm trên canvas:** trưởng nhóm đã sửa tiêu đề `LaiPipeline` ("Luồng xử lý một tài liệu - nhận diện lai")
+  và `LaiSimple` ("ViGuard - nhận diện lai (tổng quan)", bỏ dòng mô tả và dòng ghi chú cuối). Đã đưa vào `scripts/ve_so_do.py`. So nội
+  dung sau khi sinh lại: phần thân khớp bản trên canvas. Tiêu đề `LaiMain` đổi theo cùng kiểu. Canvas chỉ đăng lại `LaiMain` và chỉ mục.
+- **Ngoài repo:** tạo `ViGuard_Prompt_Claude_Pro_v3_Benchmark.md` từ v2 (giữ nguyên v2). Các thay đổi chính: hiện trạng có lớp 2 và số
+  đo; OpenMed Base-184M `7960bf5` đã tải; Fusion chỉ gom, bộ luật chọn theo 6 tiêu chí, định tuyến; H′ thay H; F, I đề xuất bỏ; thêm
+  chỉ số gánh duyệt; đối chiếu CP00–CP10 với CK07a–g. Ví dụ "FPT" (tên công ty thật) thay bằng tên giả.
+  `ViGuard_CongNghe_ThuVien_MoHinh.docx` ghi Q17 đang triển khai.
+
+## 11/12/2026 — Chốt kiến trúc nhận diện lai Q17 (OpenMed + GLiNER + bộ luật), vẽ lại sơ đồ, cập nhật kế hoạch
+
+Trưởng nhóm đề xuất đưa đầu ra của OpenMed và GLiNER qua lớp luật ViGuard để hợp nhất và bù chỗ thiếu, rồi **chốt kiến trúc
+lai**. Lượt này chỉ đổi tài liệu và sơ đồ; **không sửa mã engine/backend/web, không đo lại**, số đã báo cáo không đổi. Chưa commit.
+- **Đánh giá trước khi chốt** (chỉ dựa trên số đã có): hai mô hình bù nhau ở mức che (tài liệu thật: lộ hoàn toàn 6,3% → 0,5%;
+  định danh trực tiếp lộ, không xét loại 12,2% → 1,5%) nhưng không bù ở độ chính xác (F2 0,706 → 0,655 khi chấp nhận hết).
+  Khi đọc `eval/do_bo_do_thu_hai.py` thấy tỉ lệ "chạm đáp án" 17,3%/29,8% đo lỏng (chạm 1 ký tự, không xét loại), còn F2 đo chặt.
+  Mỗi khoảng thêm vào chỉ làm F2 tăng khi độ chính xác chặt của phần thêm lớn hơn F2/5. Ngoài ra `accept_suspects` thay thực thể khớp
+  đúng bằng gợi ý lệch biên. Điểm yếu hai mô hình trùng nhau ở họ tên.
+- **Kiến trúc đã chốt** ([`docs/phuong-an-lai-openmed-gliner.md`](phuong-an-lai-openmed-gliner.md)): ba nguồn (luật; GLiNER
+  kể cả ứng viên dưới ngưỡng; OpenMed) → **Fusion chỉ gom** cụm, bỏ trùng y hệt, ghi nguồn, cờ đồng thuận → **bộ luật chọn**
+  theo 6 tiêu chí (kiểm hợp lệ, đồng thuận, ranh giới sạch, nhãn trường, ưu tiên nguồn theo loại, không quyết được thì che cả hai
+  và gắn cờ) → **định tuyến** tự che / tự che + cờ / cần duyệt. Phần tự che hiện tại giữ nguyên, chỉ thêm. Lý do không chọn theo
+  điểm ở Fusion: điểm hai mô hình khác thang. Không dùng lại nguyên `_resolve_overlaps` vì hàm này cho khoảng dài hơn thắng.
+- **Sơ đồ:** `scripts/ve_so_do.py` thêm màu "lai" và 5 artboard (`LaiMain`, `LaiPipeline`, `LaiFusion`, `LaiUserFlow`,
+  `LaiSimple`) → `docs/so-do/lai-*.png`, `html/Lai*.html`, `canvas/project/Lai*.dc.html`. 5 sơ đồ cũ đổi tiêu đề thành "hiện trạng"
+  (chỉ đổi tiêu đề/mô tả, đã đối chiếu diff); luồng quản trị không đổi. Script chạy không cảnh báo tràn hoặc chồng thẻ; PNG chụp
+  bằng Edge không giao diện và đã xem lại, sửa 2 nhãn bị mũi tên cắt và chữ ngắt dòng ở bản gọn.
+  Canvas trên claude.ai (cùng link cũ) đã đăng lại đủ 10 artboard: hàng trên là kiến trúc lai, hàng dưới là hiện trạng. Trước khi
+  đăng đã so mã băm: bản trên canvas khớp bản đã commit, không có chỉnh tay.
+- **Tài liệu ngoài repo:** `ViGuard_CongNghe_ThuVien_MoHinh.docx` (thư mục gốc SSIIC) thêm dòng OpenMed vào bảng mô hình, đoạn
+  mô tả Q17 và ghi chú giấy phép dữ liệu huấn luyện OpenMed chưa kiểm. Dòng ngày ghi rõ các mục khác chưa đối chiếu lại sau 08/12
+  (ví dụ PyMuPDF/openpyxl vẫn ghi "CK" dù đã dùng ở Vòng Loại).
+- **Kế hoạch:** thêm Q17 vào bảng quyết định; CK07 tách thành CK07a–CK07g (13/12–31/12). CK07a đo thử khoảng bổ trợ trên VL03 là
+  cổng dừng. Cập nhật `docs/tien-do.md`, `README.md` (mục kiến trúc lai, dòng lớp 2), `docs/so-do/README.md`,
+  `docs/thuat-toan-va-cong-nghe.md` (mục 8), `docs/tai-nguyen.md` (dòng OpenMed vốn còn ghi "chưa chạy, chưa tích hợp").
+- **Còn chờ trưởng nhóm chốt:** Base-184M hay Small-44M; tập kiểm thử sạch (dữ liệu thật đã dùng làm kiểm thử nên số của kiến trúc
+  lai trên đó chỉ là thăm dò); bỏ cấu hình F/I; ngưỡng ứng viên GLiNER; cách nêu trong hồ sơ Vòng Loại.
+
 ## 11/12/2026 — Thử bộ lọc luật cho gợi ý lớp 2 và so với lớp 2 không lọc (thăm dò, bộ giả VL03)
 
 Trưởng nhóm hỏi có nên kết hợp lớp 2 với luật như lớp 1 và muốn thử so với cấu trúc cũ. Chưa commit.
