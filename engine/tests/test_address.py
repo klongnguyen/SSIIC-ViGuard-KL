@@ -81,6 +81,18 @@ def test_contract_roles_are_not_organizations(phrase):
     assert detect_with_model(f"Theo hợp đồng, {phrase} cam kết.", model, [Label("TO_CHUC", "organization", 0.5)]) == []
 
 
+@pytest.mark.parametrize("phrase", ["Nhân viên", "nhân viên", "Cán bộ nhân viên", "Người lao động"])
+def test_worker_role_words_are_not_names(phrase):
+    model = FakeModel({phrase: ("person", 0.9)})
+    assert detect_with_model(f"Khuyến khích {phrase} báo cáo.", model, [Label("HO_TEN", "person", 0.5)]) == []
+
+
+def test_real_name_after_worker_role_is_kept():
+    model = FakeModel({"Nhân viên Nguyễn Mạnh Chiến": ("person", 0.9), "Nguyễn Mạnh Chiến": ("person", 0.9)})
+    found = detect_with_model("Nhân viên Nguyễn Mạnh Chiến ký.", model, [Label("HO_TEN", "person", 0.5)])
+    assert any("Nguyễn Mạnh Chiến" in e.text for e in found)
+
+
 @pytest.mark.parametrize("phrase", [
     "Liên Bộ tài chính-Công thương Việt Nam", "Ministry of Finance", "Toà án nhân dân", "Tòa án nhân dân TP. Hồ Chí Minh",
     "Ủy ban nhân dân phường Bến Thành", "Ngân hàng Nhà nước Việt Nam", "Chính phủ", "Sở Kế hoạch và Đầu tư",

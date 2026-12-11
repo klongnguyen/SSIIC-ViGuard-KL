@@ -5,12 +5,148 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 11/12/2026 — Thử bộ lọc luật cho gợi ý lớp 2 và so với lớp 2 không lọc (thăm dò, bộ giả VL03)
+
+Trưởng nhóm hỏi có nên kết hợp lớp 2 với luật như lớp 1 và muốn thử so với cấu trúc cũ. Chưa commit.
+- **Mã:** `second_detector.py` thêm `SUSPECT_RULES = (trung, hinh_thuc, ngu_canh)`, `filter_suspects()` và tham số
+  `find_suspects(..., rules=None)`. Mặc định `None` = không lọc, nên backend/web/số đã báo cáo không đổi. `trung`: bỏ gợi ý trùng
+  giá trị với thực thể lớp 1; `hinh_thuc`: số thẻ qua Luhn, ngày sinh là ngày thật, SĐT/STK/CCCD đúng dạng, email đủ tên miền;
+  `ngu_canh`: tên cần viết hoa ≥2 từ hoặc đứng sau danh xưng/nhãn, tổ chức cần loại hình pháp lý/nhãn, địa chỉ cần số hoặc từ
+  địa giới. Mẫu ngữ cảnh viết không dấu, so khớp trên văn bản đã bỏ dấu. Engine 384 qua/3 bỏ qua (thêm 33 test câu giả).
+- **Đo:** `eval/do_loc_lop2.py`, chạy trong Docker `--network none` (image `viguard-api:vl18`, mã bind-mount chỉ đọc), cùng
+  cấu hình chính `first`/0,5, cùng đầu vào cho mọi biến thể. Lượt 1 tái hiện đúng số cũ (47 gợi ý, 29,8%, F2 0,913).
+  Kết quả: `eval/runs/loc_lop2_luot1` (gốc), `eval/runs/loc_lop2_luot2` (sau sửa).
+- **Lượt 1 lộ một lỗi thiết kế của tôi:** mẫu ngữ cảnh viết có dấu nên văn bản không dấu mất 25 gợi ý đúng (15 địa chỉ). Sửa
+  thành so khớp không dấu rồi chạy **lượt 2**; chỉ sửa chỗ này, không chỉnh luật khác theo kết quả. Số dưới là lượt 2.
+- **Kết quả (bản gốc có dấu, 12 tài liệu/204 thực thể):** không lọc → cả ba nhóm: gợi ý 47 → 28 (3,9 → 2,3/tài liệu), độ chính xác
+  29,8% → 35,7% (KTC95 chồng nhau), mất 4 gợi ý đúng, lộ hoàn toàn sau chấp nhận hết 0,5% → 2,0%, che kín 99,0% → 97,5%,
+  che thừa 6,0% → 5,2%, F2 chặt 0,913 → 0,919. Không dấu: 100 → 55 gợi ý, 54,0% → 70,9%, mất 15 gợi ý đúng, lộ hoàn toàn
+  2,5% → 4,9%, F2 0,683 → 0,710. `trung` không đổi gì; `hinh_thuc` gần như trung tính; phần đổi nằm ở `ngu_canh`.
+- **Đọc kết quả:** luật bỏ đúng các mảnh rác ("Court", "Trade", "Tòa", "Bên A", "Liên Bộ") nhưng cũng bỏ tên riêng đứng một mình
+  ("Hiếu", "Linh"), địa danh không có từ địa giới ("Dĩ An, Bình Dương") và một email dính chữ lạ ở đầu. Đánh đổi: bớt nhiễu
+  ~40% nhưng mất một phần khả năng cứu sót. Bộ giả đã dùng để phát triển luật lớp 1 và số gợi ý đúng chỉ 14 (gốc), nên
+  chỉ là thăm dò. **Chưa đo trên dữ liệu thật** (trưởng nhóm tự chạy Colab nếu muốn). Chưa nối backend/web, chưa đổi số báo cáo.
+
+## 11/12/2026 — "Nhân viên" bị bắt là họ tên (lọc từ chỉ vai trò)
+
+Trưởng nhóm chụp giao diện: "Nhân viên"/"nhân viên" (nhãn AI = GLiNER, lớp 1) hiện trong danh sách Họ tên. Nguyên nhân:
+bộ lọc cụm chung `_GENERIC_TERMS` ở `ner.py` có "người lao động", "khách hàng"... nhưng thiếu "nhân viên".
+Sửa: thêm "nhân viên", "cán bộ", "cán bộ nhân viên", "cán bộ, nhân viên", "nhân sự" (so khớp trọn cụm nên
+"Nhân viên Nguyễn Mạnh Chiến" vẫn giữ tên). Test: `test_worker_role_words_are_not_names`,
+`test_real_name_after_worker_role_is_kept` (câu giả). Engine 352 qua/3 bỏ qua. **Đây là sửa từ một ca quan sát trên tài liệu
+thật, không đo lại và không dùng để nói số đo tăng.** Docker chưa build lại. Chưa commit.
+Cùng ảnh: địa chỉ "…Việt Nam Mã số thuế 0109790356" nuốt luôn MST (vẫn che, nhưng gán nhãn Địa chỉ); chưa sửa.
+
+## 11/12/2026 — Làm 7 việc sau đánh giá tổng thể: định danh, lan che, customXML, kiểm tra sau khi che, công cụ đo
+
+Trưởng nhóm đồng ý làm cả 7 việc trong lộ trình "trước Chung kết" của bản đánh giá tổng thể. Chưa commit. **Mọi luật mới
+chưa được đo trên dữ liệu thật.** Tập kiểm thử thật đã khóa và đã xem kết quả, nên chỉ đo lại được trên tài liệu mới.
+
+**Báo cáo SSIIC (gitignore).** Thêm một câu cuối đoạn "Nhóm định danh trực tiếp…" ở mục 4.4.7: 27,3% tính theo từng loại,
+nên CMND/MST bị nhận thành CCCD (vẫn được che) cũng bị đếm là lộ; vì vậy đây là cận trên. Đã cập nhật mục lục và xuất lại
+PDF (41 trang, câu mới ở trang 32). Phần Kết luận vẫn nhắc "27,3%" mà chưa có chú thích này. Bản trước khi sửa giữ ở
+thư mục tạm của phiên.
+
+**Việc 1: tính lại tỉ lệ lộ không xét loại.** `eval/phan_tich_khong_xet_loai.py` đọc `predictions/` của một lượt
+`kiem_dinh_b` và ghi `bao_cao.md` + `ket_qua.json`, chỉ có số đếm. Nội dung tính:
+- theo loại (như M11);
+- không xét loại;
+- gộp CMND/CCCD/MST 12 số thành "số định danh";
+- phân rã từng loại đáp án: che đúng loại / che khác loại / lộ một phần / lộ hoàn toàn;
+- KTC theo họ mẫu.
+
+Đây là phân tích hậu kiểm, không sửa `kiem_dinh_b.py`, không đổi mã băm đã khóa. 4 test.
+
+Đã chạy trên `kiem_dinh_b_1` (epoch1, test/goc). Trưởng nhóm tải ZIP về máy, agent chạy script và chỉ đọc bảng số đếm.
+Kết quả định danh trực tiếp, 205 đáp án:
+
+| Cấu hình | Lộ hoàn toàn theo loại | Lộ hoàn toàn không xét loại | KTC 95% (họ mẫu) |
+|---|---|---|---|
+| ViGuard A2 | 27,3% (56) | **12,2% (25)** | 4,5–19,9% |
+| A2 + lớp 2 chấp nhận hết | 20,0% | **1,5% (3)** | 0–3,0% |
+| Regex+GLiNER | | 12,2% | |
+
+- ViGuard còn sót thật: 16 SĐT, 6 MST, 3 CMND.
+- Che đúng chỗ nhưng sai loại: CMND→CCCD 9, MST→CCCD 13, MST→DIA_CHI 8 (luật địa chỉ nuốt MST; việc 3 nhắm đúng lỗi này).
+- Lớp 2 cứu 15/16 SĐT; MST và CMND mỗi loại chỉ còn 1.
+- Ước tính thô 16,6% trong bản đánh giá là sai: 8 MST bị tính là sót thật ra đã được che dưới loại DIA_CHI.
+
+**Việc 2: luật định danh** (`validators.py`, `detect.py`, `labeled_ids.py`).
+- Thêm số di động 11 chữ số đầu cũ (012x, 016x, 0186, 0188, 0199). Cần từ khóa.
+- Thêm luật số bàn `02x` (63 mã vùng; **danh sách chưa đối chiếu tay**), mã vùng cũ, tổng đài 1800/1900.
+  **Mặc định tắt** (`policy["landline_numbers"]`). Lý do: khi so với HEAD trên VL03, luật này bắt thêm "tổng đài 1900
+  6868" và "Hotline 028 3780 1122" của công ty, trong khi `eval/huong-dan-gan-nhan.md` ghi rõ số bàn/tổng đài của tổ
+  chức không gán SDT. Nhận định trong bản đánh giá rằng "SĐT sót do thiếu số bàn" là suy đoán, chưa có bằng chứng.
+- MST thêm dạng nhóm 4-3-3 và MST theo nhãn: viết tách từng chữ số, có gạch chi nhánh. Khi nhãn đứng sát số thì nhận
+  cả số sai chữ số kiểm tra. MST cá nhân 12 số (Thông tư 86/2024/TT-BTC) mang loại MST.
+- CMND thêm 12 số và dạng nhóm số. "cmnd" bỏ khỏi từ khóa của CCCD.
+- Với luật mặc định, dự đoán chỉ bằng luật trên 12 tài liệu VL03 **trùng hệt HEAD**.
+
+**Việc 3: tách định danh khỏi thực thể chồng lên** (`_carve_identifiers` trong `_resolve_overlaps`). Luật địa chỉ và
+luật tên doanh nghiệp không còn nuốt được một định danh nguồn REGEX: thực thể chữ bị cắt thành mảnh, chỉ giữ mảnh có
+ít nhất 2 chữ cái và không phải tên trường.
+
+**Việc 4: lan che + kiểm tra sau khi che.**
+- `engine/viguard_engine/propagate.py` (mới) che mọi lần xuất hiện khác của giá trị đã nhận. Tắt bằng
+  `policy["propagate_values"]`.
+- `docx_mask._verify_no_residual` đọc lại mọi phần XML của gói đã xuất. Nếu giá trị đã che còn nhiều hơn số lần người
+  dùng chủ động giữ thì không xuất (`DocxRejected`, backend trả 422).
+- Thử trên 12 tệp VL03 và 4 tệp đề cương/báo cáo Word của chính nhóm, ở cả hai chế độ: không từ chối nhầm tệp nào,
+  dưới 1,1 giây mỗi tệp, Word mở được các bản xuất.
+
+**Việc 5: customXML.**
+- Kho `customXml/`/`customXML/` (Google Docs, kể cả UTF-16) bị bỏ hẳn khỏi gói, cùng rels, Content_Types và
+  `w:dataBinding`, thay vì từ chối cả tệp. Chỉ cảnh báo khi kho có chữ: kho danh mục tham khảo rỗng của mẫu Word mặc
+  định bỏ lặng lẽ (trước đó test backend `test_anonymize_file_returns_masked_docx` lỗi vì cảnh báo thừa này).
+- Cập nhật `docs/openapi.yaml`.
+- Chưa thử tệp Google Docs thật: trưởng nhóm tự thử một tệp trên giao diện.
+
+**Việc 6a: tiện ích với LLM** (`eval/do_tien_ich_ai.py`).
+- Dữ liệu: bộ giả VL03.
+- Điều kiện: gốc / che theo đáp án / che theo ViGuard / xóa trắng `[DA_CHE]`, tùy chọn hỏi lại bản gốc.
+- Chỉ số: chrF, token F1, tỉ lệ giữ dữ kiện, mã bịa, giá trị lọt vào đầu ra.
+- Chỉ gọi máy chủ cục bộ kiểu OpenAI (Ollama, llama.cpp, vLLM); địa chỉ ngoài máy bị từ chối nếu không có cờ.
+- Máy này không có LLM cục bộ (GPU 4 GB), nên **chưa chạy**. 4 test dùng mô hình giả.
+
+**Việc 6b: thử nghiệm người duyệt.**
+- `docs/thu-nghiem-nguoi-duyet.md` gồm giao thức (đối trọng trong từng người, 6–10 người, 4 tài liệu giả, chỉ số
+  chính là lộ hoàn toàn) và mục đạo đức.
+- `eval/cham_nguoi_duyet.py` tạo phiếu phân công cân bằng và chấm bản Word xuất ra: căn theo từ với bản gốc, tính che
+  kín/lộ/che thừa, so cặp trong từng người bằng bootstrap + hoán vị dấu chính xác.
+- **Chưa có người tham gia.** 4 test.
+
+**Việc 7: đối chứng Presidio** (`eval/do_presidio.py`, CK16).
+- Cấu hình `presidio_mac_dinh`: Presidio 2.2.366, spaCy en_core_web_lg.
+- Cấu hình `presidio_vn`: mẫu regex tiếng Việt kèm ngữ cảnh, email/thẻ có sẵn, GLiNER cắt đoạn và ngưỡng như ViGuard.
+- Đã cài Presidio/spaCy theo `constraints.txt` vào venv đo đạc tạm (ngoài repo) và chạy trên VL03. Kết quả ở
+  `eval/runs/presidio/` (gitignore).
+- Kết quả F2 khớp chặt trên VL03, đây là số thăm dò, bộ giả thiên về ViGuard:
+
+  | Cấu hình | F2 | KTC 95% | Lộ hoàn toàn |
+  |---|---|---|---|
+  | Presidio mặc định | 0,312 | 0,24–0,40 | 23,0% |
+  | Presidio tiếng Việt | 0,640 | 0,53–0,74 | 14,2% |
+  | Regex+GLiNER | 0,853 | | 7,8% |
+  | ViGuard | 0,914 | 0,89–0,94 | 3,9% |
+
+  Presidio tiếng Việt thua chủ yếu ở biên địa chỉ: recall chặt 0, recall chồng lấn 0,88. MA_DU_AN cần chính sách
+  phòng ban, không nạp vào Presidio. Số của ViGuard và Regex+GLiNER bằng đúng lượt 11/12 trước khi sửa luật, tức luật
+  mới không đổi kết quả VL03.
+
+**Kiểm thử** (`scripts/kiem_thu.sh` thêm 4 tệp test eval mới vào danh sách): engine 347 qua/3 bỏ qua (thêm `test_dinh_danh_bo_sung.py` 24, `test_docx_kiem_tra_sau_che.py` 7); eval 89
+qua/4 bỏ qua (thêm 15; test Presidio thật qua trong venv đo đạc); backend 112 qua/3 bỏ qua; web 6 qua. Docker chưa build lại. Không
+đọc tài liệu thật, nhãn thật hay `errors_PRIVATE`.
+
+---
+
 ## 11/12/2026 — Vẽ lại sơ đồ kiến trúc và luồng người dùng trên claude.ai
 
 - Canvas https://claude.ai/artifact/DLa6j3P5zZDu6kDDVWXsLm cập nhật 5 artboard: Kiến trúc hệ thống (thêm lớp 2 OpenMed, chữ ký S1/S2, W1/W2 trong nhận diện, gợi ý chính sách P1/W3, tệp compose `.lop2.yml`, hướng phát triển LLM cục bộ + RAG), Luồng xử lý một tài liệu (thêm bước 5b lớp 2), **mới** Luồng người dùng · Nhân viên (9 bước, làn người dùng/web/hệ thống) và Luồng người dùng · Quản trị chính sách (soạn nháp, gợi ý, quét thử, áp dụng), bản gọn.
 - Dựng từ mã hiện tại (`backend/app/main.py`, `engine/viguard_engine/`, `web/src/components/`, `deploy/`), không đọc tài liệu thực. Không sửa mã trong repo; script sinh nằm ở scratchpad phiên Claude (tạm).
 - Ghi chú: tệp `second_detector` mặc định tắt nên vẽ nét đứt; hai bước "Staff không mở được trang Chính sách" suy từ `isAdmin` trong `App.tsx`.
 - Đưa lên Git: `scripts/ve_so_do.py` (script sinh, thay bản ở scratchpad), `docs/so-do/` gồm 5 ảnh PNG, `html/`, `canvas/` và README. Chụp PNG bằng Edge không giao diện, đã xem lại từng ảnh. Không đổi mã engine/backend/web, không chạy test.
+- README tổng viết lại lần 2 (phát hiện còn nội dung cũ): bỏ câu "chưa đo riêng", thêm mục "Kết quả đo" (bộ giả VL03 cạnh kiểm định tài liệu thật 10/12, nêu thẳng: không hơn Regex+GLiNER, định danh trực tiếp còn lộ ~27%, W1/W2 chưa thấy tác dụng, lớp 2 chỉ là gợi ý), đổi "ba lớp" thành "lớp 1 từ ba nguồn" để khỏi nhầm với lớp 2, thêm dòng Chữ ký, `scripts/`, `find_suspects`, lệnh compose có lớp 2, sửa mốc thời gian (bỏ Beta 27/12 và 'dừng thêm tính năng 03/01' không có trong thể lệ; Beta 13–23/12 là kế hoạch nội bộ). `deploy/README.md`: thêm lớp 2, sửa 'chỉ che .docx'.
+- README tổng (lần 1): giữ ảnh khái niệm `docs/architecture.png`, thêm mục "Sơ đồ chi tiết" (4 sơ đồ mới + link canvas), bổ sung lớp 2 vào bước 4 và bảng trạng thái (số đo thăm dò kèm giới hạn), thêm `docs/so-do/` vào bảng cấu trúc repo.
 
 ## 11/12/2026 — Cập nhật báo cáo SSIIC (Word + PDF) với bộ dò thứ hai
 

@@ -157,9 +157,11 @@ paths:
       summary: Xuất DOCX hoặc PDF R1 đã che; từ chối xuất Excel E1
       description: |
         Che cả những chỗ dễ sót: thực thể vắt qua nhiều run, bảng, hộp chữ, đầu/chân trang, chú thích,
-        bình luận, mã trường, địa chỉ liên kết, chữ thay thế của hình, watermark, customXml, tiêu đề tệp.
+        bình luận, mã trường, địa chỉ liên kết, chữ thay thế của hình, watermark, tiêu đề tệp.
         Xóa hẳn: phần đã xóa của thay đổi được theo dõi, tên tác giả và người sửa, công ty, thuộc tính tùy biến,
-        ảnh thu nhỏ. Không đọc chữ trong hình: có hình thì trả cảnh báo. Không lưu tệp gốc hay giá trị gốc.
+        ảnh thu nhỏ, kho customXML (kể cả của Google Docs) cùng liên kết dữ liệu trỏ tới nó.
+        Trước khi trả, kiểm tra lại toàn bộ gói: giá trị đã che còn sót ở bất kỳ phần XML nào thì trả 422, không xuất.
+        Không đọc chữ trong hình: có hình thì trả cảnh báo. Không lưu tệp gốc hay giá trị gốc.
         Phần mô tả trên áp dụng DOCX. PDF/ảnh cần scan_id từ bước quét, gửi lại cùng tệp và danh sách trang
         đã duyệt/vùng che. Kiểm tra chủ phiên, hash nguồn và chính sách. PDF mới chỉ chứa ảnh đã thay pixel,
         che cả dòng chứa thực thể; trang blocked phải có vùng [0,0,1,1] che toàn trang. Xóa phiên sau xuất.

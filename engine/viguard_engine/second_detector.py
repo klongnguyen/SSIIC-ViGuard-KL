@@ -212,6 +212,110 @@ def _coverage(text: str, start: int, end: int, entities: list[Entity]) -> tuple[
     return sum(covered) / max(end - start, 1), uncovered
 
 
+# --- Bộ lọc luật cho gợi ý (tùy chọn, mặc định tắt) ---
+# Cùng ý tưởng với lớp 1: mô hình đề xuất, luật xác nhận. Ba nhóm luật, bật riêng được để đo từng nhóm:
+#   "trung":     bỏ gợi ý trùng giá trị với một thực thể lớp 1 đã che (cùng giá trị che rồi, không cần hỏi lại).
+#   "hinh_thuc": số/ngày/email phải đúng dạng của loại đó (số thẻ qua Luhn, ngày sinh là ngày có thật...).
+#   "ngu_canh":  tên người, tổ chức, địa chỉ phải có dấu hiệu của loại đó (viết hoa từ, loại hình pháp lý, từ chỉ địa giới)
+#                hoặc đứng sau danh xưng/nhãn.
+# Các luật viết từ hiểu biết chung về văn bản tiếng Việt, chưa chỉnh theo kết quả đo nào.
+SUSPECT_RULES = ("trung", "hinh_thuc", "ngu_canh")
+
+# Các mẫu dưới đây viết KHÔNG DẤU và so khớp trên văn bản đã bỏ dấu (custom.fold), để chạy đúng cả với văn bản không dấu.
+_PRE_NAME = re.compile(
+    r"(?:ong|ba|anh|chi|co|chu|bac|mr\.?|mrs\.?|ms\.?|ho\s+(?:va\s+)?ten|nguoi\s+dai\s+dien|dai\s+dien|giam\s+doc"
+    r"|chu\s+tich|ke\s+toan|sinh\s+vien|hoc\s+sinh|benh\s+nhan|khach\s+hang|nguoi\s+lao\s+dong|nhan\s+vien)\s*[:\-]?\s*$")
+_PRE_ORG = re.compile(r"(?:don\s+vi|to\s+chuc|co\s+quan|noi\s+lam\s+viec|ten\s+cong\s+ty|ben\s+[a-e])\s*[:\-]?\s*$")
+_ORG_WORD = re.compile(
+    r"cong\s+ty|tnhh|co\s+phan|\bcp\b|\bjsc\b|\bltd\b|\bco\.|\bcorp|\binc\b|\bllc\b|company|limited|tap\s+doan|group"
+    r"|doanh\s+nghiep|ngan\s+hang|bank|truong|benh\s+vien|hop\s+tac\s+xa|chi\s+nhanh|trung\s+tam|\bvien\b|van\s+phong"
+    r"|\bhoi\b|quy\b|nha\s+may|xi\s+nghiep")
+_ADDR_WORD = re.compile(
+    r"phuong|\bxa\b|quan\b|huyen|thi\s+xa|thi\s+tran|thanh\s+pho|\btp\b|tinh\b|duong|\bpho\b|\bngo\b|ngach|\bhem\b"
+    r"|\bthon\b|\bxom\b|\bap\b|\bkhu\b|\bto\s+\d|\bso\b|street|road|district|ward|city|province|viet\s+nam|vietnam"
+    r"|\bst\b|\bave")
+_EMAIL_FULL = re.compile(r"[^@\s]+@[^@\s]+\.[A-Za-z]{2,}")
+_DATE_PARTS = re.compile(r"(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})")
+
+
+def _same_line_before(text: str, start: int, width: int = 40) -> str:
+    from .custom import fold
+    chunk = text[max(0, start - width):start]
+    return fold(chunk.rsplit("\n", 1)[-1])
+
+
+def _norm_value(value: str) -> str:
+    return re.sub(r"[\W_]+", "", value, flags=re.UNICODE).casefold()
+
+
+def _valid_date(value: str) -> bool:
+    from datetime import date
+    m = _DATE_PARTS.search(value)
+    if not m:
+        return False
+    d, mo, y = (int(x) for x in m.groups())
+    try:
+        born = date(y, mo, d)
+    except ValueError:
+        return False
+    return 1900 <= y and born <= date.today()
+
+
+def _form_ok(s: Suspect) -> bool:
+    from . import validators as v
+    if s.type == "SDT":
+        return v.is_phone_number(s.text)
+    if s.type == "STK":
+        return v.is_valid_bank_account(s.text)
+    if s.type == "SO_THE":
+        return v.is_valid_luhn(s.text)
+    if s.type == "DINH_DANH":
+        digits = v.only_digits(s.text)
+        return len(digits) in (9, 12) and not v.is_dummy_number(digits)
+    if s.type == "NGAY_SINH":
+        return _valid_date(s.text)
+    if s.type == "EMAIL":
+        return _EMAIL_FULL.fullmatch(s.text.strip()) is not None
+    return True
+
+
+def _context_ok(text: str, s: Suspect) -> bool:
+    from .custom import fold
+    before = _same_line_before(text, s.start)
+    if s.type == "HO_TEN":
+        if _PRE_NAME.search(before):
+            return True
+        words = s.text.split()
+        return len(words) >= 2 and all(w[:1].isupper() for w in words if w[:1].isalpha())
+    if s.type == "TO_CHUC":
+        return _ORG_WORD.search(fold(s.text)) is not None or _PRE_ORG.search(before) is not None
+    if s.type == "DIA_CHI":
+        return any(ch.isdigit() for ch in s.text) or _ADDR_WORD.search(fold(s.text)) is not None
+    return True
+
+
+def filter_suspects(text: str, suspects: list[Suspect], entities: list[Entity],
+                    rules: Iterable[str] = SUSPECT_RULES) -> tuple[list[Suspect], list[tuple[Suspect, str]]]:
+    """Lọc gợi ý bằng luật. Trả (giữ lại, bị loại kèm tên luật). `text` đã chuẩn hóa NFC, cùng hệ vị trí với gợi ý."""
+    active = set(rules)
+    unknown = active - set(SUSPECT_RULES)
+    if unknown:
+        raise ValueError(f"Luật không có: {sorted(unknown)}")
+    masked = {_norm_value(e.text) for e in entities}
+    kept: list[Suspect] = []
+    dropped: list[tuple[Suspect, str]] = []
+    for s in suspects:
+        if "trung" in active and _norm_value(s.text) in masked:
+            dropped.append((s, "trung"))
+        elif "hinh_thuc" in active and not _form_ok(s):
+            dropped.append((s, "hinh_thuc"))
+        elif "ngu_canh" in active and not _context_ok(text, s):
+            dropped.append((s, "ngu_canh"))
+        else:
+            kept.append(s)
+    return kept, dropped
+
+
 def find_suspects(
     text: str,
     entities: list[Entity],
@@ -220,11 +324,13 @@ def find_suspects(
     min_score: float = DEFAULT_MIN_SCORE,
     label_map: Mapping[str, str] | None = None,
     exclude: list[str] | None = None,
+    rules: Iterable[str] | None = None,
 ) -> list[Suspect]:
     """Trả các chỗ bộ dò thứ hai thấy mà `entities` (kết quả detect) chưa che đủ, sắp theo vị trí.
 
     text: văn bản bất kỳ, được chuẩn hóa NFC; `entities` phải tính trên chính normalize(text), như detect().
     exclude: danh sách loại trừ của quản trị viên (tên công ty mình, sản phẩm công khai), cùng ý nghĩa với detect().
+    rules: tên các nhóm luật lọc gợi ý (xem SUSPECT_RULES); None (mặc định) = không lọc, giữ hành vi cũ.
     Không sửa `entities`, không gọi mạng, không ghi gì ra đĩa.
     """
     text = normalize(text)
@@ -272,6 +378,8 @@ def find_suspects(
                                 "sot" if ratio == 0 else "che_mot_phan", round(ratio, 4), lb))
 
     suspects = _drop_excluded(suspects, exclude or [])   # type: ignore[arg-type]  # chỉ dùng thuộc tính .text
+    if rules is not None:
+        suspects, _ = filter_suspects(text, suspects, entities, rules)   # lọc trước khi chọn cụm không chồng lấn
     kept: list[Suspect] = []
     for s in sorted(suspects, key=lambda x: (-x.score, -(x.end - x.start))):
         if all(s.end <= k.start or s.start >= k.end for k in kept):

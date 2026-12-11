@@ -31,8 +31,9 @@ docker compose exec api python -m app.cli tao-tai-khoan --ten nhanvien --vai-tro
 Mật khẩu sinh ra chỉ in một lần: ghi lại ngay.
 
 - API và tài liệu Swagger: http://127.0.0.1:8000/docs. Kiểm tra: http://127.0.0.1:8000/health phải trả `"model": "gliner_multi-v2.1"` và `"db": "ok"`.
-- **Giao diện: http://127.0.0.1:8080** (nhân viên: che văn bản và tệp .docx; quản trị viên chính sách: thêm tab Chính sách phòng).
+- **Giao diện: http://127.0.0.1:8080** (nhân viên: che văn bản và tệp Word, PDF, ảnh, quét Excel; quản trị viên chính sách: thêm tab Chính sách phòng).
 - Bản đa định dạng 10/12 có PDF R1, ảnh và XLSX E1 chỉ quét. Để giữ OCR, dùng `docker compose -f docker-compose.yml -f docker-compose.ocr.yml up -d`; lần đầu build thêm `build api web` với cùng hai file. Xem [hướng dẫn và giới hạn](../docs/huong-dan-da-dinh-dang.md). Bản hiện đang chạy cho trưởng nhóm test đã dùng override OCR.
+- **Lớp 2 (bộ dò thứ hai OpenMed, tùy chọn, mặc định tắt):** tải mô hình một lần bằng `python scripts/tai_mo_hinh.py --only openmed-pii-vi`, rồi thêm tệp thứ ba: `docker compose -f docker-compose.yml -f docker-compose.ocr.yml -f docker-compose.lop2.yml up -d`. Tệp này đặt `VIGUARD_SECOND_DETECTOR_PATH` và ngưỡng `VIGUARD_SECOND_MIN_SCORE` (0,75). Chỉ gợi ý chỗ nghi ngờ trên giao diện, không tự che. Launcher `Mo-ViGuard.cmd` hiện chưa dùng tệp này.
 - Dừng: `docker compose down`. Dữ liệu CSDL nằm trong volume `viguard_pgdata`; xóa hẳn: `docker compose down -v`.
 
 ## Bảo mật đã áp dụng

@@ -232,6 +232,8 @@ _GENERIC_TERMS = frozenset({
     "hai bên", "các bên", "mỗi bên", "bên a", "bên b", "bên c", "bên mua", "bên bán", "bên thuê",
     "bên cho thuê", "bên giao", "bên nhận", "công ty", "khách hàng", "người lao động",
     "người sử dụng lao động", "ngân hàng", "đối tác", "nhà cung cấp", "đại diện", "người đại diện",
+    # Danh từ chỉ vai trò người làm việc (quan sát trên giao diện: "Nhân viên" bị bắt là họ tên)
+    "nhân viên", "cán bộ", "cán bộ nhân viên", "cán bộ, nhân viên", "nhân sự", "người lao động",
 })
 # Danh xưng đứng trước họ tên: giữ lại ngoài mã để công cụ AI vẫn xưng hô đúng ("ông [HO_TEN_1]")
 _HONORIFIC = re.compile(r"(?:ông|bà|anh|chị|cô|chú|em|bác|Mr\.?|Mrs\.?|Ms\.?)\s+", re.IGNORECASE)

@@ -87,9 +87,13 @@ def is_valid_cccd(value: str) -> bool:
 
 
 def is_valid_cmnd(value: str) -> bool:
-    """CMND cũ 9 số. Không có quy tắc kiểm tra chung nên chỉ loại dãy điền cho có;
-    bộ nhận diện còn bắt buộc có từ khóa "CMND"/"chứng minh" ngay trước."""
+    """CMND 9 số (mẫu cũ), hoặc CMND 12 số (cấp 2012–2016, cùng cấu trúc với số định danh/CCCD).
+
+    9 số không có quy tắc kiểm tra chung nên chỉ loại dãy điền cho có; 12 số phải đúng cấu trúc CCCD.
+    Bộ nhận diện còn bắt buộc có từ khóa "CMND"/"chứng minh" ngay trước (loại theo nhãn trên giấy tờ)."""
     digits = only_digits(value)
+    if len(digits) == 12:
+        return is_valid_cccd(digits)
     return len(digits) == 9 and not is_dummy_number(digits)
 
 
@@ -109,3 +113,56 @@ def is_valid_mobile(value: str) -> bool:
     if digits.startswith("84") and len(digits) == 11:
         digits = "0" + digits[2:]
     return len(digits) == 10 and digits.startswith(_MOBILE_PREFIXES)
+
+
+# Mã vùng điện thoại cố định sau đợt chuyển đổi mã vùng năm 2017: 0 + mã vùng + số thuê bao luôn đủ 11 chữ số
+# (Hà Nội 24, TP.HCM 28 kèm 8 số; 61 tỉnh còn lại mã 3 số 2xx kèm 7 số). 63 mã, cần đối chiếu với văn bản gốc như Q2.
+LANDLINE_AREA_CODES: frozenset[str] = frozenset(
+    "24 28 203 204 205 206 207 208 209 210 211 212 213 214 215 216 218 219 220 221 222 225 226 227 228 229 "
+    "232 233 234 235 236 237 238 239 251 252 254 255 256 257 258 259 260 261 262 263 269 270 271 272 273 274 "
+    "275 276 277 290 291 292 293 294 296 297 299".split()
+)
+assert len(LANDLINE_AREA_CODES) == 63
+
+
+def phone_digits(value: str) -> str:
+    """Chữ số của một số điện thoại, đưa tiền tố quốc gia (+84, 84, (+84) (0)) về số 0 đầu."""
+    digits = only_digits(value)
+    if digits.startswith("840") and len(digits) in (12, 13):  # (+84) (0) 28 ...: bỏ "84", giữ số 0
+        return digits[2:]
+    if digits.startswith("84") and len(digits) in (11, 12):
+        return "0" + digits[2:]
+    return digits
+
+
+def is_valid_landline(value: str) -> bool:
+    """Số cố định Việt Nam dạng mới: 11 chữ số, bắt đầu 02 và mã vùng nằm trong 63 mã."""
+    digits = phone_digits(value)
+    return (len(digits) == 11 and digits.startswith("02")
+            and (digits[1:3] in LANDLINE_AREA_CODES or digits[1:4] in LANDLINE_AREA_CODES))
+
+
+# Đầu số di động 11 chữ số trước khi chuyển sang 10 chữ số (2018): 012x, 016x, 0186, 0188, 0199.
+# Vẫn gặp trong hợp đồng, hồ sơ cũ; là số cá nhân nên nhận mặc định (cần từ khóa vì dãy 11 số dễ trùng số khác).
+OLD_MOBILE_PREFIXES = frozenset({f"012{d}" for d in "0123456789"} | {f"016{d}" for d in "23456789"}
+                                | {"0186", "0188", "0199"})
+
+
+def is_old_mobile(value: str) -> bool:
+    """Số di động 11 chữ số đầu cũ (0168 123 4567, +84 168 123 4567)."""
+    digits = phone_digits(value)
+    return len(digits) == 11 and digits[:4] in OLD_MOBILE_PREFIXES and not is_dummy_number(digits[4:])
+
+
+def is_phone_number(value: str) -> bool:
+    """Dãy có hình dạng số điện thoại trong nước (0 + 9–10 chữ số): số bàn mã vùng cũ, số chưa chuẩn.
+
+    Không có quy tắc kiểm tra riêng nên bộ nhận diện bắt buộc có từ khóa (điện thoại, ĐT, Tel, Fax...) ngay trước."""
+    digits = phone_digits(value)
+    return 10 <= len(digits) <= 11 and digits[0] == "0" and not is_dummy_number(digits[1:])
+
+
+def is_valid_hotline(value: str) -> bool:
+    """Tổng đài 1800/1900 (8 hoặc 10 chữ số); bộ nhận diện bắt buộc có từ khóa ngữ cảnh."""
+    digits = only_digits(value)
+    return len(digits) in (8, 10) and digits[:4] in ("1800", "1900")

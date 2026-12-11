@@ -8,10 +8,16 @@ Những chỗ được che (cùng một giá trị nhận cùng một mã trên 
     nhiều run (Word hay tách "0912" và "345678" thành hai run) vẫn được thay: mã giữ chỗ đặt vào run đầu
     (giữ định dạng run đó), phần còn lại bị xóa khỏi các run sau.
   - Mã trường (HYPERLINK "mailto:..."), địa chỉ liên kết ngoài, chữ thay thế của hình, tên trong biến
-    tài liệu, tiêu đề, chủ đề, từ khóa của tệp, dữ liệu customXml gắn với nội dung.
+    tài liệu, tiêu đề, chủ đề, từ khóa của tệp.
 Những chỗ bị xóa hẳn:
   - Thay đổi được theo dõi: phần đã xóa (vẫn nằm trong tệp dù không hiện) bị bỏ, phần chèn được chấp nhận.
   - Tên tác giả, người sửa cuối, công ty, người quản lý; thuộc tính tùy biến; ảnh thu nhỏ trang đầu.
+  - Kho dữ liệu customXML (customXml/ hay customXML/ do Google Docs, SharePoint, mục tài liệu tham khảo ghi): người
+    dùng không thấy, có thể chứa dữ liệu khứ hồi mã hóa base64 hoặc mã hóa UTF-16 mà không che từng giá trị được,
+    nên bị bỏ cả kho; liên kết dữ liệu (w:dataBinding) của vùng nội dung cũng bị gỡ để Word không điền lại từ kho.
+Kiểm tra sau khi che: mở lại toàn bộ gói vừa xuất, tìm mọi giá trị đã che (kể cả viết khác dấu ngăn, khác khoảng
+trắng); nếu giá trị còn xuất hiện nhiều hơn số lần người dùng nhìn thấy (và cố ý để lại) trong chữ đã duyệt, tức
+còn nằm ở phần ẩn ViGuard chưa che, thì không xuất (_verify_no_residual).
 Từ chối, không xuất (an toàn trước, H3/Q14): macro, đối tượng nhúng, biểu đồ, SmartArt, ActiveX,
 khối dựng sẵn, phần lạ không biết cách che, XML có DOCTYPE (chặn XXE, bom thực thể), zip quá lớn
 hoặc tên tệp lạ (chặn bom zip, đường dẫn ../).
@@ -70,8 +76,8 @@ SIGNATURE_MAX_EMU = (3_240_000, 2_160_000)  # 9 cm x 6 cm: ảnh to hơn là hì
 _TEXT_PARTS = re.compile(r"word/(document|header\d+|footer\d+|footnotes|endnotes|comments)\.xml")
 _PLAIN_XML = re.compile(r"word/(styles|stylesWithEffects|settings|webSettings|fontTable|numbering|commentsExtended"
                         r"|commentsIds|commentsExtensible|people)\.xml|word/theme/theme\d+\.xml"
-                        r"|customXml/itemProps\d+\.xml")
-_CUSTOM_XML = re.compile(r"customXml/item\d+\.xml")
+                        )
+_CUSTOM_XML = re.compile(r"(?i)customxml/.+")  # kho customXML (mọi tên, mọi kiểu chữ hoa thường): bỏ cả kho
 _RELS = re.compile(r"(?:[^/]+/)*_rels/[^/]*\.rels")
 _MEDIA = re.compile(r"word/media/[^/]+")
 _FONTS = re.compile(r"word/fonts/[^/]+")
@@ -169,6 +175,17 @@ def _parse(name: str, data: bytes):
 
 def _serialize(root) -> bytes:
     return etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
+
+
+def _has_text(blob: bytes) -> bool:
+    """Kho customXML có chữ nằm giữa hai thẻ không. Không parse: kho có thể mã hóa UTF-16 (Google Docs)."""
+    if blob[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        s = blob.decode("utf-16", "ignore")
+    elif b"\x00" in blob[:200]:
+        s = blob.decode("utf-16-le" if blob[1:2] == b"\x00" else "utf-16-be", "ignore")
+    else:
+        s = blob.decode("utf-8", "ignore")
+    return re.search(r">\s*[^<\s]", re.sub(r"<\?.*?\?>|<!--.*?-->", "", s, flags=re.S)) is not None
 
 
 class _Package:
@@ -285,6 +302,7 @@ class _Doc:
 
     def _collect(self) -> None:
         pkg = self.pkg
+        self._drop_custom_xml()
         for n in list(pkg.order):
             if _DROP.fullmatch(n):
                 pkg.drop(n)
@@ -311,13 +329,42 @@ class _Doc:
             if _TEXT_PARTS.fullmatch(n) or n == "word/settings.xml":
                 self._attributes(pkg.tree(n))
         for n in pkg.order:
-            if _CUSTOM_XML.fullmatch(n):
-                for el in pkg.tree(n).iter():
-                    if isinstance(el.tag, str) and el.text and el.text.strip() and len(el) == 0:
-                        self._unit([_Seg(el, None, el.text)])
-            elif _RELS.fullmatch(n):
+            if _RELS.fullmatch(n):
                 self._relationships(pkg.tree(n))
         self._properties()
+
+    def _drop_custom_xml(self) -> None:
+        """Bỏ cả kho customXML, quan hệ và khai báo kiểu trỏ tới nó, gỡ w:dataBinding khỏi vùng nội dung."""
+        pkg = self.pkg
+        gone = {n for n in pkg.order if _CUSTOM_XML.fullmatch(n)}
+        if not gone:
+            return
+        stores = [n for n in gone if not _RELS.fullmatch(n) and "itemprops" not in n.lower()]
+        filled = sum(1 for n in stores if _has_text(pkg.raw.get(n, b"")))
+        for n in gone:
+            pkg.raw.pop(n, None)
+            pkg.xml.pop(n, None)
+        pkg.order = [n for n in pkg.order if n not in gone]
+        for rels in [n for n in pkg.order if _RELS.fullmatch(n)]:
+            root, base = pkg.tree(rels), _rels_base(rels)
+            for r in list(root):
+                if r.get("TargetMode") != "External" and _CUSTOM_XML.fullmatch(_resolve(base, r.get("Target", ""))):
+                    root.remove(r)
+        ct = pkg.tree("[Content_Types].xml")
+        for o in list(ct):
+            if _local(o.tag) == "Override" and _CUSTOM_XML.fullmatch(o.get("PartName", "").lstrip("/")):
+                ct.remove(o)
+        bindings = 0
+        for n in pkg.order:
+            if _TEXT_PARTS.fullmatch(n):
+                for el in [e for e in pkg.tree(n).iter() if _local(e.tag) == "dataBinding"]:
+                    el.getparent().remove(el)
+                    bindings += 1
+        if not (filled or bindings):  # kho rỗng (mẫu Word mặc định có danh mục tham khảo trống): bỏ không cần báo
+            return
+        self.warnings.append(f"Đã bỏ {len(stores)} kho dữ liệu ẩn customXML (siêu dữ liệu Google Docs, SharePoint, danh mục "
+                             "tài liệu tham khảo)" + (f" và gỡ liên kết dữ liệu khỏi {bindings} vùng nội dung" if bindings else "")
+                             + ". Nội dung hiển thị không đổi.")
 
     # --- S1: ảnh chữ ký ---
 
@@ -624,6 +671,108 @@ class _Doc:
             s.el.set(f"{{{XML_NS}}}space", "preserve")
 
 
+# Phần mặc định của Office, không chứa dữ liệu người dùng nhập; bỏ qua khi kiểm tra sau khi che để tên phần mềm,
+# phông chữ ("Microsoft Office", "Times New Roman") trùng một giá trị đã che không làm từ chối nhầm
+_RESIDUAL_SKIP_PARTS = re.compile(r"\[Content_Types\]\.xml|word/theme/theme\d+\.xml|word/fontTable\.xml")
+_RESIDUAL_SKIP_ELEMENTS = {"Application", "AppVersion"}
+_DIGIT_TYPES = frozenset({"SDT", "CCCD", "CMND", "MST", "SO_THE", "STK", "BHXH"})
+
+
+def _squash(value: str) -> str:
+    return "".join(unicodedata.normalize("NFC", value).split())
+
+
+def _digits(value: str) -> str:
+    return re.sub(r"\D", "", value)
+
+
+def _part_projection(name: str, data: bytes) -> tuple[str, list[str]]:
+    """Toàn bộ chữ của một phần XML (nối liền để bắt cả giá trị vắt qua nhiều run) và các giá trị thuộc tính.
+
+    Bỏ qua bản dự phòng mc:Fallback: sau khi che, bản này là bản sao các hộp chữ của bản chính (đã kiểm ở bản chính).
+    """
+    root = _parse(name, data)
+    texts: list[str] = []
+    attrs: list[str] = []
+
+    def walk(el) -> None:
+        if el.tag == f"{{{MC}}}Fallback" or _local(el.tag) in _RESIDUAL_SKIP_ELEMENTS:
+            return
+        if el.text:
+            texts.append(el.text)
+        if isinstance(el.tag, str):
+            attrs.extend(unquote(v) for v in el.attrib.values() if v)
+        for child in el:
+            walk(child)
+            if child.tail:
+                texts.append(child.tail)
+
+    walk(root)
+    return "".join(texts), attrs
+
+
+def _verify_no_residual(content: bytes, text: str, entities: list[Entity], mode: Mode) -> None:
+    """Từ chối bản che nếu một giá trị đã che vẫn còn trong gói nhiều hơn số lần còn lại trong chữ đã duyệt.
+
+    Chữ đã duyệt sau khi thay mã (masked) có thể vẫn chứa giá trị đó vì người dùng bỏ chọn một lần nhắc: những lần
+    này người dùng đã thấy và quyết định. Phần vượt quá nằm ở chỗ ViGuard không đọc tới (phần ẩn): rò rỉ, không xuất.
+    So sánh trên chữ đã bỏ mọi khoảng trắng (Word tách run, xuống dòng tùy ý), và với loại chỉ gồm chữ số thì so
+    thêm dãy chữ số ("0912.345.678" và "0912345678" là một). Giá trị chữ ngắn hơn 2 từ hoặc 6 ký tự không kiểm,
+    vì dễ trùng chữ thường và không đủ để nhận ra ai.
+    """
+    plan, _ = plan_replacements(text, entities, mode)
+    pieces, cursor = [], 0
+    for e, code in plan:
+        pieces.append(text[cursor:e.start])
+        pieces.append(code)
+        cursor = e.end
+    pieces.append(text[cursor:])
+    masked = "".join(pieces)
+
+    needles: set[str] = set()
+    digit_needles: set[str] = set()
+    for e in entities:
+        value = text[e.start:e.end]
+        squashed = _squash(value)
+        if e.type in _DIGIT_TYPES:
+            if len(_digits(value)) >= 8:
+                digit_needles.add(_digits(value))
+            if len(squashed) >= 8:
+                needles.add(squashed)
+        elif e.type == "EMAIL" or (len(value.split()) >= 2 and len(squashed) >= 6):
+            needles.add(squashed)
+    if not needles and not digit_needles:
+        return
+
+    zf = zipfile.ZipFile(io.BytesIO(content))
+    parts: dict[str, tuple[str, list[str]]] = {}
+    for info in zf.infolist():
+        name = info.filename
+        if info.is_dir() or not name.lower().endswith((".xml", ".rels")) or _RESIDUAL_SKIP_PARTS.fullmatch(name):
+            continue
+        body, attrs = _part_projection(name, zf.read(name))
+        parts[name] = (_squash(body), [_squash(a) for a in attrs])
+
+    seen_text, seen_digits = _squash(masked), _digits(masked)
+    leaks: set[str] = set()
+    for needle in needles:
+        where = {n for n, (body, attrs) in parts.items() if needle in body or any(needle in a for a in attrs)}
+        total = sum(body.count(needle) + sum(a.count(needle) for a in attrs) for body, attrs in parts.values())
+        if total > seen_text.count(needle):
+            leaks.update(where)
+    for needle in digit_needles:
+        where = {n for n, (body, attrs) in parts.items() if needle in _digits(body) or any(needle in _digits(a) for a in attrs)}
+        total = sum(_digits(body).count(needle) + sum(_digits(a).count(needle) for a in attrs)
+                    for body, attrs in parts.values())
+        if total > seen_digits.count(needle):
+            leaks.update(where)
+    if leaks:
+        hidden = sorted(n for n in leaks if not _TEXT_PARTS.fullmatch(n)) or sorted(leaks)
+        raise DocxRejected("Kiểm tra sau khi che: giá trị đã che vẫn còn trong tệp xuất (" + ", ".join(hidden[:4])
+                           + "). ViGuard không xuất bản này để tránh lộ dữ liệu. Hãy báo nhóm phát triển loại tệp "
+                           "(không gửi nội dung).")
+
+
 def read_docx(data: bytes) -> tuple[str, list[str]]:
     """Chữ của tài liệu (đã chấp nhận thay đổi được theo dõi) và cảnh báo, để quét, tô sáng trước khi xuất.
 
@@ -648,4 +797,6 @@ def mask_docx(data: bytes, find: Callable[[str], list[Entity]], mode: Mode = Mod
     text = doc.build_text()
     entities = find(text)
     doc.apply(entities, mode)
-    return DocxResult(doc.pkg.save(), text, list(entities), doc.warnings, doc.signature_images)
+    content = doc.pkg.save()
+    _verify_no_residual(content, text, list(entities), mode)
+    return DocxResult(content, text, list(entities), doc.warnings, doc.signature_images)

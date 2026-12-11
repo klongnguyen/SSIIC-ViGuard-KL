@@ -30,9 +30,11 @@ Tài liệu giữ trong RAM, không ghi đĩa. Hướng A (Q14): che một chi�
 |---|---|---|
 | EMAIL | Regex, có điều kiện lùi `(?<![\w.+-])` để tránh quét bình phương độ dài | không |
 | SDT | Regex di động VN, chấp nhận `+84`/`84`/`0` và dấu ngăn | Đầu số 03, 05, 07, 08, 09; đúng 10 số |
-| MST | 10 số, hoặc 10 + 3 số chi nhánh | Chữ số kiểm tra theo trọng số (31, 29, 23, 19, 17, 13, 7, 5, 3), `check = 10 − (tổng mod 11)`; loại chi nhánh `000` |
+| SDT (di động đầu cũ, 11/12) | 11 số đầu 012x, 016x, 0186, 0188, 0199 (trước khi chuyển sang 10 số năm 2018) | Đúng đầu số, loại dãy điền cho có; **cần từ khóa** |
+| SDT (bàn, tổng đài, 11/12) | **Mặc định tắt**, bật bằng `policy["landline_numbers"] = True`: theo hướng dẫn gán nhãn, số bàn/tổng đài của tổ chức là thông tin liên hệ công khai. Khi bật: `02x` 11 số (kể cả `(024)`, `+84 24`), số `0` 10–11 chữ số khác (mã vùng cũ), tổng đài `1800`/`1900` | Số `02x`: mã vùng thuộc 63 mã sau chuyển đổi 2017 (**danh sách chưa đối chiếu tay với văn bản gốc**). Mã vùng cũ, tổng đài: **cần từ khóa** ("điện thoại", "tel", "fax", "tổng đài"…) |
+| MST | 10 số, hoặc 10 + 3 số chi nhánh; từ 11/12 thêm dạng nhóm 4-3-3 cùng dấu ngăn | Chữ số kiểm tra theo trọng số (31, 29, 23, 19, 17, 13, 7, 5, 3), `check = 10 − (tổng mod 11)`; loại chi nhánh `000` |
 | CCCD | 12 số, liền hoặc nhóm 3-3-3-3 / 4-4-4 cùng dấu ngăn | Mã tỉnh nằm trong 63 mã (Thông tư 07/2016/TT-BCA, đối chiếu tay 63/63), chữ số giới tính/thế kỷ hợp lệ, năm sinh không ở tương lai, loại dãy điền cho có |
-| CMND | 9 số | Loại dãy điền cho có; **bắt buộc có từ khóa ngữ cảnh** |
+| CMND | 9 số; từ 11/12 thêm 12 số và dạng nhóm 3-3-3(-3)/4-4-4 | Loại dãy điền cho có; 12 số phải hợp lệ như CCCD; **bắt buộc có từ khóa ngữ cảnh** ("cmnd" không còn là từ khóa của CCCD, nên số 12 chữ số sau nhãn CMND giữ loại CMND) |
 | SO_THE | 12–19 số | **Luhn** (ISO/IEC 7812-1) |
 | STK | 8–19 số | Loại dãy điền cho có; **bắt buộc có "STK" hoặc tên ngân hàng** |
 
@@ -48,6 +50,11 @@ Hộ chiếu, BHXH, BHYT không có chữ số kiểm tra, nên nhận theo ng�
 3. Cột bảng chữ (ngăn bằng `|` hoặc tab) có tiêu đề là nhãn (áp dụng cả STK, CMND).
 
 Chặn số tiền, tỉ lệ (`%`, "đồng", dấu ngăn hàng nghìn). BHXH 12 số hợp lệ như CCCD thì nhường luật CCCD.
+
+**MST theo nhãn (11/12):** nhãn "MST", "mã số thuế", "mã số doanh nghiệp", "tax code"… Giá trị 10 hoặc 13 số, viết liền,
+cách từng chữ số (ô mẫu biểu) hoặc có gạch chi nhánh. Khi nhãn đứng **sát** giá trị, cột bảng có tiêu đề MST, hoặc số
+có đúng chữ số kiểm tra, thì nhận dù sai chữ số kiểm tra (gõ sai vẫn là MST cần che). Riêng số 12 chữ số sau nhãn MST
+phải hợp lệ như CCCD và giữ loại MST: từ 01/7/2025 mã số thuế cá nhân là số định danh 12 số (Thông tư 86/2024/TT-BTC).
 
 ### 2.3 Quy tắc không cần mô hình
 
@@ -83,13 +90,32 @@ Thử tối đa 6 cách đặt tên nhãn trên **đoạn quanh ví dụ** (cử
 
 ### 2.7 Giải quyết chồng lấn — `_resolve_overlaps`
 
-Khi hai thực thể chồng nhau, giữ theo thứ tự ưu tiên (sắp giảm dần rồi chọn tham lam):
+**Bước 0 (11/12): tách định danh ra khỏi thực thể khác.** Luật địa chỉ, luật tên doanh nghiệp (`address.py`, `org.py`)
+cũng mang nguồn REGEX, nên trước đây có thể "nuốt" một số điện thoại hay mã số thuế đã kiểm tra hợp lệ nằm trong
+cùng dòng. Nay mỗi định danh nguồn REGEX (SĐT, CCCD, CMND, MST, STK, thẻ, email, hộ chiếu, BHXH, BHYT) cắt thực thể
+loại khác chồng lên nó thành các mảnh. Chỉ giữ mảnh có ít nhất 2 chữ cái và không phải tên trường trơn
+("ĐT", "MST", "Email"…). Thực thể nằm trọn trong định danh thì bỏ.
+
+Sau đó, khi hai thực thể còn chồng nhau, giữ theo thứ tự ưu tiên (sắp giảm dần rồi chọn tham lam):
 1. nguồn regex hơn mô hình;
 2. đoạn dài hơn;
 3. có từ khóa ngữ cảnh;
 4. từ khóa gần hơn;
 5. thứ hạng loại (`_TYPE_RANK`: EMAIL 9 > BHYT/HO_CHIEU 8 > CCCD 6 > CMND 5 > BHXH 4,5 > STK 4 > SO_THE 3…);
 6. điểm mô hình cao hơn.
+
+### 2.7b Lan che theo giá trị — `propagate.py` (11/12)
+
+Sau W1, mỗi giá trị đã nhận được tìm lại ở mọi chỗ khác trong tài liệu chưa bị phủ, rồi thêm thực thể cùng loại,
+cùng điểm, cùng nguồn. Ví dụ: tên viết IN HOA ở khối chữ ký mà mô hình bỏ sót, hay số tài khoản viết lại với dấu ngăn
+khác. Điều kiện để tránh che nhầm:
+
+- loại số: giá trị từ 8 chữ số trở lên, dấu ngăn được phép khác nhau;
+- email: không phân biệt hoa thường;
+- loại chữ: từ 2 từ và 6 ký tự trở lên, không phân biệt hoa thường, nhưng chỗ khớp phải có chữ hoa (để "an bình"
+  trong câu thường không bị che theo tên "An Bình").
+
+Giá trị dài được xét trước, tối đa 2000 giá trị. Tắt bằng `policy["propagate_values"] = False`.
 
 ### 2.8 Ẩn danh — `anonymize.py`
 
@@ -110,6 +136,18 @@ Khi hai thực thể chồng nhau, giữ theo thứ tự ưu tiên (sắp giảm
 | **OCR** (`ocr_worker.py`) | **PaddleOCR PP-OCRv5** (detector server + recognizer Latin mobile), chạy **tiến trình riêng** trong venv riêng, model cục bộ, offline; có cảnh báo `ocr_limited` do Latin v5 mất một số dấu tiếng Việt | `paddleocr 3.8.0`, `paddlepaddle 3.3.1` |
 | **XLSX** (E1, `xlsx_scan.py`) | **Chỉ quét/cảnh báo** ô, ẩn, ghi chú, công thức; **không xuất** workbook; dùng chung giới hạn zip với DOCX | `openpyxl` |
 | **Đề xuất vùng chữ ký** (S2, `signature.py`) | Tìm **vết mực** quanh dòng điểm neo: lưới 300 ô ngang, ngưỡng mực 220, xóa vùng chữ đã đọc chắc, loại **nét kẻ mảnh** (đoạn liền ≥ 24 ô, hai bên trống), gộp thành hộp (≤ 10% trang); PDF có ảnh nhúng thì dùng ảnh gần điểm neo. Chỉ đề xuất, người duyệt giữ/bỏ | `Pillow` |
+
+**DOCX, bổ sung 11/12:**
+
+- **Kho customXML** (`customXml/`, `customXML/` của Google Docs, kể cả mã hóa UTF-16) trước đây làm tệp bị từ chối. Nay
+  kho bị **bỏ hẳn** khỏi gói, cùng quan hệ, khai báo kiểu, và mọi `w:dataBinding` trong vùng nội dung (để Word không
+  điền lại từ kho). Chỉ cảnh báo khi kho có chữ; kho rỗng của mẫu Word mặc định thì bỏ không báo. Nội dung hiển thị không đổi.
+- **Kiểm tra sau khi che (fail-closed):** sau khi lưu, engine đọc lại **mọi phần XML** của gói, kể cả phần không đọc khi
+  che như `styles.xml`, và **bỏ qua** `mc:Fallback`, theme, fontTable, `[Content_Types].xml`, tên ứng dụng trong `app.xml`.
+  Với mỗi giá trị đã che, engine đếm số lần nó còn xuất hiện; so khớp sau khi bỏ khoảng trắng, còn số thì chỉ so phần
+  chữ số. Nếu số lần còn lại nhiều hơn số lần người dùng chủ động giữ trong bản xem trước, engine **không xuất** và báo
+  tên phần còn sót. Trên 12 tệp VL03 và 4 tệp Word đề cương/báo cáo của chính nhóm (không phải tài liệu kiểm định), bước này không từ
+  chối nhầm tệp nào và tốn dưới 1,1 giây mỗi tệp.
 
 Giới hạn an toàn: ≤ 40 trang, 10 triệu pixel/trang, 60 triệu pixel tổng, 32 MiB bộ nhớ, 200.000 ký tự, 50.000 đơn vị; nhận dạng loại theo **magic bytes**; tệp tối đa 20 MB.
 
@@ -167,6 +205,7 @@ React 19.3.1, TypeScript 7.0.2, Vite 8.4.1, Tailwind CSS 4.3.5, Vitest 5.1.2 (6 
 | Hiệu chỉnh | **Holm** cho nhiều so sánh |
 | Dữ liệu | 12 tài liệu giả/204 thực thể (VL03, số chính thức F2 0,889); 20 tài liệu/448 thực thể tập giữ riêng (chờ duyệt nhãn) |
 | Công cụ | Notebook Colab (suy luận 5 cấu hình, không huấn luyện), `comment_sang_nhan.py` (comment Word → `.labels.json`), bộ nạp đầu vào thực, lưu Drive |
+| Bổ sung 11/12 (chưa có số) | `phan_tich_khong_xet_loai.py` (hậu kiểm: định danh trực tiếp lộ bao nhiêu khi không xét loại, gộp CMND/CCCD/MST 12 số), `do_tien_ich_ai.py` (LLM cục bộ trả lời trên bản gốc và bản che: chrF, token F1, giữ dữ kiện; mã nhất quán so với `[DA_CHE]`), `cham_nguoi_duyet.py` (thử nghiệm người duyệt có/không lớp 2, `docs/thu-nghiem-nguoi-duyet.md`), `do_presidio.py` (đối chứng Presidio) |
 
 ---
 
@@ -174,7 +213,7 @@ React 19.3.1, TypeScript 7.0.2, Vite 8.4.1, Tailwind CSS 4.3.5, Vitest 5.1.2 (6 
 
 - **Khôi phục (`restore`)** và bảng ánh xạ mã hóa AES-256-GCM/AES Key Wrap (CK05, CK08): có hàm, **tắt mặc định** theo Q14; chưa nối bảng mã hóa.
 - **NlpHUST NER** (NER tiếng Việt, CK07): chưa có giấy phép, chỉ dùng nội bộ; Q13 thay thế chưa chốt.
-- **Presidio** (CK16): chỉ làm phương án đối chứng.
+- **Presidio** (CK16): chỉ làm phương án đối chứng (`eval/do_presidio.py`: cấu hình mặc định và cấu hình tiếng Việt + GLiNER như ViGuard).
 - **Granite-Docling, Surya, Vintern** (`docs/ke-hoach-model-nang-cao.md`): kế hoạch phát triển, chưa tích hợp.
 - **Tiện ích Chrome** (`extension/`), **desktop Tauri** (Q15 Beta), **Caddy TLS** (CK17): chưa làm.
 - **Con dấu** (S3), **Excel xuất** (E2): chưa làm.
