@@ -21,12 +21,20 @@ from .org import detect_company_names
 from .coref import link_short_names
 from .custom import detect_keywords, detect_regex_rules
 from .names_unaccented import detect_unaccented_names
+from .propagate import propagate_values
 from .entities import Entity, EntitySource
 from . import validators as v
 
 # Không dính vào một dãy số dài hơn ở phía trước / phía sau (kể cả dãy viết cách bằng dấu cách, chấm, gạch)
 _NOT_AFTER_DIGITS = r"(?<!\d)(?<!\d[ .-])"
 _NOT_BEFORE_DIGITS = r"(?![ .-]?\d)"
+
+
+# Hình dạng số điện thoại trong nước: 0 / +84 / (+84) (0) / (0xx) + 8–11 chữ số có thể ngăn bằng cách, chấm, gạch.
+# Không bắt đầu giữa một chữ hay giữa một số viết có dấu chấm ("1.028.383.000")
+_PHONE_SHAPE = re.compile(
+    r"(?<!\d[.,])(?<![\w+(])(?:\(?\+?84\)?[\s.-]?(?:\(0\)[\s.-]?)?|\(0\d{1,3}\)[\s.-]?|0)(?:\d[\s.-]?){7,10}\d(?!\d)"
+)
 
 
 @dataclass(frozen=True)
@@ -42,17 +50,25 @@ _RULES: list[_Rule] = [
     # làm thư viện re thử lại từ mọi vị trí, thời gian tăng theo bình phương độ dài (50.000 ký tự mất 9,5 giây)
     _Rule("EMAIL", re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+")),
     _Rule("SDT", re.compile(r"(?<!\d)(?:\+?84|0)(?:[\s.-]?\d){9}(?!\d)"), v.is_valid_mobile),
+    # Di động 11 số đầu cũ (0168 123 4567): số cá nhân, cần từ khóa vì dãy 11 số dễ trùng số khác
+    _Rule("SDT", _PHONE_SHAPE, v.is_old_mobile, needs_context=True),
     _Rule("MST", re.compile(r"(?<!\d)\d{10}(?:-?\d{3})?(?!\d)"), v.is_valid_mst),
+    # MST viết tách nhóm 4-3-3 ("0312 345 678", "0312.345.678"), có thể kèm mã chi nhánh " - 001"
+    _Rule("MST", re.compile(
+        rf"{_NOT_AFTER_DIGITS}\d{{4}}([ .-])\d{{3}}\1\d{{3}}(?:[ \t]*[-–][ \t]*\d{{3}})?{_NOT_BEFORE_DIGITS}"
+    ), v.is_valid_mst),
     # CCCD: viết liền, hoặc viết cách theo nhóm 3-3-3-3 / 4-4-4 với cùng một dấu ngăn cách
     _Rule("CCCD", re.compile(
         r"(?<!\d)\d{12}(?!\d)"
         rf"|{_NOT_AFTER_DIGITS}\d{{3}}([ .-])\d{{3}}\1\d{{3}}\1\d{{3}}{_NOT_BEFORE_DIGITS}"
         rf"|{_NOT_AFTER_DIGITS}\d{{4}}([ .-])\d{{4}}\2\d{{4}}{_NOT_BEFORE_DIGITS}"
     ), v.is_valid_cccd),
-    # CMND cũ 9 số: dãy 9 số rất phổ biến (mã hàng, số tiền) nên bắt buộc có từ khóa
+    # CMND 9 số, hoặc CMND 12 số (cùng cấu trúc CCCD): dãy 9 số rất phổ biến (mã hàng, số tiền) nên bắt buộc có
+    # từ khóa. Số 12 chữ số đứng sau "CMND" mang loại CMND (theo nhãn trên giấy tờ); sau "CCCD" thì luật CCCD thắng
     _Rule("CMND", re.compile(
-        r"(?<!\d)\d{9}(?!\d)"
-        rf"|{_NOT_AFTER_DIGITS}\d{{3}}([ .-])\d{{3}}\1\d{{3}}{_NOT_BEFORE_DIGITS}"
+        r"(?<!\d)\d{9}(?!\d)|(?<!\d)\d{12}(?!\d)"
+        rf"|{_NOT_AFTER_DIGITS}\d{{3}}([ .-])\d{{3}}\1\d{{3}}(?:\1\d{{3}})?{_NOT_BEFORE_DIGITS}"
+        rf"|{_NOT_AFTER_DIGITS}\d{{4}}([ .-])\d{{4}}\2\d{{4}}{_NOT_BEFORE_DIGITS}"
     ), v.is_valid_cmnd, needs_context=True),
     _Rule("SO_THE", re.compile(r"(?<!\d)(?:\d[\s-]?){12,18}\d(?!\d)"), v.is_valid_luhn),
     # Số tài khoản: không có quy tắc kiểm tra chung, chỉ nhận khi có "STK" hoặc tên ngân hàng (Mục 3.4.1)
@@ -78,11 +94,24 @@ _BANKS = (
 )
 
 # Từ khóa đứng TRƯỚC thực thể (trong _CONTEXT_WINDOW ký tự)
+# Số bàn và tổng đài: theo hướng dẫn gán nhãn (eval/huong-dan-gan-nhan.md), số của tổ chức là thông tin liên hệ công
+# khai, không phải dữ liệu cá nhân, nên mặc định KHÔNG che. Phòng ban muốn che bật {"landline_numbers": True}.
+_LANDLINE_RULES: list[_Rule] = [
+    # Số cố định dạng mới (028 3823 4567, (024) 3xxx xxxx, +84 28...): 11 số, mã vùng hợp lệ
+    _Rule("SDT", _PHONE_SHAPE, v.is_valid_landline),
+    # Hình dạng điện thoại không có quy tắc riêng (mã vùng cũ (08) 3823 4567...): bắt buộc có từ khóa
+    _Rule("SDT", _PHONE_SHAPE, v.is_phone_number, needs_context=True),
+    # Tổng đài 1800/1900: dễ trùng dãy số khác nên bắt buộc có từ khóa
+    _Rule("SDT", re.compile(r"(?<!\d)1[89]00(?:[\s.-]?\d){4,6}(?!\d)"), v.is_valid_hotline, needs_context=True),
+]
+
 _CONTEXT_KEYWORDS: dict[str, tuple[str, ...]] = {
     "MST": ("mst", "mã số thuế", "ma so thue", "mã số doanh nghiệp", "mã doanh nghiệp", "tax", "tax code"),
-    "CCCD": ("cccd", "căn cước", "can cuoc", "cmnd", "định danh", "dinh danh", "id"),
+    # "cmnd" không còn là từ khóa của CCCD: số 12 chữ số đứng sau "CMND" mang loại CMND (luật CMND 12 số)
+    "CCCD": ("cccd", "căn cước", "can cuoc", "định danh", "dinh danh", "id"),
     "CMND": ("cmnd", "cmtnd", "chứng minh", "chung minh", "chứng minh nhân dân", "cmt"),
-    "SDT": ("sđt", "sdt", "điện thoại", "dien thoai", "đt", "dt", "phone", "hotline", "zalo", "tel", "mobile", "di động"),
+    "SDT": ("sđt", "sdt", "điện thoại", "dien thoai", "đt", "dt", "phone", "telephone", "hotline", "zalo", "tel",
+            "mobile", "di động", "fax", "tổng đài", "tong dai", "đường dây nóng", "liên hệ", "lien he", "số máy"),
     "SO_THE": ("số thẻ", "so the", "thẻ", "card", "visa", "mastercard", "jcb"),
     "STK": ("stk", "số tài khoản", "so tai khoan", "tài khoản số", "tài khoản", "tk", "số tk", "account")
     + _BANKS,
@@ -155,9 +184,9 @@ def normalize(text: str) -> str:
     return unicodedata.normalize("NFC", text)
 
 
-def _detect_regex(text: str) -> list[Entity]:
+def _detect_regex(text: str, landline: bool = False) -> list[Entity]:
     found: list[Entity] = []
-    for rule in _RULES:
+    for rule in _RULES + (_LANDLINE_RULES if landline else []):
         for m in rule.pattern.finditer(text):
             if rule.check is not None and not rule.check(m.group()):
                 continue
@@ -172,9 +201,54 @@ def _detect_regex(text: str) -> list[Entity]:
     return found
 
 
+# Số định danh đã qua luật có kiểm tra hợp lệ hoặc nhãn trường (nguồn REGEX)
+IDENTIFIER_TYPES = frozenset({"EMAIL", "SDT", "MST", "CCCD", "CMND", "SO_THE", "STK", "HO_CHIEU", "BHXH", "BHYT"})
+_PIECE_TRIM = " \t\n\r,;:-–|/()"
+# Mảnh còn lại chỉ là nhãn trường ("ĐT", "Fax") sau khi tách số ra: không giữ làm thực thể
+_FIELD_WORDS = frozenset({"đt", "sđt", "dt", "sdt", "tel", "fax", "mst", "stk", "tk", "email", "e-mail", "điện thoại",
+                          "di động", "mobile", "phone", "hotline", "cccd", "cmnd", "số", "số tk", "mã số thuế"})
+
+
+def _is_identifier(e: Entity) -> bool:
+    return e.source == EntitySource.REGEX and e.type in IDENTIFIER_TYPES
+
+
+def _carve_identifiers(text: str, entities: list[Entity]) -> list[Entity]:
+    """Tách số định danh ra khỏi thực thể dài chồng lên nó, thay vì để một bên thắng cả cụm.
+
+    Trước đây "Địa chỉ: 12 Lê Lợi, Q1 ĐT 0912345678" là một địa chỉ (luật địa chỉ có nguồn REGEX, đoạn dài hơn
+    thắng), nên số điện thoại bị che dưới loại DIA_CHI; còn khi mô hình bắt một họ tên dính vào email thì regex
+    thắng và cả họ tên bị bỏ. Nay số định danh giữ đúng loại, phần chữ hai bên được giữ thành các mảnh cùng loại.
+    """
+    ids = [e for e in entities if _is_identifier(e)]
+    if not ids:
+        return entities
+    out: list[Entity] = []
+    for e in entities:
+        cuts = sorted((i.start, i.end) for i in ids if i.start < e.end and i.end > e.start) if not _is_identifier(e) else []
+        if not cuts:
+            out.append(e)
+            continue
+        pos = e.start
+        for a, b in cuts + [(e.end, e.end)]:
+            lo, hi = pos, min(max(a, pos), e.end)
+            while lo < hi and text[lo] in _PIECE_TRIM:
+                lo += 1
+            while hi > lo and text[hi - 1] in _PIECE_TRIM:
+                hi -= 1
+            piece = text[lo:hi]
+            if (sum(ch.isalpha() for ch in piece) >= 2
+                    and " ".join(piece.casefold().strip(".").split()) not in _FIELD_WORDS):
+                out.append(Entity(lo, hi, e.type, piece, e.score, e.source))
+            pos = max(pos, b)
+    return out
+
+
 def _resolve_overlaps(text: str, entities: list[Entity]) -> list[Entity]:
-    """Khi hai thực thể chồng lấn (Mục 3.4.3): ưu tiên regex, rồi đoạn dài hơn, rồi loại có
-    từ khóa ngữ cảnh gần hơn, rồi thứ hạng loại (_TYPE_RANK), cuối cùng là điểm cao hơn."""
+    """Khi hai thực thể chồng lấn (Mục 3.4.3): trước hết tách số định danh khỏi thực thể chữ chồng lên nó
+    (_carve_identifiers); còn lại ưu tiên regex, rồi đoạn dài hơn, rồi loại có từ khóa ngữ cảnh gần hơn,
+    rồi thứ hạng loại (_TYPE_RANK), cuối cùng là điểm cao hơn."""
+    entities = _carve_identifiers(text, entities)
 
     def priority(e: Entity) -> tuple[int, int, int, int, int, float]:
         dist = _context_distance(text, e)
@@ -214,7 +288,9 @@ def detect(text: str, policy: dict[str, Any] | None = None, model: Any | None = 
          "keywords": [{"code": "MA_DU_AN", "terms": ["Phượng Hoàng"], "fold": True}],     # D2, luôn bắt
          "exclude": ["Tên công ty mình"],
          "link_names": True,                                                              # W1, mặc định bật
-         "unaccented_names": True}                                                        # W2, mặc định bật
+         "unaccented_names": True,                                                        # W2, mặc định bật
+         "propagate_values": True,                                                        # lan che, mặc định bật
+         "landline_numbers": False}                                                       # số bàn/tổng đài, mặc định tắt
     Nhãn regex và từ khóa chạy cả khi không có mô hình.
     model: mô hình NER theo giao diện ner.NerModel (ví dụ ner.GlinerModel). None thì chỉ chạy regex.
     """
@@ -222,7 +298,7 @@ def detect(text: str, policy: dict[str, Any] | None = None, model: Any | None = 
     policy = policy or {}
     # Địa chỉ sau nhãn ("Địa chỉ:", "Address:") và tên doanh nghiệp có loại hình pháp lý: bắt bằng quy tắc,
     # thắng các mảnh mô hình bắt được và không phụ thuộc điểm của mô hình
-    entities = (_detect_regex(text) + detect_labeled_ids(text) + detect_labeled_addresses(text)
+    entities = (_detect_regex(text, bool(policy.get("landline_numbers", False))) + detect_labeled_ids(text) + detect_labeled_addresses(text)
                 + detect_company_names(text))
     if policy.get("unaccented_names", True):
         # W2: "Nguyen Van An", "TRAN THI HOA" (họ tên bỏ dấu). Tắt bằng policy {"unaccented_names": False} để đối chứng.
@@ -240,4 +316,8 @@ def detect(text: str, policy: dict[str, Any] | None = None, model: Any | None = 
     if policy.get("link_names", True):
         # W1: "anh Khoa" sau khi tài liệu đã có "Trần Minh Khoa". Tắt bằng policy {"link_names": False} khi cần đo đối chứng.
         resolved = sorted(resolved + _drop_excluded(link_short_names(text, resolved), exclude), key=lambda e: e.start)
+    if policy.get("propagate_values", True):
+        # Lan che: mọi lần xuất hiện khác của giá trị đã nhận (họ tên IN HOA ở khối ký, số viết lại không từ khóa).
+        # Tắt bằng policy {"propagate_values": False} khi cần đo đối chứng.
+        resolved = sorted(resolved + _drop_excluded(propagate_values(text, resolved), exclude), key=lambda e: e.start)
     return resolved

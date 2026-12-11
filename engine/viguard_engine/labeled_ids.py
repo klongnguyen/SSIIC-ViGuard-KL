@@ -10,6 +10,12 @@ hoặc nằm trong cột bảng có tiêu đề như vậy. Module này nhận s
 3. Cột của bảng chữ (ngăn bằng "|" hoặc tab) có tiêu đề là nhãn. Áp dụng cả cho STK, CMND: hai loại này cần từ
    khóa ngữ cảnh, mà trong bảng thì từ khóa nằm ở dòng tiêu đề, cách xa giá trị.
 
+Mã số thuế cũng được nhận theo nhãn ("MST:", "Mã số thuế:", "Tax code:", hoặc cột MST), bổ sung cho luật có chữ
+số kiểm tra ở detect.py: (a) số viết tách tùy ý ("0 3 1 2 3 4 5 6 7 8" trong ô biểu mẫu, "031 234 5678"), (b) số có
+chữ số kiểm tra sai (gõ nhầm, số mẫu) khi nhãn đứng sát số, (c) MST cá nhân 12 chữ số: từ 01/7/2025 số định danh cá
+nhân thay mã số thuế của cá nhân (Thông tư 86/2024/TT-BTC), nên số 12 chữ số đúng cấu trúc CCCD đứng sau nhãn MST
+mang loại MST.
+
 Mỗi loại có hình dạng giá trị riêng. Riêng mã BHXH: số 10 chữ số là dạng chuẩn; nếu nhãn đứng sát số (chỉ cách
 bởi dấu hai chấm, "số", "mã số") thì nhận dãy 6–15 chữ số, vì người dùng hay ghi tắt. Số kèm "%", "đồng" hoặc có
 dấu ngăn hàng nghìn là số tiền, tỉ lệ, không nhận. Số 12 chữ số là CCCD hợp lệ thì để luật CCCD xử lý (từ
@@ -30,6 +36,8 @@ _LABELS: dict[str, str] = {
     "HO_CHIEU": r"hộ\s+chiếu|ho\s+chieu|passport",
     "BHXH": r"bhxh|bảo\s+hiểm\s+xã\s+hội|bao\s+hiem\s+xa\s+hoi|sổ\s+bảo\s+hiểm|social\s+insurance",
     "BHYT": r"bhyt|bảo\s+hiểm\s+y\s+tế|bao\s+hiem\s+y\s+te|health\s+insurance",
+    "MST": r"mst|mã\s+số\s+thuế|ma\s+so\s+thue|mã\s+số\s+doanh\s+nghiệp|mã\s+doanh\s+nghiệp|tax\s+code|tax\s+id"
+           r"|tax\s+identification\s+number",
 }
 # Tiêu đề cột cho các loại cần từ khóa ngữ cảnh (chỉ dùng ở cách 3)
 _COLUMN_ONLY: dict[str, str] = {
@@ -50,6 +58,8 @@ _VALUE = {
     "BHXH": re.compile(r"(?<![\w.,/-])\d{6,15}(?![\w%/-])(?![.,]\d)"),
     # Thẻ BHYT: 2 chữ cái mã đối tượng + 1 số mức hưởng + 2 số mã tỉnh + 10 số BHXH
     "BHYT": re.compile(r"(?<![\w-])[A-Z]{2}\d{13}(?![\w-])"),
+    # MST: 10 chữ số có thể ngăn bằng cách/chấm giữa bất kỳ chữ số nào, kèm mã chi nhánh 3 số; hoặc 12 chữ số (MST cá nhân)
+    "MST": re.compile(r"(?<![\w.,/-])\d(?:[ .]?\d){9}(?:[ \t]*[-–][ \t]*\d{3}|\d{3}|(?:[ .]?\d){2})?(?![\w%/-])(?![.,]?\d)"),
 }
 _CELL_VALUE = {
     **_VALUE,
@@ -57,6 +67,7 @@ _CELL_VALUE = {
     "CMND": re.compile(r"\d{9}|\d{3}([ .-])\d{3}\1\d{3}"),
 }
 _CELL_CHECK = {"STK": v.is_valid_bank_account, "CMND": v.is_valid_cmnd}
+_THOUSANDS = re.compile(r"\d{1,3}(?:\.\d{3})+")
 
 # Nhãn đứng sát số: chỉ có dấu câu, "số", "mã số", "no." ở giữa
 _TIGHT_GAP = re.compile(r"[\s:：.()\-–]*(?:(?:mã\s+)?số|mã|no|number|code)?[\s:：.\-–]*")
@@ -73,6 +84,21 @@ def _bhxh_ok(text: str, m: re.Match[str], tight: bool) -> bool:
     if v.is_dummy_number(digits):
         return False
     return len(digits) == _STRICT_BHXH_LEN or tight
+
+
+def _mst_ok(text: str, m: re.Match[str], tight: bool) -> bool:
+    value = m.group()
+    if _MONEY_AFTER.match(text, m.end()) or _THOUSANDS.fullmatch(value):
+        return False  # số tiền "1.029.000.000 đồng", không phải mã số thuế
+    digits = v.only_digits(value)
+    if v.is_dummy_number(digits):
+        return False
+    if len(digits) == 12:
+        return v.is_valid_cccd(digits)  # MST cá nhân là số định danh
+    if len(digits) not in (10, 13) or (len(digits) == 13 and digits[10:] == "000"):
+        return False
+    # Chữ số kiểm tra sai vẫn nhận khi nhãn đứng sát số: bỏ sót một MST đắt hơn che thừa một dãy số
+    return v.is_valid_mst(digits) or tight
 
 
 def _label_before(text: str, start: int, label: re.Pattern[str]) -> tuple[bool, bool]:
@@ -102,7 +128,7 @@ def _by_label(text: str) -> list[Entity]:
     for t, value in _VALUE.items():
         for m in value.finditer(text):
             has, tight = _label_before(text, m.start(), _LABEL_RE[t])
-            if not has or (t == "BHXH" and not _bhxh_ok(text, m, tight)):
+            if not has or (t == "BHXH" and not _bhxh_ok(text, m, tight)) or (t == "MST" and not _mst_ok(text, m, tight)):
                 continue
             found.append(Entity(m.start(), m.end(), t, m.group(), 1.0, EntitySource.REGEX))
     return found
@@ -161,10 +187,12 @@ def _by_column(text: str) -> list[Entity]:
                 continue
             if t == "BHXH" and not _bhxh_ok(text, m, tight=True):
                 continue
+            if t == "MST" and not _mst_ok(text, m, tight=True):
+                continue
             found.append(Entity(a, b, t, m.group(), 1.0, EntitySource.REGEX))
     return found
 
 
 def detect_labeled_ids(text: str) -> list[Entity]:
-    """Số hộ chiếu, mã số BHXH, số thẻ BHYT theo nhãn; STK, CMND, và ba loại trên theo tiêu đề cột bảng."""
+    """Số hộ chiếu, mã số BHXH, số thẻ BHYT, mã số thuế theo nhãn; STK, CMND, và các loại trên theo tiêu đề cột bảng."""
     return _by_label(text) + _by_column(text)

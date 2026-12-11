@@ -246,3 +246,96 @@ def test_real_model_long_text_uses_several_windows(real_model):
     assert all(text[s.start:s.end] == s.text for s in out)
     assert {s.text for s in out if s.type == "EMAIL"} == {"an.nguyen@abc.vn"}
     assert any(s.type == "SDT" and s.start < 40 for s in out)
+
+
+# --- Bộ lọc luật cho gợi ý (rules=...) ---
+
+from viguard_engine.second_detector import SUSPECT_RULES, filter_suspects  # noqa: E402
+
+
+def sus(typ: str, piece: str, text: str) -> Suspect:
+    i = text.index(piece)
+    return Suspect(i, i + len(piece), typ, piece, 0.9, "sot", 0.0)
+
+
+def test_rules_default_off_keeps_old_behaviour():
+    text = "Hợp đồng ký với NGUYỄN VĂN AN tại Hà Nội"
+    a = find_suspects(text, [], FakeWordModel(NAME_TABLE))
+    b = find_suspects(text, [], FakeWordModel(NAME_TABLE), rules=())
+    c = find_suspects(text, [], FakeWordModel(NAME_TABLE), rules=None)
+    assert a == b == c
+
+
+def test_unknown_rule_name_is_rejected():
+    with pytest.raises(ValueError):
+        filter_suspects("x", [], [], rules=["khong_co"])
+
+
+@pytest.mark.parametrize("typ,piece,ok", [
+    ("SO_THE", "4111 1111 1111 1111", True),     # đúng Luhn
+    ("SO_THE", "4111 1111 1111 1112", False),    # sai Luhn
+    ("NGAY_SINH", "15/08/1990", True),
+    ("NGAY_SINH", "31/02/1990", False),          # không có ngày này
+    ("NGAY_SINH", "15/08/2090", False),          # tương lai
+    ("SDT", "0912345678", True),
+    ("SDT", "12345", False),
+    ("STK", "123456789012", False),              # dãy tăng dần điền cho có
+    ("EMAIL", "an@abc.vn", True),
+    ("EMAIL", "an@abc", False),
+    ("DINH_DANH", "079089012345", True),
+    ("DINH_DANH", "12345", False),
+])
+def test_form_rule(typ, piece, ok):
+    text = f"Thông tin {piece} ghi chú"
+    kept, dropped = filter_suspects(text, [sus(typ, piece, text)], [], rules=["hinh_thuc"])
+    assert bool(kept) is ok and bool(dropped) is (not ok)
+
+
+@pytest.mark.parametrize("typ,piece,prefix,ok", [
+    ("HO_TEN", "Nguyễn Văn An", "", True),
+    ("HO_TEN", "NGUYỄN VĂN AN", "", True),
+    ("HO_TEN", "nhân viên", "", False),          # chữ thường, một cụm chung
+    ("HO_TEN", "Chiến", "", False),              # một từ, không có danh xưng
+    ("HO_TEN", "Chiến", "ông ", True),           # một từ nhưng có danh xưng
+    ("HO_TEN", "Chiến", "Họ và tên: ", True),
+    ("TO_CHUC", "CÔNG TY TNHH ABC", "", True),
+    ("TO_CHUC", "THUÊ XE", "", False),           # tiêu đề hợp đồng
+    ("TO_CHUC", "Minh Khang", "Đơn vị: ", True),
+    ("DIA_CHI", "12 Lê Lợi", "", True),
+    ("DIA_CHI", "phường Bến Thành", "", True),
+    ("DIA_CHI", "Hà Nội", "", False),            # tên riêng không đủ dấu hiệu địa chỉ
+])
+def test_context_rule(typ, piece, prefix, ok):
+    text = f"Dòng trước.\n{prefix}{piece} ghi chú"
+    kept, _ = filter_suspects(text, [sus(typ, piece, text)], [], rules=["ngu_canh"])
+    assert bool(kept) is ok
+
+
+def test_duplicate_rule_drops_value_already_masked():
+    text = "Ông Nguyễn Văn An ký. Nguyễn Văn An xác nhận."
+    first = ent(text, "Nguyễn Văn An")
+    s = sus("HO_TEN", "Nguyễn Văn An", text)
+    kept, dropped = filter_suspects(text, [s], [first], rules=["trung"])
+    assert kept == [] and dropped[0][1] == "trung"
+    assert filter_suspects(text, [s], [first], rules=["hinh_thuc"])[0] == [s]   # luật khác không loại
+
+
+def test_rules_applied_inside_find_suspects():
+    text = "Dòng.\nHợp đồng ký với NGUYỄN VĂN AN tại Hà Nội"
+    lower = {"chủ": {"B-FIRSTNAME": 0.9, "O": 0.1}, "xe": {"B-LASTNAME": 0.9, "O": 0.1}}
+    text2 = text + " và chủ xe"
+    with_rules = find_suspects(text2, [], FakeWordModel({**NAME_TABLE, **lower}), rules=SUSPECT_RULES)
+    without = find_suspects(text2, [], FakeWordModel({**NAME_TABLE, **lower}))
+    assert [s.text for s in with_rules] == ["NGUYỄN VĂN AN"]
+    assert "chủ xe" in [s.text for s in without]
+
+
+@pytest.mark.parametrize("typ,piece,prefix,ok", [
+    ("DIA_CHI", "phuong Ben Thanh", "", True),     # không dấu
+    ("DIA_CHI", "Ha Noi", "", False),
+    ("TO_CHUC", "CONG TY TNHH ABC", "", True),
+    ("HO_TEN", "Chien", "ong ", True),
+])
+def test_context_rule_works_without_accents(typ, piece, prefix, ok):
+    text = f"Dong truoc.\n{prefix}{piece} ghi chu"
+    assert bool(filter_suspects(text, [sus(typ, piece, text)], [], rules=["ngu_canh"])[0]) is ok
