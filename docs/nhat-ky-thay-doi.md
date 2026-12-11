@@ -5,6 +5,158 @@ Mục mới nhất nằm trên cùng.
 
 ---
 
+## 12/12/2026 — Bản đánh giá chất lượng mô hình có biểu đồ (ngoài repo), sửa test cây thư mục thực nghiệm
+
+- Ngoài repo: `ViGuard-thuc-nghiem/DANH-GIA-CHAT-LUONG-MO-HINH.md` đánh giá mô hình qua Bảng 1, 2, 5, 6, 7, 8. Có 9 hình ở
+  `danh-gia/hinh/`, vẽ bằng `danh-gia/ve_hinh.py` từ các CSV tổng hợp công khai, không đọc `_PRIVATE`. Không đổi số của các bảng.
+- `eval/test_thuc_nghiem.py`: test so cây thư mục thật trước đây đòi thư mục gốc khớp tuyệt đối, nên báo lỗi khi có thêm `danh-gia/`.
+  Nay ở cấp gốc test chỉ so các thư mục `Bảng …`, giống cách đã bỏ qua thư mục phụ ở cấp con.
+
+## 12/12/2026 — Web: bỏ dòng cảnh báo "chỗ đã che nhưng nên xem lại"
+
+- Theo yêu cầu trưởng nhóm để gọn giao diện: bỏ khung hồng "N chỗ đã che nhưng nên xem lại (hai nguồn không thống nhất)…" ở `web/src/components/Workspace.tsx`, cùng biến `conflicts` chỉ dùng cho khung này.
+- Giữ nguyên viền đứt đỏ và ghi chú khi rê chuột trong `Highlighted.tsx` (cờ `xung_dot` vẫn hiển thị trên văn bản). Không đổi API, engine, openapi.
+- Kiểm chứng: `tsc --noEmit` sạch, web 8 test qua; build lại image web (`docker-compose.yml` + `docker-compose.ocr.yml`, chỉ service web), http://127.0.0.1:8080 trả 200.
+- Bỏ luôn dòng "tên đăng nhập · vai trò" trên thanh đầu (`App.tsx`, cùng bảng `ROLE` chỉ dùng cho dòng này; nút Đăng xuất dùng `ml-auto`). Web 8 test qua, tsc sạch, đã build lại container web.
+- **Bộ lọc nhiễu hiển thị (phương án 1, 2, 6 của đợt giảm bắt sai/thừa):** mới `backend/app/loc_nhieu.py`, nối vào `_analyze` và `_auto_entities` (`backend/app/main.py`). Đặt ở backend để **không sửa engine**, nên khóa `eval/cau_hinh_lai.khoa.json` vẫn KHỚP (`abf79033…0c6b`) và các bảng thực nghiệm không lệch; **số đo của engine không gồm bộ lọc này**. Chỉ lọc HO_TEN/TO_CHUC/DIA_CHI.
+  - (6) Mã trường Word ("MERGEFIELD", "FORMTEXT"…, tên trường có gạch dưới như `HO_VA_TEN`, `NƠI_Ở_HIỆN_NAY`) bỏ khỏi cả danh sách tự che và cần xem lại. Nguyên nhân: mã trường được tách thành một đơn vị riêng để nhận diện (cố ý, vì có thể chứa PII trong liên kết), nên mô hình bắt "MERGEFIELD" là tổ chức.
+  - (2) Cụm cố định (quốc hiệu, tiêu ngữ, tiêu đề biên bản, "ĐẠI DIỆN BÊN…", "Ký và ghi rõ họ tên"…): bỏ khi ≥ 80% ký tự nằm trong cụm; so khớp trên chữ bỏ dấu, giữ độ dài.
+  - (1) Họ tên **chỉ ở danh sách cần xem lại**: bỏ khi âm tiết đầu không thuộc ~60 họ Việt thường gặp, trừ khi liền trước có danh xưng/nhãn ("ông", "Họ và tên:", "Giám đốc"…). Không áp cho danh sách tự che nên không thể làm lộ thêm; đánh đổi là mất gợi ý tên có họ lạ hoặc viết kiểu "Tên Họ" không danh xưng.
+  - Công tắc `VIGUARD_LOC_NHIEU=0` tắt bộ lọc (mặc định bật). Test: `backend/tests/test_loc_nhieu.py` 11 test (10 đơn vị + 1 qua API); 6 test lai cũ dùng tên giả không họ ("ZETA", "Binh An") nên tắt công tắc bằng fixture tự động. Backend **158 qua** (trước 147), khóa engine KHỚP.
+  - Chạy thật trên cụm sau khi build lại api: câu giả có quốc hiệu, tiêu đề biên bản, MERGEFIELD, "ĐẠI DIỆN BÊN" → chỉ còn họ tên, SĐT, tổ chức thật. **Chưa đo** tác dụng lên số liệu (độ chính xác, mất gợi ý đúng) và chưa thử trên tài liệu thật của trưởng nhóm; danh sách họ/cụm làm theo các ca trong ảnh chụp giao diện nên không còn độc lập với chúng.
+- **Web: tab "Tài liệu gốc" ở bước 2** (`Workspace.tsx`, trạng thái `view`): cạnh tab "Đã gán nhãn (N)" có tab hiện nội dung tệp như lúc tải lên, chưa tô nhãn, chưa che, để người dùng đối chiếu. Mặc định mở tab đã gán nhãn; quét lại thì về mặc định. Chỉ hiển thị chữ: PDF/ảnh vẫn xem trang gốc ở khung xem trước phía trên (có khung che cho chỗ đã chọn); Word chưa dựng lại được bố cục gốc. Chưa hiện trước khi quét xong vì chữ chỉ có sau lần quét (tránh trích/OCR hai lần). Web 8 test qua, tsc sạch, đã build lại web. Không đổi API.
+- **Web: gọn khung "Cần bạn xem lại"** (`SuspectPanel.tsx`): bỏ đoạn mô tả ("Mô hình thấy những chỗ này…") và dòng "chưa che · 68% · OpenMed" trên mỗi thẻ, cùng hai bảng nhãn `REASON`/`SOURCE` chỉ dùng cho dòng đó. Thẻ còn loại, ngữ cảnh, nút Che/Bỏ qua. Dữ liệu `reason`/`source`/`score` vẫn có trong API, chỉ không hiện. Web 8 test qua, tsc sạch, đã build lại web.
+- Cùng lượt: đặt lại mật khẩu `quantri` và `nhanvien` trên cụm Docker (lệnh một lần trong container, không ghi tệp, không đổi mã).
+
+## 12/12/2026 — Notebook Bảng 3 (hiệu năng, CPU) và Bảng 4 (đóng góp từng thành phần)
+
+- Cả hai lấy văn bản và đáp án từ `B1-<mã>_du-doan_PRIVATE.zip` + manifest của phiên `thuc_nghiem_2` (kiểm nguồn như Bảng 2, 7), không tải
+  lại thư mục dữ liệu, không đọc lại nhãn; mô hình, revision, ngưỡng, `POLICY = {}` như Bảng 1; kiểm khóa engine khớp Bảng 1.
+- **Không sửa engine, backend, web, openapi; khóa `eval/cau_hinh_lai.khoa.json` không đổi.** Mới `eval/thuc_nghiem_thay_tam.py` (`ThayTam`:
+  thay tạm thuộc tính module trong khối `with`, luôn trả lại bản gốc kể cả khi lỗi).
+- Bảng 3 (`eval/thuc_nghiem_b3.py`, runtime CPU): mỗi mã R, A, B, C, D, E, G, Hp một tiến trình con, ép CPU, số luồng cố định, không mạng,
+  làm nóng đĩa trước; ghi thời gian nạp (trừ kiểm SHA, tách import/nạp theo mô hình), RAM sau nạp và RAM đỉnh (`ru_maxrss`), cold (tài liệu
+  đầu), warm (trung vị, p90, giây/1000 từ, tài liệu/phút), CPU (%), thời gian theo bước cho R, D, E, Hp (luật, GLiNER, OpenMed, gom + chọn +
+  định tuyến, W1 + lan che); chấm lại trên CPU và ghi `khop_bang_1`. G chạy cả hai mô hình (Bảng 1 suy G từ dự đoán đã lưu nên không có
+  thời gian riêng).
+- Bảng 4 (`eval/thuc_nghiem_b4.py`, GPU T4): tắt lần lượt từng thành phần khỏi H′ rồi so với H′ đầy đủ bằng `chuyen_doi` của Bảng 6
+  (TP thêm, sửa đúng, TP loại nhầm, FP loại, FP thêm, ΔF2, Δ lộ hoàn toàn, Δ che kín, Δ che thừa, Δ chỗ cần duyệt). Phép tắt: K01 `second=None`,
+  K02 `model=None` (phải ra đúng B1-D), K04 `_detect_regex` rỗng, K05 bỏ `check` của `_RULES`, K06 bỏ bắt buộc ngữ cảnh + từ khóa phủ định
+  (K06b bỏ lọc vai trò của đầu ra mô hình), K07 W1 tắt (K07b lan che, K07c cả hai), K08 tắt luật nhãn trường/địa chỉ/doanh nghiệp/tên không
+  dấu và nối địa chỉ (K08a–e từng cái), K10 thay gom + chọn + định tuyến bằng hợp nguồn giữ đoạn dài hơn (K10b dùng `_resolve_overlaps` cũ);
+  K03, K09 `N/A`. GLiNER, OpenMed nhớ đệm ở mức lời gọi mô hình thô nên chạy một lần mỗi tài liệu. Đóng góp không cộng dồn được.
+- `scripts/tao_notebook_thuc_nghiem.py --bang 3|4 --tat-ca` sinh `B3.ipynb` (24 ô), `B4.ipynb` (18 ô), ngoài repo, chưa chạy; ba test cũ đổi
+  chuỗi so khớp / `--bang 3` thành `--bang 9` vì Bảng 3 nay hợp lệ.
+- Kiểm chứng: `eval/test_thuc_nghiem_b3.py` (32), `eval/test_thuc_nghiem_b4.py` (48), dữ liệu và mô hình giả (mỗi phép tắt có tác dụng và
+  trả lại đúng; không tắt gì = `detect_hybrid` gốc; K02 = D; nhớ đệm và bọc bấm giờ không đổi kết quả); `kiem_thu.sh`: engine 435, eval 277,
+  backend 147, web 8 qua; khóa khớp; mã nhúng của hai notebook trùng mã trong repo.
+
+## 12/12/2026 — Kết quả Bảng 5, 6, 8 (phiên `thuc_nghiem_2`) và đánh giá chung mô hình
+
+- Trưởng nhóm chạy `B5.ipynb`, `B6.ipynb`, `B8.ipynb` trên Colab (CPU, không mô hình) và tải zip kết quả (không có tệp PRIVATE). Kiểm nguồn QUA,
+  phép kiểm khớp QUA: TP/FP/lộ hoàn toàn của mọi mã trùng Bảng 1, 2 (H′ 484/299/7, E 457/275/28). Agent chỉ đọc tệp tổng hợp và CSV đã ẩn danh.
+- Bảng 5: GLiNER đúng chặt tổ chức 106/110, họ tên 127/143; OpenMed SĐT 74/76 nhưng vụn (168 che thiếu, 280 họ tên không chạm đáp án);
+  cả hai yếu ở địa chỉ (≤ 41% đúng chặt); Presidio sinh 7.617 dự đoán tên/tổ chức rác, regex của nó ổn ở SĐT/CCCD/MST.
+- Bảng 6: B→E TP +171 (định danh từ luật) −16, lộ hoàn toàn 217→28; A→D lộ hoàn toàn 103→222 (90 họ tên chỉ OpenMed bắt bị chuyển sang
+  cần duyệt); G→H′ TP 389→484 (+118, −23), FP 683→299 (−494, trong đó 481 mảnh OpenMed; +110), lộ hoàn toàn 49→7, nhưng 5 thực thể G che được
+  thành lộ hoàn toàn (4 địa chỉ OpenMed bị đẩy sang cần duyệt, 1 MST). Không có rule_id nên chỉ ghi nguồn.
+- Bảng 8: chỉ OpenMed đúng 104 (SĐT 74), chỉ GLiNER đúng 149 (tổ chức 85, họ tên 41), cả hai đúng 137, cả hai sót 199 (116 CCCD/CMND/MST).
+  H′ còn 105 không đúng chặt: 42 vẫn che kín (sai loại 25, che rộng 17), 56 lộ một phần (che thiếu 55, 43 là địa chỉ), 7 lộ hoàn toàn
+  (3 địa chỉ OpenMed bắt đúng nhưng định tuyến sang cần duyệt, 4 không nguồn nào bắt); 46/63 thực thể còn lộ có chỗ cần duyệt chạm vào.
+- Bảng và đánh giá (ngoài repo): `ViGuard-thuc-nghiem/Bảng 5|6|8 - …/B<n>_bang-ket-qua.md`; `TONG-HOP-KET-QUA.md` thêm nhận xét từng mô hình,
+  đối chiếu giả thuyết H1–H7 (H1, H2 có; H3 có ở bảo mật, chưa chắc ở F2; H7 không), đánh giá H′ (tốt nhất trong các phương án, đủ dùng thử
+  có người duyệt, chưa đủ tự che; yếu ở biên địa chỉ, FP tổ chức, tầng cần duyệt nhiễu). Số thăm dò (bộ đã dùng 10/12), chưa kiểm định cặp.
+  Không đổi mã.
+
+## 12/12/2026 — Notebook Bảng 5 (ma trận từng thực thể), Bảng 6 (trước/sau luật), Bảng 8 (bổ trợ, phần còn thiếu)
+
+- Mới `eval/thuc_nghiem_b5_b6_b8.py`: như Bảng 2, 7, dùng lại `B1-<mã>_du-doan_PRIVATE.zip` + manifest của phiên `thuc_nghiem_2` (Bảng 5 tải
+  A, B, C; Bảng 6, 8 tải cả 8 mã), kiểm nguồn bằng chính hàm của `thuc_nghiem_b2_b7`, không chạy mô hình, không GPU.
+- Trạng thái từng thực thể đáp án với mỗi mã (ghép một-một khớp chặt): `OK`, `N/S` (loại không hỗ trợ theo `HO_TRO` khai tĩnh, vẫn là FN,
+  ghi trạng thái nền), `LABEL` (cùng khoảng, khác loại), `PART` (chồng: che thiếu / rộng / lệch), `MISS`; cột che KIN / MOT_PHAN / LO
+  (không xét loại, mọi dự đoán thô); truy vết vị trí, loại, điểm, nguồn, cờ của dự đoán liên quan. Mọi dự đoán chưa ghép có dòng riêng
+  (`LABEL`/`PART <entity_id>`, `FP_THUAN`, `NGOAI_BO_NHAN`).
+- Bảng 5: A, B, C (dạng dài mỗi mã, ma trận gộp, tóm tắt theo loại). Bảng 6: ma trận trạng thái và ma trận che cho R…I (F, I `N/A`),
+  chuyển đổi A→D, B→E, G→Hp với ADD / CORRECT / REMOVE / KEEP và FP_TANG / FP_GIAM / FP_GIU, ma trận chuyển che. Dự đoán đã lưu không có
+  `rule_id` nên ghi nguồn + cờ thay. Bảng 8: phân hoạch đáp án theo A × B (tổng = support, kèm G còn OK, phân hoạch phụ theo che kín),
+  G→Hp bốn nhóm, Hp vẫn bỏ sót kèm nguyên nhân có bằng chứng (`khong_ho_tro`, `sai_loai`, `sai_bien_*`, `bo_sot_co_nguon_bat`,
+  `bo_sot_moi_nguon`), mã khác bắt đúng, có trong chỗ cần duyệt không.
+- Phép kiểm khớp trước khi ghi (dừng nếu lệch): số OK = TP chặt, số dòng FP = dự đoán − TP, KIN/MOT_PHAN/LO = `protection` tính lại;
+  hai đẳng thức tổng của mỗi chuyển đổi; số dòng Hp-sot lộ hoàn toàn = lộ hoàn toàn của Hp.
+- Tệp công khai chỉ có mã ẩn danh (`T01`…, `N1`…, `F01`…, `<doc>-e###`), vị trí, loại, điểm, nguồn, cờ; ánh xạ về id gốc và chữ thực thể ở
+  `B<n>_bang-chung_<RUN_ID>_PRIVATE.csv`, chỉ lưu Drive, không vào zip.
+- `scripts/tao_notebook_thuc_nghiem.py` (`--bang 5|6|8 --tat-ca`) sinh `B5.ipynb`, `B6.ipynb`, `B8.ipynb` (15 ô, ngoài repo, chưa chạy);
+  đổi thông báo lỗi chế độ cả bảng, sửa chuỗi so khớp trong `eval/test_thuc_nghiem.py`, `eval/test_thuc_nghiem_b2_b7.py`. Không sửa
+  `thuc_nghiem.py`, `thuc_nghiem_b2_b7.py`; mã nhúng của B1/B2/B7 không đổi.
+- Kiểm chứng: `eval/test_thuc_nghiem_b5_b6_b8.py` (30 test, dữ liệu giả, có chạy đầu-cuối trên Word giả và dò chữ lộ trong tệp công khai);
+  `kiem_thu.sh`: engine 435, eval 197, backend 147, web 8 qua; khóa cấu hình lai khớp; mã nhúng của ba notebook trùng mã trong repo.
+
+## 12/12/2026 — Kết quả Bảng 2 và Bảng 7 (phiên `thuc_nghiem_2`) trên tài liệu thật
+
+- Trưởng nhóm chạy `B2.ipynb`, `B7.ipynb` trên Colab và tải zip kết quả (không có tệp PRIVATE); phép kiểm nguồn QUA (băm dự đoán khớp,
+  cùng tài liệu và đáp án giữa 8 mã, không cảnh báo). Agent chỉ đọc tệp tổng hợp.
+- Bảng 2 (không xét loại): H′ che kín 89,3% (84,3–93,9), lộ một phần 9,5%, lộ hoàn toàn 7/589 = 1,2% (0,5–2,0), che thừa 1,6%,
+  tài liệu còn lộ hoàn toàn 6/49, định danh trực tiếp lộ hoàn toàn 3/205. E: 84,4%, 4,8% (2,1–7,6), 1,3%, 18/49, 20/205.
+  H′ chấp nhận hết: lộ hoàn toàn 0,3%, che thừa 3,8%. Presidio che thừa 48,9%. Chưa kiểm định cặp.
+- Bảng 7 (chặt theo loại): H′ hơn E ở SĐT (recall 0,789 → 0,987) và địa chỉ (0,481 → 0,565); FP thêm chủ yếu ở tổ chức (precision 0,435 → 0,398).
+  Địa chỉ yếu nhất (che kín 63%, phần lớn lộ một phần). CMND recall chặt 0 ở mọi mã vì nhận thành CCCD, nhưng H′ che kín 11/12.
+  Support 0: Số thẻ, Hộ chiếu, BHXH, BHYT, Mã dự án.
+- Bảng và đánh giá (ngoài repo): `ViGuard-thuc-nghiem/Bảng 2 - Bảo mật/B2_bang-ket-qua.md`,
+  `Bảng 7 - Năng lực theo loại thực thể/B7_bang-ket-qua.md`, tổng hợp `ViGuard-thuc-nghiem/TONG-HOP-KET-QUA.md`. Số thăm dò (bộ đã dùng 10/12).
+  Không đổi mã.
+
+## 12/12/2026 — Notebook Bảng 2 (bảo mật) và Bảng 7 (theo loại thực thể), dùng lại dự đoán của Bảng 1
+
+- Mới `eval/thuc_nghiem_b2_b7.py`: tải từ Drive `B1-<mã>_du-doan_PRIVATE.zip` + `B1-<mã>_manifest.json` của phiên `thuc_nghiem_2`
+  (hoặc từ thư mục cục bộ), **không chạy lại mô hình, không tải lại dữ liệu, không cần GPU**. Trước khi tính, kiểm: `du_doan_sha256` tính lại
+  khớp manifest, khóa engine `khop`, cùng phiên; giữa các mã cùng tập id, cùng băm văn bản, đáp án, nguồn/họ mẫu và cùng các trường
+  `payload_sha256`, `nhan_sha256`, `lock`, `kiem_ke`, `policy`, `cau_hinh` (đã thử trên 8 manifest thật: giống nhau). Sai thì dừng.
+- Bảng 2: che kín, lộ một phần, lộ hoàn toàn (theo ký tự, không xét loại, dùng mọi dự đoán thô kể cả loại ngoài 14 mã), che thừa,
+  tài liệu còn lộ (hoàn toàn; một phần hoặc hoàn toàn); KTC bootstrap như Bảng 1; lộ hoàn toàn theo nhóm định danh trực tiếp/gián tiếp
+  (khoảng Wilson). Dòng phụ `C_mac_dinh`, D/Hp (b), (c) tính lại từ `pred` + `suspects` và đối chiếu bản đã lưu. Kiểm tra bản xuất DOCX: CHƯA ĐO.
+- Bảng 7: bảng dài theo mã × 14 loại (support, TP, FP, FN, P, R, F1, F2, Recall KTC, che không xét loại), ma trận Recall 14 × 10
+  (F, I `N/A`; support 0 → `N/A`; loại không hỗ trợ theo cấu hình gắn `*`, khai tĩnh trong `HO_TRO` theo nhãn/ánh xạ/luật của từng nguồn).
+  Lát cắt chưa làm (chưa có nhãn).
+- `scripts/tao_notebook_thuc_nghiem.py --bang 2|7 --tat-ca` sinh `B2.ipynb`, `B7.ipynb` (15 ô). `thuc_nghiem.py` không đổi: mã chấm nhúng
+  trong B2, B7 giống hệt bản B1 đã chạy (đã so băm). Test mới `eval/test_thuc_nghiem_b2_b7.py` (29); test cây thư mục thật chỉ so thư mục mã
+  (bỏ qua thư mục trưởng nhóm tự đặt như `B1-KetQua`). Kiểm thử: engine 435, eval 167, backend 147, web 8 qua; khóa engine khớp.
+  Chưa chạy trên Colab/Drive thật.
+
+## 12/12/2026 — Kết quả Bảng 1 (phiên `thuc_nghiem_2`) trên tài liệu thật
+
+- Trưởng nhóm chạy `B1.ipynb` trên Colab T4 và tải zip kết quả (không có tệp PRIVATE); agent chỉ đọc tệp tổng hợp. Khóa engine khớp;
+  R đo lại đúng TP 305, FP 57, FN 284 như lần chạy thử. 49 tài liệu, 589 thực thể, 19 họ mẫu.
+- F2 khớp chặt: R 0,561; A (OpenMed) 0,368; B (GLiNER) 0,495; C (Presidio tiếng Việt, không mô hình HF) 0,088 (8541 FP; Presidio mặc định 0,066);
+  D (OpenMed + luật) 0,585; E (GLiNER + luật) 0,740 (KTC 0,670–0,813); G (hai mô hình) 0,567; **H′ 0,771 (0,720–0,827)**, recall 0,822,
+  precision 0,618. H′ chấp nhận hết chỗ cần duyệt 0,686; người duyệt lý tưởng 0,790. Cần duyệt H′ 11,4 chỗ/tài liệu, độ chính xác lỏng 8,4%
+  (D: 14,2 chỗ, 30,7%).
+- Đánh giá: luật đóng góp nhiều nhất (+0,2 F2 cho mọi nguồn); E → H′ +0,031 nhưng chưa kiểm định cặp, KTC chồng nhau; tầng cần duyệt của H′
+  hiện chủ yếu là nhiễu. Số là thăm dò: bộ đã dùng ở đợt 10/12 và luật đã sửa theo số lỗi tổng hợp của nó. Bảng và đánh giá ở
+  `ViGuard-thuc-nghiem/Bảng 1 - Chất lượng nhận diện/B1_bang-ket-qua.md` (ngoài repo). Không đổi mã.
+
+## 12/12/2026 — Một notebook chạy hết Bảng 1 (R, A, B, C, D, E, G, Hp)
+
+- Kết quả chạy thử B1-R (trưởng nhóm chạy trên Colab T4, phiên `thuc_nghiem_1`, đã lưu Drive, MD5 đúng; chỉ đọc số tổng hợp): 49 tài liệu,
+  589 thực thể đáp án, 19 họ mẫu, bỏ 5 tài liệu thiếu nhãn; TP 305, FP 57, FN 284; P 0,843, R 0,518, F1 0,641, F2 0,561 (KTC 0,494–0,633).
+  Thăm dò (dữ liệu đã dùng ở đợt 10/12).
+- Trưởng nhóm muốn một notebook cho cả bảng (một lần kết nối Colab, tải dữ liệu, đăng nhập Drive). `eval/thuc_nghiem.py` thêm runner:
+  A = nguồn OpenMed như vào Fusion; B = nguồn GLiNER như vào Fusion, chỉ ứng viên đạt ngưỡng (khác "GLiNER thuần 10 nhãn" cũ);
+  C = Presidio tiếng Việt không GLiNER/OpenMed (mẫu VN + email + thẻ + spaCy `en_core_web_lg` của Presidio, ngưỡng 0,4) kèm dòng tham khảo
+  Presidio mặc định; D = `detect_hybrid` không GLiNER; E = `detect()`; G = hợp dự đoán đã lưu của A và B (không chạy lại mô hình);
+  Hp = `detect_hybrid`. A, B, G bỏ chồng lấn kỹ thuật (dài hơn trước). Loại ngoài 14 mã đánh giá giữ trong dự đoán thô, bỏ khi chấm,
+  không tính FP. D, Hp có dòng phụ (b) chấp nhận hết chỗ cần duyệt và (c) người duyệt lý tưởng (cận trên), kèm gánh duyệt (độ chính xác lỏng).
+  F, I chờ trưởng nhóm chốt: không chạy, tổng hợp ghi N/A.
+- Mô hình nạp lười, mỗi mô hình một lần trong tiến trình; OpenMed chạy GPU qua lớp bọc trong eval (`BocThietBi`), **không sửa engine**
+  (khóa `abf79033…` giữ nguyên). Dự đoán lưu theo mã (`du-doan/<mã>/`) để Bảng 2, 7 dùng lại. Mã đã đủ thì bỏ qua, mã dở chạy tiếp,
+  một mã lỗi không chặn mã khác. Kết quả từng mã vào thư mục mã; tệp tổng hợp 10 dòng và zip kết quả (không có tệp PRIVATE, xếp sẵn cây thư mục).
+- `scripts/tao_notebook_thuc_nghiem.py --bang 1 --tat-ca` sinh `ViGuard-thuc-nghiem/Bảng 1 - Chất lượng nhận diện/B1.ipynb` (26 ô; có ô
+  tải + kiểm SHA mô hình, ô cài Presidio chỉ khi có C). Phiên chung đổi thành **`thuc_nghiem_2`**: `thuc_nghiem_1` đã khóa và đo bằng gói mã cũ,
+  mã đổi sau khi khóa thì phải dùng phiên mới. R đo lại phải ra đúng số trên.
+- Test `eval/test_thuc_nghiem.py` 35 (venv đo có torch + Presidio: 35 qua; `.qa/venv`: 33 qua, 2 bỏ qua). Chạy thật trên CPU, mô hình thật,
+  dữ liệu giả: cả 8 mã không lỗi; đầu-cuối trên Word giả (22 tài liệu) bằng chính gói mã nhúng qua; lớp bọc GPU cho kết quả giống hệt trên CPU.
+  Kiểm thử chạy lại: engine 435, eval 138, backend 147, web 8 qua; khóa engine khớp. Chưa chạy trên Colab T4 (bộ nhớ, thời gian thật),
+  chưa thử cài wheel `en_core_web_lg` có `#sha256` trên Colab.
+
 ## 12/12/2026 — Thực nghiệm benchmark 8 bảng: khung notebook và notebook chạy thử B1-R
 
 - Trưởng nhóm muốn mỗi thực nghiệm trong prompt v3 (8 bảng, cấu hình R và A–I) nằm trong thư mục riêng, tên theo mã. Cây thư mục nằm

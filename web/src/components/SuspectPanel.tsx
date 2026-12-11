@@ -3,9 +3,6 @@ import { label } from "../entities";
 
 type Props = { text: string; suspects: Suspect[]; onAccept: (s: Suspect) => void; onDismiss: (s: Suspect) => void; onAcceptAll: () => void };
 
-const REASON: Record<Suspect["reason"], string> = { sot: "chưa che", che_mot_phan: "mới che một phần" };
-const SOURCE: Record<NonNullable<Suspect["source"]>, string> = { gliner: "GLiNER", openmed: "OpenMed" };
-
 /** Ngữ cảnh quanh chỗ nghi ngờ, để người duyệt biết nó nằm ở đâu trong tài liệu. */
 function around(text: string, s: Suspect): [string, string, string] {
   const from = Math.max(0, s.start - 24);
@@ -18,7 +15,7 @@ function around(text: string, s: Suspect): [string, string, string] {
 export function SuspectPanel({ text, suspects, onAccept, onDismiss, onAcceptAll }: Props) {
   return (
     <div className="rounded-lg border border-amber-400 bg-amber-50 p-3 text-sm">
-      <div className="flex items-center gap-2">
+      <div className="mb-2 flex items-center gap-2">
         <p className="font-medium text-amber-900">Cần bạn xem lại ({suspects.length})</p>
         {suspects.length > 1 && (
           <button type="button" onClick={onAcceptAll} className="ml-auto text-xs text-amber-900 underline">
@@ -26,9 +23,6 @@ export function SuspectPanel({ text, suspects, onAccept, onDismiss, onAcceptAll 
           </button>
         )}
       </div>
-      <p className="mb-2 text-xs text-amber-900">
-        Mô hình thấy những chỗ này có thể là thông tin nhạy cảm nhưng chưa đủ chắc để tự che. Chúng <b>chưa được che</b>; nhiều chỗ có thể là báo nhầm.
-      </p>
       {suspects.length === 0 ? (
         <p className="text-xs text-amber-900">Đã xử lý hết các chỗ cần xem lại.</p>
       ) : (
@@ -39,9 +33,6 @@ export function SuspectPanel({ text, suspects, onAccept, onDismiss, onAcceptAll 
               <li key={`${s.start}-${s.end}`} className="rounded border border-amber-200 bg-white p-2">
                 <div className="flex items-center gap-2 text-xs">
                   <span className="rounded bg-amber-200 px-1.5 text-amber-950">{label(s.type)}</span>
-                  <span className="text-slate-500">
-                    {REASON[s.reason]} · {Math.round(s.score * 100)}%{s.source ? ` · ${SOURCE[s.source] ?? s.source}` : ""}
-                  </span>
                 </div>
                 <p className="mt-1 break-words text-slate-600">
                   {before}

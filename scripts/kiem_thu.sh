@@ -20,7 +20,7 @@ export PYTHONIOENCODING=utf-8
 echo "== Engine"
 (cd "$ROOT/engine" && "$PY" -m pytest -q -p no:cacheprovider)
 echo "== Eval (chỉ số, bộ dữ liệu)"
-(cd "$ROOT/eval" && "$PY" -m pytest -q -p no:cacheprovider test_metrics.py test_benchmark.py test_benchmark_drive.py test_real_input_loader.py test_notebook_worker.py test_comment_sang_nhan.py test_kiem_dinh_b.py test_pdf_sang_nhan.py test_notebook_kiem_dinh_b.py test_phan_tich_khong_xet_loai.py test_do_tien_ich_ai.py test_cham_nguoi_duyet.py test_do_presidio.py test_do_lai.py test_khoa_cau_hinh_lai.py test_thuc_nghiem.py)
+(cd "$ROOT/eval" && "$PY" -m pytest -q -p no:cacheprovider test_metrics.py test_benchmark.py test_benchmark_drive.py test_real_input_loader.py test_notebook_worker.py test_comment_sang_nhan.py test_kiem_dinh_b.py test_pdf_sang_nhan.py test_notebook_kiem_dinh_b.py test_phan_tich_khong_xet_loai.py test_do_tien_ich_ai.py test_cham_nguoi_duyet.py test_do_presidio.py test_do_lai.py test_khoa_cau_hinh_lai.py test_thuc_nghiem.py test_thuc_nghiem_b2_b7.py test_thuc_nghiem_b5_b6_b8.py test_thuc_nghiem_b3.py test_thuc_nghiem_b4.py)
 echo "== Backend"
 (cd "$ROOT/backend" && "$PY" -m pytest -q -p no:cacheprovider -W ignore::DeprecationWarning)
 if [ -d "$ROOT/web/node_modules" ]; then

@@ -15,6 +15,14 @@ from app.main import app
 from viguard_engine.second_detector import WordPred
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def khong_loc_nhieu(monkeypatch):
+    """Các test này kiểm đường lai bằng tên giả không có họ Việt ("ZETA", "Binh An"); bộ lọc nhiễu có test riêng (test_loc_nhieu.py)."""
+    monkeypatch.setenv("VIGUARD_LOC_NHIEU", "0")
+
+
 # "Sao Mai": hai mô hình cùng thấy (dong_thuan); "ZETA": chỉ OpenMed thấy; "Binh An": chỉ GLiNER thấy, dưới ngưỡng nhãn
 TEXT = "Gap Sao Mai ky ten. Lien he ZETA ngay. Gap Binh An nhe, email an@congty.vn."
 DEAD = "an@congty.vn"

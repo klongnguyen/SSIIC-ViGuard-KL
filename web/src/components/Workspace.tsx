@@ -45,6 +45,7 @@ export function Workspace() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [view, setView] = useState<"goc" | "nhan">("nhan"); // goc: tài liệu như người dùng đã tải lên, chưa tô nhãn nào
 
   // Rời màn hình (đăng xuất) thì xóa nội dung khỏi bộ nhớ của trang
   useEffect(() => () => reset(true), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -65,6 +66,7 @@ export function Workspace() {
     setExcluded(new Set());
     setResult(null);
     setError(null);
+    setView("nhan");
     if (all) {
       setInput("");
       setFile(null);
@@ -103,7 +105,6 @@ export function Workspace() {
   }
 
   const chosen = entities.filter((e) => !excluded.has(keyOf(e)));
-  const conflicts = chosen.filter((e) => e.flags?.includes("xung_dot")).length; // kiến trúc lai: đã che, nên xem lại
 
   async function mask() {
     if (text === null) return;
@@ -224,11 +225,6 @@ export function Workspace() {
             {fileScan?.file_type === "xlsx" ? "Xem vị trí thông tin nhạy cảm theo sheet/ô. Có thể lọc danh sách; thao tác này không sửa tệp Excel."
               : "Bấm vào chỗ tô màu để bỏ chọn nếu hệ thống bắt nhầm. Bôi đen để tự đánh dấu chỗ bị bỏ sót."}
           </p>
-          {conflicts > 0 && (
-            <p className="mb-2 rounded bg-rose-50 p-2 text-sm text-rose-900">
-              {conflicts} chỗ đã che nhưng nên xem lại (hai nguồn không thống nhất); viền đứt đỏ trong văn bản. Không chặn việc xuất.
-            </p>
-          )}
           {warnings.map((w) => (
             <p key={w} className="mb-2 rounded bg-amber-50 p-2 text-sm text-amber-900">
               ⚠ {w}
@@ -243,18 +239,35 @@ export function Workspace() {
               .map((u, i) => <li key={i}><b>{u.location}</b>: {u.text}</li>)}</ul>
           </div>}
           <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
-            <Highlighted
-              text={text}
-              entities={entities}
-              redact={mode === "redact" || !!fileScan?.pages.length}
-              suspects={suspects}
-              excluded={excluded}
-              onToggle={toggle}
-              onAdd={fileScan?.file_type === "xlsx" ? undefined : (s, e, t) => {
-                setEntities(addManual(text, entities, s, e, t));
-                setResult(null);
-              }}
-            />
+            <div>
+              <div role="tablist" className="mb-2 inline-flex rounded-lg bg-slate-100 p-1 text-sm">
+                {([["goc", "Tài liệu gốc"], ["nhan", `Đã gán nhãn (${chosen.length})`]] as const).map(([v, name]) => (
+                  <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)}
+                    className={`rounded-md px-3 py-1 ${view === v ? "bg-white font-medium shadow-sm" : "text-slate-600"}`}>
+                    {name}
+                  </button>
+                ))}
+              </div>
+              {view === "goc" ? (
+                <>
+                  <p className="mb-2 text-sm text-slate-600">Nội dung tệp như lúc bạn tải lên: chưa tô nhãn, chưa che gì. Chỉ để đối chiếu.</p>
+                  <Highlighted text={text} entities={[]} showEye={false} />
+                </>
+              ) : (
+                <Highlighted
+                  text={text}
+                  entities={entities}
+                  redact={mode === "redact" || !!fileScan?.pages.length}
+                  suspects={suspects}
+                  excluded={excluded}
+                  onToggle={toggle}
+                  onAdd={fileScan?.file_type === "xlsx" ? undefined : (s, e, t) => {
+                    setEntities(addManual(text, entities, s, e, t));
+                    setResult(null);
+                  }}
+                />
+              )}
+            </div>
             <div className="space-y-4">
               {suspects.length > 0 && fileScan?.file_type !== "xlsx" && (
                 <SuspectPanel text={text} suspects={suspects} onAccept={(s) => acceptSuspects([s])}

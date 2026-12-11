@@ -46,6 +46,7 @@ from .file_documents import sessions as file_sessions, read_file, export_file, p
 from .audit import AuditSink, counts_by_type, get_audit_sink, new_record
 from .auth import CurrentUser, UserStore, current_user, get_user_store
 from .policy import PolicyStore, get_policy_store
+from .loc_nhieu import loc_goi_y, loc_thuc_the
 
 log = logging.getLogger("viguard")
 
@@ -399,7 +400,7 @@ def _run_detect(text: str, pol: dict[str, Any]):
 def _auto_entities(text: str, pol: dict[str, Any]) -> list[EngineEntity]:
     """Tập tự che khi hệ thống tự nhận diện (client không gửi entities): khi bật lai là tập tự che của detect_hybrid."""
     result = _run_detect(text, pol)
-    return result.entities if getattr(app.state, "hybrid", False) else result
+    return loc_thuc_the(result.entities if getattr(app.state, "hybrid", False) else result, text)
 
 
 async def _detect(text: str, rules: list[policy.RuleRecord]) -> list[EngineEntity]:
@@ -417,8 +418,8 @@ async def _analyze(text: str, rules: list[policy.RuleRecord]) -> tuple[list[Engi
     Tắt (đường dự phòng): chỉ detect(), không có chỗ cần xem lại."""
     result = await run_in_threadpool(_run_detect, text, policy.engine_policy(rules))
     if not getattr(app.state, "hybrid", False):
-        return result, []
-    return result.entities, [_to_suspect(x) for x in result.suspects]
+        return loc_thuc_the(result, text), []
+    return loc_thuc_the(result.entities, text), loc_goi_y([_to_suspect(x) for x in result.suspects], text)
 
 
 async def _rules(user: CurrentUser, policy_id: str | None, store: PolicyStore) -> tuple[list[policy.RuleRecord], str | None]:

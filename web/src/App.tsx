@@ -6,8 +6,6 @@ import { Workspace } from "./components/Workspace";
 
 type Page = "work" | "policy";
 
-const ROLE: Record<string, string> = { Staff: "Nhân viên", PolicyAdmin: "Quản trị", SysAdmin: "Quản trị hệ thống" };
-
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [page, setPage] = useState<Page>("work");
@@ -60,10 +58,7 @@ export default function App() {
               </button>
             )}
           </nav>
-          <span className="ml-auto text-sm text-slate-600">
-            {user.username} · {ROLE[user.role] ?? user.role}
-          </span>
-          <button type="button" onClick={() => logout()} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+          <button type="button" onClick={() => logout()} className="ml-auto rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
             Đăng xuất
           </button>
         </div>
